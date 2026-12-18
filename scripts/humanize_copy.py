@@ -207,7 +207,7 @@ QUOTE_RE = re.compile(r"\"([^\"\n]{3,})\"|“([^”\n]{3,})”")
 CAP_RE = re.compile(r"(?<=[\w,;:)\]] )[A-Z][A-Za-z0-9'’.-]*[A-Za-z0-9]\b")
 # Names that must appear in the copy exactly as often after a rewrite as before.
 # Skill names are added from the SkillNames enum at runtime.
-FIXED_NAMES = ["Aris Maye", "Jaiden DeChon", "Hardcore Ironman", "Ultimate Ironman", "Group Ironman",
+FIXED_NAMES = ["Django", "Aris Maye", "Jaiden DeChon", "Hardcore Ironman", "Ultimate Ironman", "Group Ironman",
                "HCIM", "UIM", "GIM"]
 SKILL_ENUM = SRC / "lib" / "constants" / "enums" / "skill-names.ts"
 

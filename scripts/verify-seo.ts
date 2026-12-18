@@ -1,5 +1,5 @@
 /**
- * Audits a running Aris Maye: robots.txt, the sitemap (against the official schema) and the head
+ * Audits a running Django: robots.txt, the sitemap (against the official schema) and the head
  * tags of every page in it.
  *
  *   bun scripts/verify-seo.ts <baseUrl> [--production] [--noindex-ids=1,2] [--concurrency=8] [--sample=N]

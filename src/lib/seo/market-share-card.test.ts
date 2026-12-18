@@ -54,7 +54,7 @@ describe('buildMarketShareCard', () => {
         );
         expect(card?.chips).toEqual(['17 Oct 2026', '1,200 rising', '749 falling']);
         expect(card?.alt).toBe(
-            'OSRS Grand Exchange market report for 17 Oct 2026: biggest risers and fallers on Aris Maye.',
+            'OSRS Grand Exchange market report for 17 Oct 2026: biggest risers and fallers on Django.',
         );
     });
 

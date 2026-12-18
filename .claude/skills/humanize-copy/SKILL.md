@@ -1,6 +1,6 @@
 ---
 name: humanize-copy
-description: Run the copy-humanizer agent on a loop, one file at a time, so every label, sentence and message a player sees on Aris Maye is checked against the humanizer skill and rewritten to sound human, and to make sense to an OSRS player who has never used the site, without losing details. Use when asked to humanize the site, clean up AI-sounding UI text or copy, or run the humanizer loop. Optional args are a file path to do just that one, a number N to stop after N files, or `docs` to sweep the Markdown docs instead of the interface.
+description: Run the copy-humanizer agent on a loop, one file at a time, so every label, sentence and message a player sees on Django is checked against the humanizer skill and rewritten to sound human, and to make sense to an OSRS player who has never used the site, without losing details. Use when asked to humanize the site, clean up AI-sounding UI text or copy, or run the humanizer loop. Optional args are a file path to do just that one, a number N to stop after N files, or `docs` to sweep the Markdown docs instead of the interface.
 ---
 
 # Humanize copy on a loop
