@@ -491,10 +491,10 @@
             the model, or use the arrow keys, to turn your character and check your fashionscape from every side.
         </p>
         <p>
-            Every model, texture and emote comes from the game's own files, so what you see here is what you'll see in
-            game. Switch between body types, play emotes like Wave, Bow and Dance, and download a picture of your look.
+            Models, textures and emotes come from game files. Switch between body types, play emotes like Wave and
+            Dance, and download a picture of your look.
         </p>
-        <h3 class="text-sm font-semibold text-foreground">Plan a fashionscape</h3>
+        <h3 class="text-sm font-semibold text-foreground">Plan for fashionscape</h3>
         <ul class="flex list-disc flex-col gap-1 pl-5">
             <li>Search for items by name and fill each equipment slot, from head to boots.</li>
             <li>Use Match colours to find items whose colours go with a piece you already like.</li>

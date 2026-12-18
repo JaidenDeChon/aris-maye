@@ -85,7 +85,7 @@
         supporting development, then thank you! There is a tip button in the website’s sidebar. Please let me know if
         you have any feedback or issues (also in the sidebar) and enjoy the site.
     </p>
-    <p class="rs-font text-lg">Jaiden</p>
+    <p class="rs-font text-lg text-yellow-600 dark:text-yellow-400">Jaiden</p>
 </section>
 
 <GuideSection
