@@ -3,7 +3,8 @@ import type { PageSeo } from './page-seo';
 
 export const homeSeo: PageSeo = {
     title: 'Aris Maye: Find the Best OSRS Items to Craft & Profit',
-    description: 'Find the best things to make using your skill levels, powered by real-time GE prices on Aris Maye.',
+    description:
+        'Find the best OSRS items to make for your skill levels from real-time GE prices, and plan outfits in a free 3D outfit viewer.',
     canonicalPath: '/',
     robots: 'index',
 };
@@ -27,9 +28,9 @@ export function buildSkillSeo(skill: SkillTreePage): PageSeo {
 }
 
 export const transmogSeo: PageSeo = {
-    title: 'OSRS 3D Dressing Room: Try On Any Outfit',
+    title: 'OSRS 3D Outfit Viewer & Fashionscape Planner',
     description:
-        'The OSRS 3D dressing room: try on any wearable item, plan transmog outfits, play emotes, then share, save or price your look on the GE.',
+        'A free OSRS 3D outfit viewer: try on any wearable item, rotate your character, play emotes, match colours, and save or share your fashionscape.',
     canonicalPath: '/transmog-dressing-room',
     robots: 'index',
 };
