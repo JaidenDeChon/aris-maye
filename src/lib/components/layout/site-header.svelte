@@ -87,8 +87,7 @@
         />
 
         <a href={resolve('/')} aria-label="logo and home link">
-            <span class="rs-font-with-shadow text-primary text-lg whitespace-nowrap min-[360px]:text-xl">Aris Maye</span
-            >
+            <span class="rs-font-with-shadow text-primary text-lg whitespace-nowrap min-[360px]:text-xl">Django</span>
         </a>
 
         <!-- Button that looks like search bar; opens command modal. -->

@@ -7,7 +7,7 @@ import type { PageSeo } from './page-seo';
  */
 
 export const calculatorsHubSeo: PageSeo = {
-    title: 'OSRS Calculators: Skill XP & GE Tax · Aris Maye',
+    title: 'OSRS Calculators: Skill XP & GE Tax · Django',
     description:
         'Free OSRS calculators that use live Grand Exchange prices: what a skill goal costs, and what you keep after GE tax.',
     canonicalPath: '/calculators',

@@ -124,7 +124,7 @@ export function buildItemSeo(item: IOsrsboxItemWithMeta, usedIn: ItemUsedIn): Pa
 
 export function buildItemNotFoundSeo(path: string): PageSeo {
     return {
-        title: 'Item not found · Aris Maye',
+        title: 'Item not found · Django',
         description:
             "We couldn't find that item. Browse OSRS items to see live GE prices, recipes and profit for everything you can make.",
         canonicalPath: path,
@@ -134,7 +134,7 @@ export function buildItemNotFoundSeo(path: string): PageSeo {
 
 export function buildItemLoadingSeo(path: string): PageSeo {
     return {
-        title: 'Loading item · Aris Maye',
+        title: 'Loading item · Django',
         description: 'Live OSRS Grand Exchange prices, recipes and profit for this item, updated hourly.',
         canonicalPath: path,
         robots: 'noindex',

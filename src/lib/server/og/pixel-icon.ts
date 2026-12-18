@@ -99,7 +99,7 @@ function boxBlur(
 }
 
 /**
- * Puts a soft gold glow behind the icon, like the rim light around Aris Maye on the homepage card.
+ * Puts a soft gold glow behind the icon, like the rim light around Django on the homepage card.
  * Without it a dark item (a cannonball, logs, most armour) all but disappears into the background.
  */
 function withGlow(icon: PNG): PNG {

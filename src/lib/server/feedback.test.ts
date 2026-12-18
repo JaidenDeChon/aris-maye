@@ -42,7 +42,7 @@ test('resendConfig waits for both the key and the destination', () => {
     expect(resendConfig({ RESEND_API_KEY: 'k', FEEDBACK_EMAIL: 'me@example.com' })).toEqual({
         apiKey: 'k',
         to: 'me@example.com',
-        from: 'Aris Maye <onboarding@resend.dev>',
+        from: 'Django <onboarding@resend.dev>',
     });
 });
 
@@ -60,7 +60,7 @@ test('sendFeedbackEmail posts to Resend with a reply-to when given an email', as
     expect(sent!.url).toBe('https://api.resend.com/emails');
     const body = JSON.parse(sent!.init.body as string);
     expect(body.reply_to).toBe('p@example.com');
-    expect(body.subject).toBe('[Aris Maye] Change request: Chart is blank');
+    expect(body.subject).toBe('[Django] Change request: Chart is blank');
 });
 
 test('turnstileSecret uses the test secret only in dev', () => {

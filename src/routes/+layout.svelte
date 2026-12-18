@@ -33,7 +33,7 @@
     <!-- Only the tags that are the same on every page. Each page renders its own title,
          description, canonical and share tags through SeoHead. -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Aris Maye" />
+    <meta property="og:site_name" content="Django" />
     <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
