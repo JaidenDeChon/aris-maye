@@ -7,6 +7,7 @@
     import { Toaster } from '$lib/components/ui/sonner';
     import NavMenu from '$lib/components/layout/nav-menu/nav-menu.svelte';
     import SiteHeader from '$lib/components/layout/site-header.svelte';
+    import SiteFooter from '$lib/components/layout/site-footer.svelte';
     import { ModeWatcher } from 'mode-watcher';
 
     let { children, data } = $props();
@@ -46,6 +47,7 @@
         <main class="w-full">
             <SiteHeader />
             {@render children?.()}
+            <SiteFooter />
         </main>
     </Sidebar.Inset>
 </Sidebar.Provider>

@@ -130,12 +130,15 @@
     const structuredData = JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'WebApplication',
-        name: 'OSRS 3D Dressing Room',
+        name: 'OSRS 3D Outfit Viewer',
         alternateName: [
+            'Aris Maye Dressing Room',
+            'OSRS 3D Dressing Room',
+            'OSRS fashionscape planner',
+            'OSRS outfit planner',
             'OSRS transmog',
             'OSRS transmog dressing room',
             'OSRS dressing room',
-            'OSRS fashionscape planner',
         ],
         description: transmogSeo.description,
         url: canonicalUrl(transmogSeo.canonicalPath),
@@ -206,7 +209,10 @@
 </svelte:head>
 
 <div class="content-sizing flex flex-col gap-6 pt-6 pb-10">
-    <GuideHeader title="OSRS 3D Dressing Room" answer="Try on anything in OSRS" />
+    <GuideHeader
+        title="OSRS 3D Outfit Viewer & Fashionscape Planner"
+        answer="Try on any outfit in OSRS, in 3D, in the Aris Maye Dressing Room."
+    />
 
     {#if loadError}
         <div class="rounded-md border bg-muted/20 p-6 text-sm text-muted-foreground">
@@ -471,15 +477,55 @@
         </div>
     {/if}
 
+    <!-- Rendered on the server, so search engines see what the page is for before the 3D viewer loads. -->
     <section
-        class="flex max-w-prose flex-col gap-2 text-sm text-muted-foreground"
+        class="flex max-w-prose flex-col gap-3 text-sm text-muted-foreground"
         aria-labelledby="about-dressing-room"
     >
-        <h2 id="about-dressing-room" class="font-semibold text-foreground">About the dressing room</h2>
+        <h2 id="about-dressing-room" class="text-base font-semibold text-foreground">
+            About the OSRS 3D outfit viewer
+        </h2>
         <p>
-            This OSRS 3D dressing room lets you try on any wearable item in the game. Mix pieces from every slot to plan
-            your outfit and check GE prices for your selections. Weapons are held in the standard stance for now.
+            The Aris Maye Dressing Room is a free 3D outfit viewer for Old School RuneScape. Pick any wearable item in
+            the game, from a bronze full helm to rare boss drops, and see it on your character straight away. Drag
+            the model, or use the arrow keys, to turn your character and check your fashionscape from every side.
         </p>
+        <p>
+            Every model, texture and emote comes from the game's own files, so what you see here is what you'll see in
+            game. Switch between body types, play emotes like Wave, Bow and Dance, and download a picture of your look.
+        </p>
+        <h3 class="text-sm font-semibold text-foreground">Plan a fashionscape</h3>
+        <ul class="flex list-disc flex-col gap-1 pl-5">
+            <li>Search for items by name and fill each equipment slot, from head to boots.</li>
+            <li>Use Match colours to find items whose colours go with a piece you already like.</li>
+            <li>See what the whole outfit costs on the Grand Exchange, slot by slot.</li>
+            <li>Save outfits in your browser, or copy a link that opens the same outfit for anyone.</li>
+        </ul>
+        <h3 class="text-sm font-semibold text-foreground">Frequently asked questions</h3>
+        <dl class="flex flex-col gap-3">
+            <div>
+                <dt class="font-medium text-foreground">Is the outfit viewer free?</dt>
+                <dd>Yes. There's no account to make and nothing to install. It runs in your browser.</dd>
+            </div>
+            <div>
+                <dt class="font-medium text-foreground">Can I see an item from the back or the side?</dt>
+                <dd>
+                    Yes. The character is a real 3D model, so you can turn it all the way around. Reset view puts it
+                    back to the front.
+                </dd>
+            </div>
+            <div>
+                <dt class="font-medium text-foreground">Can I dress up one of my own characters?</dt>
+                <dd>
+                    Yes. Add a character under My characters, open it in the dressing room from there, and save the
+                    outfit to that character.
+                </dd>
+            </div>
+            <div>
+                <dt class="font-medium text-foreground">Does it work on a phone?</dt>
+                <dd>Yes. Drag the model with your finger to turn it.</dd>
+            </div>
+        </dl>
     </section>
 
     <footer class="flex max-w-prose flex-col gap-1.5 border-t pt-4 text-xs text-muted-foreground">

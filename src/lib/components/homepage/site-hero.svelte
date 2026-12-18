@@ -2,6 +2,7 @@
     import { buttonVariants } from '$lib/components/ui/button';
     import CharacterStatsDialogButton from '../dialogs/character-stats-dialog.svelte';
     import { resolve } from '$app/paths';
+    import { Shirt } from 'lucide-svelte';
     const { bgUrl } = $props();
 </script>
 
@@ -56,6 +57,11 @@
             <a href={resolve('/items')} class={buttonVariants({ variant: 'outline' })}>
                 <img src="/other-images/inventory-backpack.png" alt="Inventory backpack" class="w-6 h-6" />
                 <span class="rs-font text-xl">Start browsing items</span>
+            </a>
+
+            <a href={resolve('/transmog-dressing-room')} class={buttonVariants({ variant: 'outline' })}>
+                <Shirt class="size-6" aria-hidden="true" />
+                <span class="rs-font text-xl">Try on outfits in 3D</span>
             </a>
         </div>
     </div>
