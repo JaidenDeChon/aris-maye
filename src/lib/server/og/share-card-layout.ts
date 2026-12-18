@@ -5,7 +5,7 @@ import type { ScaledIcon } from './pixel-icon';
 /**
  * The item share image, drawn to match the homepage one (`static/other-images/share-thumb.png`).
  * The colours and positions were measured from that image; the item's icon, in a gold glow,
- * takes the place of Aris Maye.
+ * takes the place of Django.
  */
 
 const COLORS = {

@@ -14,7 +14,7 @@ export type PageSeo = {
 
 export const DEFAULT_SHARE_IMAGE = '/other-images/share-thumb.png';
 export const DEFAULT_SHARE_IMAGE_ALT =
-    'Aris Maye, an Old School RuneScape fortune-teller. Find the best things to make using your skill levels. Powered by real-time GE prices.';
+    'Django, a character from Old School RuneScape. Find the best things to make using your skill levels. Powered by real-time GE prices.';
 
 /**
  * The path a page should be known by. Query strings carry filters and fragments carry scroll
