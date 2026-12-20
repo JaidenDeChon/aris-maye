@@ -10,7 +10,7 @@
 
 <SeoHead seo={homeSeo} />
 
-<SiteHero bgUrl={data.imageUrl} />
+<SiteHero />
 
 <div class="pb-16">
     <HomeSections snapshot={data.snapshot} />
