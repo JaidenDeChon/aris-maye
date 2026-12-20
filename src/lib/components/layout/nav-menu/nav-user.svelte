@@ -9,7 +9,7 @@
     const user = {
         name: 'Jaiden DeChon',
         email: 'me@jaiden.foo',
-        avatar: '/npc-images/zanik.png',
+        avatar: '/npc-images/django.png',
     };
 </script>
 

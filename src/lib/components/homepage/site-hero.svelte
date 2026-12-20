@@ -3,7 +3,11 @@
     import CharacterStatsDialogButton from '../dialogs/character-stats-dialog.svelte';
     import { resolve } from '$app/paths';
     import { Shirt } from 'lucide-svelte';
-    const { bgUrl } = $props();
+    // Django ships as an AVIF inlined into the page itself, so he paints in the same frame as the
+    // heading instead of arriving a moment later. The WebP file is only for browsers without AVIF.
+    // Both are encoded from static/npc-images/django.png (AVIF quality 80, WebP quality 90).
+    import djangoAvif from '$lib/assets/django.avif?inline';
+    import djangoWebp from '$lib/assets/django.webp';
 </script>
 
 <div class="py-32 relative overflow-hidden">
@@ -12,13 +16,18 @@
         <div
             class="h-96 w-96 rounded-full bg-primary absolute top-full right-1/4 translate-x-1/2 -translate-y-1/2 z-0 blur-3xl scale-150 opacity-5 xl:opacity-15"
         ></div>
-        {#if bgUrl}
+        <picture>
+            <source type="image/avif" srcset={djangoAvif} />
             <img
-                src={bgUrl}
-                alt="randomly-selected background"
-                class="w-64 absolute top-1/3 right-1/4 translate-x-1/2 -translate-y-1/4 z-10 opacity-15 transition-opacity xl:opacity-100"
+                src={djangoWebp}
+                alt=""
+                width="320"
+                height="860"
+                decoding="sync"
+                fetchpriority="high"
+                class="w-64 h-auto absolute top-1/3 right-1/4 translate-x-1/2 -translate-y-1/4 z-10 opacity-15 transition-opacity xl:opacity-100"
             />
-        {/if}
+        </picture>
 
         <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-primary">Django</h1>
 
