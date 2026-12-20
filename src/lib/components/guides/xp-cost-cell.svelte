@@ -9,7 +9,7 @@
 </script>
 
 {#if profit >= 0}
-    <span class="font-medium text-emerald-500">Pays {formatGpShort(profit)}</span>
+    <span class="font-medium text-positive">Pays {formatGpShort(profit)}</span>
 {:else}
     {formatGpShort(-profit)}
 {/if}

@@ -46,6 +46,8 @@ const config: Config = {
                     DEFAULT: 'hsl(var(--accent) / <alpha-value>)',
                     foreground: 'hsl(var(--accent-foreground) / <alpha-value>)',
                 },
+                positive: 'hsl(var(--positive) / <alpha-value>)',
+                negative: 'hsl(var(--negative) / <alpha-value>)',
                 popover: {
                     DEFAULT: 'hsl(var(--popover) / <alpha-value>)',
                     foreground: 'hsl(var(--popover-foreground) / <alpha-value>)',

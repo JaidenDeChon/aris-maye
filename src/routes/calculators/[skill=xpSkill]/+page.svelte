@@ -118,7 +118,7 @@
             </div>
             <div class="flex flex-col gap-0.5">
                 <dt class="text-muted-foreground">{bestTotals.totalCost < 0 ? 'Pays you' : 'Costs'}</dt>
-                <dd class="text-2xl font-semibold tabular-nums {bestTotals.totalCost < 0 ? 'text-emerald-500' : ''}">
+                <dd class="text-2xl font-semibold tabular-nums {bestTotals.totalCost < 0 ? 'text-positive' : ''}">
                     {gp(Math.abs(bestTotals.totalCost))} gp
                 </dd>
             </div>
@@ -188,14 +188,14 @@
                     {#if totals.count === 0}
                         —
                     {:else if totals.totalCost <= 0}
-                        <span class="font-medium text-emerald-500">Pays {formatGpShort(-totals.totalCost)}</span>
+                        <span class="font-medium text-positive">Pays {formatGpShort(-totals.totalCost)}</span>
                     {:else}
                         {formatGpShort(totals.totalCost)}
                     {/if}
                 </Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if method.netCost < 0}
-                        <span class="text-emerald-500">+{formatGpPerXp(-method.netCost / method.xp)}</span>
+                        <span class="text-positive">+{formatGpPerXp(-method.netCost / method.xp)}</span>
                     {:else}
                         {formatGpPerXp(method.gpPerXp)}
                     {/if}

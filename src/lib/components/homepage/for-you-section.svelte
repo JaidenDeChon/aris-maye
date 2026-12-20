@@ -150,7 +150,7 @@
                     {skillToTrain.levelsAway}
                     {skillToTrain.levelsAway === 1 ? 'level' : 'levels'} gets you to {skillToTrain.targetLevel}, which
                     unlocks {skillToTrain.best.name} at
-                    <span class="font-semibold text-emerald-500"
+                    <span class="font-semibold text-positive"
                         >{formatGpShort(skillToTrain.best.creationProfit, true)}</span
                     >
                     each{skillToTrain.unlockCount > 1

@@ -10,7 +10,7 @@
 </script>
 
 {#if net < 0}
-    <span class="text-emerald-500">+{formatGpPerXp(-net)}</span>
+    <span class="text-positive">+{formatGpPerXp(-net)}</span>
 {:else}
     {formatGpPerXp(net)}
 {/if}

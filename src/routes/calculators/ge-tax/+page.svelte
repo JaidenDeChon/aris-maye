@@ -124,8 +124,8 @@
                 <dt class="text-muted-foreground">Profit after tax</dt>
                 <dd
                     class="text-xl font-semibold tabular-nums {result.profit >= 0
-                        ? 'text-emerald-500'
-                        : 'text-red-500'}"
+                        ? 'text-positive'
+                        : 'text-negative'}"
                     data-testid="tax-profit"
                 >
                     {gp(result.profit)}

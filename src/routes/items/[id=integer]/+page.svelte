@@ -186,7 +186,7 @@
 
     function profitTone(value: number | null | undefined) {
         if (value === null || value === undefined || value === 0) return 'text-foreground';
-        return value > 0 ? 'text-emerald-500' : 'text-rose-500';
+        return value > 0 ? 'text-positive' : 'text-negative';
     }
 
     function normalizePrice(value: number | null | undefined): number | null {
@@ -489,7 +489,7 @@
                 </Dialog.Header>
                 <Dialog.Footer>
                     <Button variant="ghost" onclick={() => (bankDialogOpen = false)}>Cancel</Button>
-                    <Button variant="critical" onclick={confirmRemoveFromBank}>Remove from supplies</Button>
+                    <Button variant="destructive" onclick={confirmRemoveFromBank}>Remove from supplies</Button>
                 </Dialog.Footer>
             {/if}
         </Dialog.Content>
@@ -601,7 +601,7 @@
                         <Avatar.Image
                             src={iconSrc}
                             alt={gameItem.name}
-                            class="item-page__item-image object-contain animate-fade-in"
+                            class="game-item-shadow object-contain animate-fade-in"
                         />
                     {:else}
                         <Avatar.Fallback class="animate-fade-in-delayed"
@@ -809,9 +809,3 @@
         </p>
     {/if}
 {/snippet}
-
-<style>
-    :global(.item-page__item-image) {
-        filter: drop-shadow(2px 2px 5px rgba(0, 0, 0, 0.4));
-    }
-</style>

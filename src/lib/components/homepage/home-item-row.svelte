@@ -21,8 +21,8 @@
     const toneClass = $derived(
         {
             neutral: 'text-foreground',
-            positive: 'text-emerald-500',
-            negative: 'text-rose-500',
+            positive: 'text-positive',
+            negative: 'text-negative',
             muted: 'text-muted-foreground',
         }[tone],
     );

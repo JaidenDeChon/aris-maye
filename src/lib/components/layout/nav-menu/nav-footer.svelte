@@ -23,11 +23,8 @@
 {#if showDevControls}
     <OsrsboxItemUploadDialog
         triggerClass={buttonVariants({
-            variant: 'outline',
-            class:
-                sidebar.open || sidebar.isMobile
-                    ? 'w-full justify-center gap-2 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors'
-                    : 'h-9 w-9 p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
+            variant: 'toolbar',
+            class: sidebar.open || sidebar.isMobile ? 'w-full justify-center gap-2' : 'h-9 w-9 p-0',
         })}
     >
         {#snippet trigger({ openDialog, triggerClass })}
@@ -59,9 +56,7 @@
                     <Tooltip.Trigger
                         class={[
                             'w-full min-h-10 min-w-10 max-h-10',
-                            buttonVariants({
-                                class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                            }),
+                            buttonVariants({ variant: 'toolbar', class: 'p-0' }),
                         ]}
                     >
                         <a href={resolve('/about')} class="h-full w-full flex items-center justify-center">
@@ -80,9 +75,7 @@
                     <Tooltip.Trigger
                         class={[
                             'w-full min-h-10 min-w-10 max-h-10',
-                            buttonVariants({
-                                class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                            }),
+                            buttonVariants({ variant: 'toolbar', class: 'p-0' }),
                         ]}
                     >
                         <a

@@ -82,7 +82,8 @@
     <div class="content-aligned-row py-4 w-full flex gap-1.5 min-[360px]:gap-2 sm:gap-3 items-center">
         <Sidebar.Trigger
             class={buttonVariants({
-                class: 'h-10 w-10 min-h-10 min-w-10 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors md:absolute md:left-8 md:top-1/2 md:-translate-y-1/2',
+                variant: 'toolbar',
+                class: 'h-10 w-10 min-h-10 min-w-10 md:absolute md:left-8 md:top-1/2 md:-translate-y-1/2',
             })}
         />
 

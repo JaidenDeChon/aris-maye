@@ -43,7 +43,7 @@
             <Table.Row>
                 <Table.Cell><GuideItemCell item={sale.item} /></Table.Cell>
                 <Table.Cell class="min-w-40">{sale.shop}</Table.Cell>
-                <Table.Cell class="text-right font-semibold tabular-nums text-emerald-500">
+                <Table.Cell class="text-right font-semibold tabular-nums text-positive">
                     {formatGpShort(sale.firstPrice)}
                 </Table.Cell>
                 <Table.Cell class="text-right tabular-nums">
@@ -75,7 +75,7 @@
         {#each guide.shopSupplied as item (item.id)}
             <Table.Row>
                 <Table.Cell><GuideItemCell {item} /></Table.Cell>
-                <Table.Cell class="text-right font-semibold tabular-nums text-emerald-500">
+                <Table.Cell class="text-right font-semibold tabular-nums text-positive">
                     {formatGpShort(item.creationProfit, true)}
                 </Table.Cell>
                 <Table.Cell class="text-right tabular-nums">{formatGpShort(item.creationCost)}</Table.Cell>
@@ -101,7 +101,7 @@
         {#each guide.craftToAlch as item (item.id)}
             <Table.Row>
                 <Table.Cell><GuideItemCell {item} /></Table.Cell>
-                <Table.Cell class="text-right font-semibold tabular-nums text-emerald-500">
+                <Table.Cell class="text-right font-semibold tabular-nums text-positive">
                     {formatGpShort(item.creationProfit, true)}
                 </Table.Cell>
                 <Table.Cell class="text-right tabular-nums">{formatGpShort(item.creationCost)}</Table.Cell>
@@ -137,7 +137,7 @@
                 <Table.Cell class="text-right tabular-nums">{row.xp.toLocaleString('en-US')}</Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if row.gpPerXp === 0}
-                        <span class="text-emerald-500">Gains value</span>
+                        <span class="text-positive">Gains value</span>
                     {:else}
                         {formatGpPerXp(row.gpPerXp)}
                     {/if}
