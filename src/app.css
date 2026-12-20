@@ -80,8 +80,31 @@
     * {
         @apply border-border;
     }
+    /* Keeps a focused element from scrolling under the sticky 4rem header (WCAG 2.4.11). */
+    html {
+        scroll-padding-top: 5rem;
+    }
     body {
-        @apply animate-fade-in-delayed bg-background font-sans text-foreground transition-colors;
+        @apply bg-background font-sans text-foreground transition-colors motion-safe:animate-fade-in-delayed;
+    }
+}
+
+@layer base {
+    /*
+     * A safety net for people who ask their system for less motion: CSS animations and transitions
+     * finish at once. Components still use motion-safe: for anything that loops, so it never starts.
+     * JavaScript motion (the 3D viewer, charts) checks the same media query itself.
+     * See docs/development/accessibility.md, "Motion".
+     */
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
     }
 }
 

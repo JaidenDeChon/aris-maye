@@ -135,7 +135,8 @@
 </script>
 
 {#snippet itemCardHeaderContent()}
-    <span class="font-medium animate-fade-in">{item.name}</span>
+    <!-- A heading so screen reader users can jump card to card; it looks the same as before. -->
+    <h2 class="font-medium animate-fade-in">{item.name}</h2>
     <span class="text-muted-foreground animate-fade-in">{item.examine}</span>
 {/snippet}
 
@@ -158,8 +159,9 @@
                     {@render itemCardHeaderContent()}
                 </div>
                 <Avatar.Root class="p-2 bg-muted border item-card__img-background h-12 w-12">
-                    <Avatar.Image src={iconSrc} class="item-card__image object-contain animate-fade-in" />
-                    <Avatar.Fallback class="animate-fade-in">{item.name}</Avatar.Fallback>
+                    <!-- The item's name is right beside the icon, so the icon adds nothing to read out. -->
+                    <Avatar.Image src={iconSrc} alt="" class="item-card__image object-contain animate-fade-in" />
+                    <Avatar.Fallback class="animate-fade-in" aria-hidden="true">{item.name}</Avatar.Fallback>
                 </Avatar.Root>
             </a>
         {:else}
@@ -167,8 +169,8 @@
                 {@render itemCardHeaderContent()}
             </div>
             <Avatar.Root class="p-2 bg-muted border item-card__img-background h-12 w-12">
-                <Avatar.Image src={iconSrc} class="item-card__image object-contain animate-fade-in" />
-                <Avatar.Fallback class="animate-fade-in">{item.name}</Avatar.Fallback>
+                <Avatar.Image src={iconSrc} alt="" class="item-card__image object-contain animate-fade-in" />
+                <Avatar.Fallback class="animate-fade-in" aria-hidden="true">{item.name}</Avatar.Fallback>
             </Avatar.Root>
         {/if}
     </header>

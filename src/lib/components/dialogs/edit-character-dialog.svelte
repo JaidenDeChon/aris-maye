@@ -236,6 +236,13 @@
             });
     });
 
+    const searchStatus = $derived.by(() => {
+        if (!searchQuery.trim()) return '';
+        if (searchLoading && searchResults.length === 0) return 'Searching…';
+        if (searchResults.length === 0) return 'No items found.';
+        return `${searchResults.length.toLocaleString()} ${searchResults.length === 1 ? 'item' : 'items'} found.`;
+    });
+
     function parseQuantity(value: string | undefined) {
         const numeric = Math.floor(Number(value ?? ''));
         return !Number.isFinite(numeric) || numeric <= 0 ? 1 : numeric;
@@ -355,7 +362,7 @@
                         <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end">
                             <Button type="button" variant="outline" disabled={!canSave} onclick={handleImportClick}>
                                 {#if importLoading}
-                                    <Loader2Icon class="animate-spin" />
+                                    <Loader2Icon class="motion-safe:animate-spin" aria-hidden="true" />
                                     Importing…
                                 {:else}
                                     Import from Wise Old Man
@@ -373,6 +380,7 @@
                     <div class="relative">
                         <Search
                             class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
                         />
                         <Input
                             type="search"
@@ -383,6 +391,8 @@
                         />
                     </div>
 
+                    <!-- The results' own text isn't announced as it changes, so this says it (WCAG 4.1.3). -->
+                    <p class="sr-only" role="status">{searchStatus}</p>
                     <div class="min-h-0 flex-1 overflow-y-auto">
                         {#if searchQuery.trim()}
                             {#if searchLoading && searchResults.length === 0}
@@ -424,7 +434,7 @@
                                                 aria-label="Add {item.name}"
                                                 onclick={() => addToBank(item)}
                                             >
-                                                <Plus />
+                                                <Plus aria-hidden="true" />
                                             </Button>
                                         </li>
                                     {/each}
@@ -476,7 +486,7 @@
                                             aria-label="Remove {item.name}"
                                             onclick={() => removeBankItem(item.id)}
                                         >
-                                            <Trash2 />
+                                            <Trash2 aria-hidden="true" />
                                         </Button>
                                     </li>
                                 {/each}

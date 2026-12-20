@@ -136,12 +136,17 @@
 
 <!-- If the data can't be loaded at all, the sections step aside and the hero and FAQ carry on. -->
 <div class="content-sizing flex flex-col gap-10 md:gap-14">
+    <!-- The skeletons are silent, so screen readers hear this while the sections load. -->
+    <p class="sr-only" role="status">{!snapshot && !failed ? 'Loading item picks…' : ''}</p>
     {#if snapshot || !failed}
         <div class="flex flex-col gap-2 pt-8 md:gap-3 md:pt-12">
             {#if snapshot}
                 <HomeStatStrip {snapshot} {pulse} />
                 <!-- Kept in the layout before the time is known so the page doesn't shift when it appears. -->
-                <p class="min-h-4 text-xs text-muted-foreground">{updatedAgo ?? ''}</p>
+                <p class="min-h-4 text-xs text-muted-foreground">
+                    {#if updatedAgo && snapshot}<span class="sr-only">Prices updated</span>
+                        <time datetime={new Date(snapshot.computedAt).toISOString()}>{updatedAgo}</time>{/if}
+                </p>
             {:else}
                 <HomeSectionsSkeleton part="strip" />
             {/if}

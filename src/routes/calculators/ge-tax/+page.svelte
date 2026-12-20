@@ -19,9 +19,22 @@
     let input = $state<GeTaxInput>(untrack(() => data.input));
     const result = $derived(geTaxResult(input));
 
+    // What a screen reader hears once typing pauses. It's only written after the player changes
+    // something, so the page doesn't announce the starting numbers on load.
+    let announcement = $state('');
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
+
     let urlTimer: ReturnType<typeof setTimeout> | undefined;
     function update(next: Partial<GeTaxInput>) {
         input = { ...input, ...next };
+        clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => {
+            const profit =
+                result.profit === null
+                    ? ''
+                    : ` ${result.profit >= 0 ? 'Profit' : 'Loss'} after tax ${gp(Math.abs(result.profit))}.`;
+            announcement = `Total tax ${gp(result.totalTax)}. You receive ${gp(result.received)}.${profit}`;
+        }, 500);
         clearTimeout(urlTimer);
         urlTimer = setTimeout(() => {
             const query = geTaxParams(input).toString();
@@ -37,7 +50,10 @@
         }, 250);
     }
 
-    onMount(() => () => clearTimeout(urlTimer));
+    onMount(() => () => {
+        clearTimeout(urlTimer);
+        clearTimeout(announceTimer);
+    });
 
     /** A whole number from a box, clamped, or null when it's empty or not a number. */
     function readBox(event: Event & { currentTarget: HTMLInputElement }, min: number): number | null {
@@ -133,6 +149,7 @@
             </div>
         {/if}
     </dl>
+    <p class="sr-only" role="status">{announcement}</p>
 </section>
 
 <GuideSection title="How GE tax works">

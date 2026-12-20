@@ -32,12 +32,12 @@
         caption="Items a shop pays more for than they alch for"
     >
         {#snippet head()}
-            <Table.Head>Item</Table.Head>
-            <Table.Head>Shop</Table.Head>
-            <Table.Head class="text-right">Shop pays</Table.Head>
-            <Table.Head class="text-right">Alch value</Table.Head>
-            <Table.Head class="text-right">Lowest it pays</Table.Head>
-            <Table.Head class="text-right">Sales to lowest</Table.Head>
+            <Table.Head scope="col">Item</Table.Head>
+            <Table.Head scope="col">Shop</Table.Head>
+            <Table.Head scope="col" class="text-right">Shop pays</Table.Head>
+            <Table.Head scope="col" class="text-right">Alch value</Table.Head>
+            <Table.Head scope="col" class="text-right">Lowest it pays</Table.Head>
+            <Table.Head scope="col" class="text-right">Sales to lowest</Table.Head>
         {/snippet}
         {#each guide.shopSales as sale (sale.item.id)}
             <Table.Row>
@@ -68,9 +68,9 @@
         caption="Things to make from shop stock and alch"
     >
         {#snippet head()}
-            <Table.Head>Make</Table.Head>
-            <Table.Head class="text-right">Profit each</Table.Head>
-            <Table.Head class="text-right">Shop cost of ingredients</Table.Head>
+            <Table.Head scope="col">Make</Table.Head>
+            <Table.Head scope="col" class="text-right">Profit each</Table.Head>
+            <Table.Head scope="col" class="text-right">Shop cost of ingredients</Table.Head>
         {/snippet}
         {#each guide.shopSupplied as item (item.id)}
             <Table.Row>
@@ -94,9 +94,9 @@
         caption="Creations that alch for more than their ingredients"
     >
         {#snippet head()}
-            <Table.Head>Make</Table.Head>
-            <Table.Head class="text-right">Gained each</Table.Head>
-            <Table.Head class="text-right">Ingredients worth</Table.Head>
+            <Table.Head scope="col">Make</Table.Head>
+            <Table.Head scope="col" class="text-right">Gained each</Table.Head>
+            <Table.Head scope="col" class="text-right">Ingredients worth</Table.Head>
         {/snippet}
         {#each guide.craftToAlch as item (item.id)}
             <Table.Row>
@@ -120,10 +120,10 @@
         caption="Cheapest XP per skill for an Ironman"
     >
         {#snippet head()}
-            <Table.Head>Skill</Table.Head>
-            <Table.Head>Make</Table.Head>
-            <Table.Head class="text-right">XP each</Table.Head>
-            <Table.Head class="text-right">Value lost per XP</Table.Head>
+            <Table.Head scope="col">Skill</Table.Head>
+            <Table.Head scope="col">Make</Table.Head>
+            <Table.Head scope="col" class="text-right">XP each</Table.Head>
+            <Table.Head scope="col" class="text-right">Value lost per XP</Table.Head>
         {/snippet}
         {#each guide.cheapXp as row (row.skill)}
             <Table.Row>

@@ -2,6 +2,7 @@
     import PageTitle from '$lib/components/global/page-title.svelte';
     import SeoHead from '$lib/components/global/seo-head.svelte';
     import { myCharacterSeo } from '$lib/seo/static-page-seo';
+    import { tick } from 'svelte';
     import { toast } from 'svelte-sonner';
     import { Pencil, Plus, Shirt, Trash2, UserCheck } from 'lucide-svelte';
     import { Button } from '$lib/components/ui/button';
@@ -33,12 +34,22 @@
         toast.info(`Character "${character.name}" is now active.`);
     }
 
-    function removeCharacter(character: ICharacterProfile) {
+    async function removeCharacter(character: ICharacterProfile) {
+        const index = characters.findIndex((c) => c.id === character.id);
         const next = characters.filter((c) => c.id !== character.id);
         characterStore.characters = next;
         removeSuppliesForCharacter(character.id);
         if (characterStore.activeCharacter === character.id) characterStore.activeCharacter = next[0]?.id;
         toast.info(`Character "${character.name}" has been removed.`);
+
+        // The pressed button is gone, so put focus on the card that took its place, or on Add character,
+        // rather than letting it fall back to the top of the page (WCAG 2.4.3).
+        const neighbour = next[index] ?? next[index - 1];
+        await tick();
+        const target = neighbour
+            ? document.querySelector<HTMLElement>(`[data-edit-character="${CSS.escape(String(neighbour.id))}"]`)
+            : document.querySelector<HTMLElement>('#add-character button');
+        target?.focus();
     }
 
     /** The headline numbers on a character's card, each with its in-game icon. */
@@ -79,7 +90,7 @@
                 <div class="flex gap-4">
                     <CharacterPortrait
                         outfit={character.outfit}
-                        alt={dressed ? `${character.name} in their outfit` : character.name}
+                        alt={dressed ? `${character.name} in their outfit` : ''}
                         highlighted={active}
                         class="h-36 w-28"
                     />
@@ -110,6 +121,7 @@
                                         <img
                                             src={stat.icon}
                                             alt=""
+                                            aria-hidden="true"
                                             width="20"
                                             height="20"
                                             class="size-5 object-contain [image-rendering:pixelated]"
@@ -132,7 +144,7 @@
                 <div class="flex items-center gap-2 border-t pt-4">
                     {#if !active}
                         <Button variant="outline" size="sm" class="gap-1.5" onclick={() => selectCharacter(character)}>
-                            <UserCheck />
+                            <UserCheck aria-hidden="true" />
                             Make active
                         </Button>
                     {/if}
@@ -147,7 +159,7 @@
                                     class="size-9 rounded-full text-muted-foreground"
                                     aria-label="Open {character.name} in the 3D Dressing room"
                                 >
-                                    <Shirt />
+                                    <Shirt aria-hidden="true" />
                                 </Button>
                             {/snippet}
                         </WithTooltip>
@@ -158,10 +170,11 @@
                                     variant="outline"
                                     size="icon"
                                     class="size-9 rounded-full text-muted-foreground"
-                                    aria-label="Edit {character.name}"
+                                    aria-label="Edit character {character.name}"
+                                    data-edit-character={character.id}
                                     onclick={() => (editingId = character.id)}
                                 >
-                                    <Pencil />
+                                    <Pencil aria-hidden="true" />
                                 </Button>
                             {/snippet}
                         </WithTooltip>
@@ -172,10 +185,10 @@
                                     variant="outline"
                                     size="icon"
                                     class="size-9 rounded-full text-muted-foreground hover:text-destructive"
-                                    aria-label="Delete {character.name}"
+                                    aria-label="Delete character {character.name}"
                                     onclick={() => removeCharacter(character)}
                                 >
-                                    <Trash2 />
+                                    <Trash2 aria-hidden="true" />
                                 </Button>
                             {/snippet}
                         </WithTooltip>
@@ -183,13 +196,13 @@
                 </div>
             </li>
         {/each}
-        <li>
+        <li id="add-character">
             <CharacterStatsDialogButton
                 triggerClass="flex h-full min-h-[8rem] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
             >
                 {#snippet trigger()}
                     <span class="flex size-10 items-center justify-center rounded-full border bg-background shadow-sm">
-                        <Plus class="size-5" />
+                        <Plus class="size-5" aria-hidden="true" />
                     </span>
                     Add character
                 {/snippet}

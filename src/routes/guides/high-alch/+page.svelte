@@ -55,14 +55,20 @@
         caption="Most profitable items to high alch"
     >
         {#snippet head()}
-            <Table.Head class="w-10">#</Table.Head>
-            <Table.Head>Item</Table.Head>
-            <Table.Head class="text-right">Profit per cast</Table.Head>
-            <Table.Head class="text-right">Buy price</Table.Head>
-            <Table.Head class="text-right">Alch value</Table.Head>
-            <Table.Head class="text-right">Buy limit</Table.Head>
-            <Table.Head class="text-right">Profit per 4 hours</Table.Head>
-            <Table.Head class="text-right">Traded today</Table.Head>
+            <Table.Head scope="col" class="w-10"
+                ><span aria-hidden="true">#</span><span class="sr-only">Rank</span></Table.Head
+            >
+            <Table.Head scope="col">Item</Table.Head>
+            <Table.Head scope="col" class="text-right" aria-sort={sort === 'cast' ? 'descending' : undefined}
+                >Profit per cast</Table.Head
+            >
+            <Table.Head scope="col" class="text-right">Buy price</Table.Head>
+            <Table.Head scope="col" class="text-right">Alch value</Table.Head>
+            <Table.Head scope="col" class="text-right">Buy limit</Table.Head>
+            <Table.Head scope="col" class="text-right" aria-sort={sort === 'limit' ? 'descending' : undefined}
+                >Profit per 4 hours</Table.Head
+            >
+            <Table.Head scope="col" class="text-right">Traded today</Table.Head>
         {/snippet}
         {#each picks as pick, index (pick.item.id)}
             <Table.Row data-item-id={pick.item.id} data-profit={pick.profit} data-per-limit={alchPerLimit(pick) ?? ''}>

@@ -15,7 +15,7 @@
     });
 </script>
 
-<nav>
+<nav aria-label="Main">
     <Sidebar.Root variant="inset" collapsible="icon">
         <!-- Header -->
         <NavHeader />

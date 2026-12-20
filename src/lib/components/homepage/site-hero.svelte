@@ -34,10 +34,13 @@
         <div class="text-lg flex flex-col gap-1 z-20">
             <span>
                 Find the most profitable items to
+                <!-- The cycling words are read once as a plain phrase; the moving list is hidden from screen readers. -->
+                <span class="sr-only">craft, smith, fletch, steal, mine, farm, cook or brew</span>
                 <span
+                    aria-hidden="true"
                     class="text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
                 >
-                    <ul class="animate-text-slide-8 block text-left leading-tight [&_li]:block">
+                    <ul class="motion-safe:animate-text-slide-8 block text-left leading-tight [&_li]:block">
                         <li>craft</li>
                         <li>smith</li>
                         <li>fletch</li>
@@ -46,7 +49,7 @@
                         <li>farm</li>
                         <li>cook</li>
                         <li>brew</li>
-                        <li aria-hidden="true">craft</li>
+                        <li>craft</li>
                     </ul>
                 </span>
                 using your own skill levels
@@ -60,13 +63,13 @@
             <div class="flex flex-col gap-3 md:flex-row">
                 <CharacterStatsDialogButton triggerClass={buttonVariants({ variant: 'default' })}>
                     {#snippet trigger()}
-                        <img src="/skill-images/skills.png" alt="OSRS skills icon" class="w-6 h-6" />
+                        <img src="/skill-images/skills.png" alt="" class="w-6 h-6" />
                         <span class="rs-font text-xl">Enter your skill levels</span>
                     {/snippet}
                 </CharacterStatsDialogButton>
 
                 <a href={resolve('/items')} class={buttonVariants({ variant: 'outline' })}>
-                    <img src="/other-images/inventory-backpack.png" alt="Inventory backpack" class="w-6 h-6" />
+                    <img src="/other-images/inventory-backpack.png" alt="" class="w-6 h-6" />
                     <span class="rs-font text-xl">Start browsing items</span>
                 </a>
             </div>

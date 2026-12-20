@@ -193,7 +193,7 @@
                     onclick={async () => await handleImportClick()}
                 >
                     {#if $isLoading}
-                        <Loader2Icon class="animate-spin" />
+                        <Loader2Icon class="motion-safe:animate-spin" aria-hidden="true" />
                         Importing, please wait...
                     {:else}
                         Import {$populatedStats.name ? ` "${$populatedStats.name}"` : ''}

@@ -65,18 +65,40 @@
         }, 250);
     }
 
+    // What a screen reader hears once typing pauses: the summary above the table, not the table.
+    // It's only written after the player changes something, so nothing is announced on load.
+    let announcement = $state('');
+    let announceTimer: ReturnType<typeof setTimeout> | undefined;
+    function announceSummary() {
+        clearTimeout(announceTimer);
+        announceTimer = setTimeout(() => {
+            const xp = `${needed.toLocaleString('en-US')} XP needed.`;
+            if (needed === 0) announcement = `${xp} You're already at your target.`;
+            else if (best && bestTotals) {
+                const cost = bestTotals.totalCost < 0 ? 'pays you' : 'costs';
+                announcement = `${xp} Cheapest at level ${level}: ${bestTotals.count.toLocaleString('en-US')} × ${best.name}, ${cost} ${gp(Math.abs(bestTotals.totalCost))} gp.`;
+            } else
+                announcement = `${xp} ${opensAt === null ? 'No method has a Grand Exchange price right now.' : `Nothing can be made at level ${level}. The first method unlocks at level ${opensAt}.`}`;
+        }, 500);
+    }
+
     function update(next: Partial<SkillGoal>) {
         goal = { ...goal, ...next };
         writeUrl();
+        if ('from' in next || 'to' in next) announceSummary();
     }
 
     onMount(() => {
-        if (hasGoalStart(new URLSearchParams(location.search))) return;
-        const store = getStoreRoot();
-        const active = store?.characters.find((c) => String(c.id) === String(store.activeCharacter));
-        const saved = active?.skillLevels?.[skill.slug];
-        if (typeof saved === 'number' && saved > 1) goal = { ...goal, from: { mode: 'level', value: saved } };
-        return () => clearTimeout(urlTimer);
+        if (!hasGoalStart(new URLSearchParams(location.search))) {
+            const store = getStoreRoot();
+            const active = store?.characters.find((c) => String(c.id) === String(store.activeCharacter));
+            const saved = active?.skillLevels?.[skill.slug];
+            if (typeof saved === 'number' && saved > 1) goal = { ...goal, from: { mode: 'level', value: saved } };
+        }
+        return () => {
+            clearTimeout(urlTimer);
+            clearTimeout(announceTimer);
+        };
     });
 
     const gp = (value: number) => Math.round(value).toLocaleString('en-US');
@@ -133,6 +155,7 @@
             </div>
         {/if}
     </dl>
+    <p class="sr-only" role="status">{announcement}</p>
 </section>
 
 <GuideSection
@@ -161,12 +184,12 @@
         caption="Every way to train {skill.title} by making things, with how many you'd need and the cost"
     >
         {#snippet head()}
-            <Table.Head>Make</Table.Head>
-            <Table.Head class="text-right">Level</Table.Head>
-            <Table.Head class="text-right">XP each</Table.Head>
-            <Table.Head class="text-right">How many</Table.Head>
-            <Table.Head class="text-right">Total cost</Table.Head>
-            <Table.Head class="text-right">GP per XP</Table.Head>
+            <Table.Head scope="col">Make</Table.Head>
+            <Table.Head scope="col" class="text-right">Level</Table.Head>
+            <Table.Head scope="col" class="text-right">XP each</Table.Head>
+            <Table.Head scope="col" class="text-right">How many</Table.Head>
+            <Table.Head scope="col" class="text-right">Total cost</Table.Head>
+            <Table.Head scope="col" class="text-right">GP per XP</Table.Head>
         {/snippet}
         {#each rows as { method, totals } (`${method.id}:${method.xp}`)}
             <Table.Row
@@ -195,7 +218,9 @@
                 </Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if method.netCost < 0}
-                        <span class="text-emerald-500">+{formatGpPerXp(-method.netCost / method.xp)}</span>
+                        <span class="text-emerald-500"
+                            ><span class="sr-only">Earns </span>+{formatGpPerXp(-method.netCost / method.xp)}</span
+                        >
                     {:else}
                         {formatGpPerXp(method.gpPerXp)}
                     {/if}

@@ -74,7 +74,7 @@
                     <!-- External links, which resolve() doesn't apply to. -->
                     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
                     <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-primary"
-                        >{tool.name}</a
+                        >{tool.name}<span class="sr-only"> (opens in a new tab)</span></a
                     >: {tool.purpose}
                 </li>
             {/each}
@@ -98,7 +98,7 @@
                 <!-- External links, which resolve() doesn't apply to. -->
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
                 <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-primary"
-                    >{credit.name}</a
+                    >{credit.name}<span class="sr-only"> (opens in a new tab)</span></a
                 >: {credit.purpose}
             </li>
         {/each}

@@ -108,7 +108,7 @@
         <Dialog.Trigger
             class={buttonVariants({ class: `w-full min-h-10 max-h-10 justify-center gap-2 ${buttonClass}` })}
         >
-            <MessageSquareText class="size-4" />
+            <MessageSquareText class="size-4" aria-hidden="true" />
             <span class="text-sm">Send feedback</span>
         </Dialog.Trigger>
     {:else}
@@ -117,7 +117,7 @@
                 <Tooltip.Trigger>
                     {#snippet child({ props })}
                         <Dialog.Trigger {...props} class={buttonVariants({ class: `h-9 w-9 p-0 ${buttonClass}` })}>
-                            <MessageSquareText class="size-4" />
+                            <MessageSquareText class="size-4" aria-hidden="true" />
                             <span class="sr-only">Send feedback</span>
                         </Dialog.Trigger>
                     {/snippet}

@@ -17,6 +17,7 @@
     const selected = $derived(normalizeAccountType(value));
     const selectedOption = $derived(getAccountTypeOption(selected));
     const selectId = $derived(`${idPrefix}-account-type`);
+    const descriptionId = $derived(`${idPrefix}-account-type-description`);
 
     function handleChange(next: string) {
         onChange(normalizeAccountType(next));
@@ -26,7 +27,7 @@
 <div>
     <Label class="capitalize text-xs" for={selectId}>Account type</Label>
     <Select.Root type="single" value={selected} onValueChange={handleChange}>
-        <Select.Trigger id={selectId}>{selectedOption.label}</Select.Trigger>
+        <Select.Trigger id={selectId} aria-describedby={descriptionId}>{selectedOption.label}</Select.Trigger>
         <Select.Content>
             <Select.Group>
                 {#each accountTypeOptions as option (option.value)}
@@ -35,5 +36,5 @@
             </Select.Group>
         </Select.Content>
     </Select.Root>
-    <p class="text-muted-foreground mt-1 text-xs">{selectedOption.description}</p>
+    <p id={descriptionId} class="text-muted-foreground mt-1 text-xs">{selectedOption.description}</p>
 </div>

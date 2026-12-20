@@ -452,6 +452,8 @@
 <SeoHead {seo} />
 
 <div class="content-sizing pt-6 pb-10">
+    <!-- Says when the item is loading and when it has arrived, since the skeletons are silent. -->
+    <p class="sr-only" role="status">{pending ? 'Loading item…' : ''}</p>
     <Dialog.Root bind:open={bankDialogOpen}>
         <Dialog.Content>
             {#if bankDialogMode === 'add'}
@@ -538,7 +540,9 @@
                 {#if gameItem}
                     <div class="flex flex-wrap items-center justify-end gap-3 w-full sm:w-auto">
                         {#if wikiUrl()}
-                            <Button href={wikiUrl()} target="_blank" rel="noreferrer" variant="outline">Wiki</Button>
+                            <Button href={wikiUrl()} target="_blank" rel="noreferrer" variant="outline">
+                                Wiki<span class="sr-only"> (opens in a new tab)</span>
+                            </Button>
                         {/if}
                         {#if devControlsEnabled}
                             <OsrsboxItemUploadDialog triggerClass="inline-flex" onCreated={refreshItemFromApi}>
@@ -590,9 +594,9 @@
                     class="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border bg-muted text-muted-foreground"
                 >
                     {#if loadProblem === 'missing'}
-                        <PackageX class="h-7 w-7" />
+                        <PackageX class="h-7 w-7" aria-hidden="true" />
                     {:else}
-                        <TriangleAlert class="h-7 w-7" />
+                        <TriangleAlert class="h-7 w-7" aria-hidden="true" />
                     {/if}
                 </div>
             {:else}
@@ -600,11 +604,11 @@
                     {#if gameItem.icon}
                         <Avatar.Image
                             src={iconSrc}
-                            alt={gameItem.name}
+                            alt=""
                             class="item-page__item-image object-contain animate-fade-in"
                         />
                     {:else}
-                        <Avatar.Fallback class="animate-fade-in-delayed"
+                        <Avatar.Fallback class="animate-fade-in-delayed" aria-hidden="true"
                             >{gameItem.name?.substring(0, 2)}</Avatar.Fallback
                         >
                     {/if}
@@ -614,6 +618,8 @@
             <!-- Name and description -->
             <div class="flex flex-col gap-2 justify-center">
                 {#if pending}
+                    <!-- The page keeps its one h1 while the item is on its way. -->
+                    <PageTitle class="sr-only">Loading item</PageTitle>
                     <Skeleton class="h-7 w-52 mb-2" />
                     <Skeleton class="h-3 w-36" />
                 {:else if !gameItem}
@@ -648,9 +654,9 @@
                 {#snippet icon()}
                     <!-- Members indicator -->
                     {#if gameItem?.members}
-                        <Star class="size-5 p-0.5 fill-primary text-transparent" />
+                        <Star class="size-5 p-0.5 fill-primary text-transparent" aria-hidden="true" />
                     {:else}
-                        <StarOff class="size-5 p-0.5 text-muted-foreground" />
+                        <StarOff class="size-5 p-0.5 text-muted-foreground" aria-hidden="true" />
                     {/if}
                 {/snippet}
             </IconBadge>
@@ -658,9 +664,9 @@
                 <IconBadge text={isTradeableOnGe ? 'Sold on the GE' : 'Not sold on the GE'}>
                     {#snippet icon()}
                         {#if isTradeableOnGe}
-                            <ArrowLeftRight class="size-5 p-0.5 text-primary" />
+                            <ArrowLeftRight class="size-5 p-0.5 text-primary" aria-hidden="true" />
                         {:else}
-                            <Ban class="size-5 p-0.5 text-muted-foreground" />
+                            <Ban class="size-5 p-0.5 text-muted-foreground" aria-hidden="true" />
                         {/if}
                     {/snippet}
                 </IconBadge>
@@ -669,7 +675,7 @@
 
         <!-- Item tree card -->
         {#if treeError}
-            <p class="text-sm text-rose-500 mt-4">Failed to load ingredient data.</p>
+            <p class="text-sm text-rose-500 mt-4" role="alert">Failed to load ingredient data.</p>
         {/if}
         <GameItemTreeCard
             {natureRunePrice}
@@ -705,12 +711,14 @@
                                     alt=""
                                     class="h-7 w-7 drop-shadow shrink-0"
                                 />
-                                <h3 class="text-lg font-semibold leading-tight">Grand Exchange</h3>
+                                <h2 class="text-lg font-semibold leading-tight">Grand Exchange</h2>
                             </div>
                             {#if collapseGrandExchangeCard}
                                 <Button
                                     variant="ghost"
                                     size="sm"
+                                    aria-expanded={grandExchangeOpen}
+                                    aria-controls="grand-exchange-prices"
                                     onclick={() => (grandExchangeOpen = !grandExchangeOpen)}
                                 >
                                     {grandExchangeOpen ? 'Hide' : 'Show'} prices
@@ -718,20 +726,20 @@
                             {/if}
                         </div>
                         {#if !collapseGrandExchangeCard || grandExchangeOpen}
-                            <div class="grid grid-cols-2 gap-3 p-4">
+                            <div id="grand-exchange-prices" class="grid grid-cols-2 gap-3 p-4">
                                 <StatTile
                                     label="Buy price"
                                     value={missingPriceReason ?? formatPrice(gameItem?.highPrice)}
                                     tone={missingPriceReason ? 'muted' : 'neutral'}
                                 >
-                                    {#snippet icon()}<TrendingUp class="h-4 w-4" />{/snippet}
+                                    {#snippet icon()}<TrendingUp class="h-4 w-4" aria-hidden="true" />{/snippet}
                                 </StatTile>
                                 <StatTile
                                     label="Sell price"
                                     value={missingPriceReason ?? formatPrice(gameItem?.lowPrice)}
                                     tone={missingPriceReason ? 'muted' : 'neutral'}
                                 >
-                                    {#snippet icon()}<TrendingDown class="h-4 w-4" />{/snippet}
+                                    {#snippet icon()}<TrendingDown class="h-4 w-4" aria-hidden="true" />{/snippet}
                                 </StatTile>
                                 {#if usesGrandExchange}
                                     <StatTile
@@ -739,7 +747,7 @@
                                         value={formatValue(geSpread())}
                                         hint="Buy price minus sell price"
                                     >
-                                        {#snippet icon()}<ArrowLeftRight class="h-4 w-4" />{/snippet}
+                                        {#snippet icon()}<ArrowLeftRight class="h-4 w-4" aria-hidden="true" />{/snippet}
                                     </StatTile>
                                 {/if}
                                 <StatTile
@@ -747,7 +755,7 @@
                                     value={formatValue(gameItem?.buyLimit ?? gameItem?.buy_limit, '')}
                                     hint="Most you can buy every 4 hours"
                                 >
-                                    {#snippet icon()}<Package class="h-4 w-4" />{/snippet}
+                                    {#snippet icon()}<Package class="h-4 w-4" aria-hidden="true" />{/snippet}
                                 </StatTile>
                             </div>
                         {/if}
@@ -757,7 +765,7 @@
                 <section class="border rounded-lg bg-card shadow-sm overflow-hidden">
                     <div class="flex items-center gap-3 p-4 border-b">
                         <img src="/spell-images/high-level-alchemy.png" alt="" class="h-7 w-7 drop-shadow shrink-0" />
-                        <h3 class="text-lg font-semibold leading-tight">Alchemy and shops</h3>
+                        <h2 class="text-lg font-semibold leading-tight">Alchemy and shops</h2>
                     </div>
                     <div class="grid grid-cols-2 gap-3 p-4">
                         <StatTile label="High alch" value={formatValue(gameItem?.highalch)}>

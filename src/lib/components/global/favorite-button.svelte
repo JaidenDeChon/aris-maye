@@ -37,6 +37,8 @@
         isFavorited && 'text-primary hover:text-muted-foreground',
     ]}
     onclick={handleFavorite}
+    aria-label={`Favorite ${gameItem.name}`}
+    aria-pressed={isFavorited}
 >
-    <Heart fill={isFavorited ? 'hsl(var(--primary))' : 'transparent'} />
+    <Heart fill={isFavorited ? 'hsl(var(--primary))' : 'transparent'} aria-hidden="true" />
 </Button>

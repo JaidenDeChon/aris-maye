@@ -24,11 +24,12 @@
         sidebar.toggle();
     }}
     data-sidebar="trigger"
+    aria-expanded={sidebar.isMobile ? sidebar.openMobile : sidebar.open}
     variant="ghost"
     size="icon"
     class={cn('h-7 w-7', className)}
     {...restProps}
 >
-    <PanelLeft />
-    <span class="sr-only">Toggle Sidebar</span>
+    <PanelLeft aria-hidden="true" />
+    <span class="sr-only">Menu</span>
 </Button>

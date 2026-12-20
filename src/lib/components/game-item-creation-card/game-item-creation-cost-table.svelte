@@ -16,6 +16,9 @@
     }
 
     const { gameItem, creationSpec = null, onTotalChange }: GameItemCreationCostTableProps = $props();
+    // One table per recipe tab is in the page at once, so the heading id has to be unique.
+    const uid = $props.id();
+    const headingId = `${uid}-heading`;
 
     const rootSpec = $derived(creationSpec ?? getPrimaryCreationSpec(gameItem) ?? null);
     const characterStore = $derived(getStoreRoot());
@@ -99,31 +102,33 @@
 
 <section class="flex flex-col gap-2">
     <div>
-        <h4 class="text-sm font-semibold">Ingredients and cost</h4>
+        <h3 id={headingId} class="text-sm font-semibold">Ingredients and cost</h3>
     </div>
 
     {#if !costRows.length}
         <p class="text-sm text-muted-foreground">No cost data available.</p>
     {:else}
         <div class="border rounded-md overflow-hidden">
-            <Table.Root class="text-xs sm:text-sm">
+            <Table.Root class="text-xs sm:text-sm" aria-labelledby={headingId}>
                 <Table.Header>
                     <Table.Row>
-                        <Table.Head class="px-2 sm:px-4 w-10 sm:w-20">
+                        <Table.Head scope="col" class="px-2 sm:px-4 w-10 sm:w-20">
                             <label class="inline-flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    aria-label="Mark every ingredient as one you already have"
+                                    aria-label="Have every ingredient"
                                     checked={allChecked}
                                     onchange={(event) => toggleAll((event.currentTarget as HTMLInputElement).checked)}
                                 />
                                 <span class="text-xs sr-only sm:not-sr-only">Have</span>
                             </label>
                         </Table.Head>
-                        <Table.Head class="px-2 sm:px-4">Item</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end">Qty</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end hidden sm:table-cell">Each</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end">Cost</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4">Item</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end">
+                            <span aria-hidden="true">Qty</span><span class="sr-only">Quantity</span>
+                        </Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end hidden sm:table-cell">Each</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end">Cost</Table.Head>
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>

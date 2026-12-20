@@ -60,6 +60,7 @@
                     if (value) ranking = value as Ranking;
                 }}
                 class="rounded-md border bg-muted/30 p-1"
+                aria-label="Rank by"
             >
                 {#each rankings as option (option.value)}
                     <ToggleGroup.Item value={option.value} class="h-8 px-3 text-xs">{option.label}</ToggleGroup.Item>
@@ -69,11 +70,19 @@
     {/snippet}
 
     {#if items.length}
-        <div class="grid gap-2 md:grid-cols-2">
+        <ol class="grid gap-2 md:grid-cols-2">
             {#each items as item, index (item.id)}
-                <HomeItemRow {item} rank={index + 1} value={rowValue(item)} tone="positive" detail={rowDetail(item)} />
+                <li class="min-w-0">
+                    <HomeItemRow
+                        {item}
+                        rank={index + 1}
+                        value={rowValue(item)}
+                        tone="positive"
+                        detail={rowDetail(item)}
+                    />
+                </li>
             {/each}
-        </div>
+        </ol>
     {:else}
         <p class="text-sm text-muted-foreground">Nothing turns a profit at today's prices.</p>
     {/if}

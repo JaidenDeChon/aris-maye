@@ -29,6 +29,12 @@
 
     echarts.use([TreeChart, TooltipComponent, CanvasRenderer]);
 
+    // One tree per recipe tab is in the page at once (inactive tabs are only hidden), so the
+    // switch ids have to be unique or every label would toggle the first tab's switch.
+    const uid = $props.id();
+    const showToolsId = `${uid}-show-tools`;
+    const collapseNodesId = `${uid}-collapse-nodes`;
+
     type ECOption = ComposeOption<TreeSeriesOption | TooltipComponentOption>;
     type ThemeColors = { muted: string; border: string };
     type TreeDatum = NonNullable<TreeSeriesOption['data']>[number] & {
@@ -98,7 +104,22 @@
         }
         return Array.from(ids);
     });
-    const chartOption = $derived(buildChartOption(rootNode, themeColors, isMobile, collapseNodesOnClick));
+    let reduceMotion = $state(false);
+    const chartOption = $derived(buildChartOption(rootNode, themeColors, isMobile, collapseNodesOnClick, reduceMotion));
+
+    // The chart is a canvas, so assistive technology gets this summary instead. Every ingredient,
+    // with a link to its page, is also in the "Ingredients and cost" table next to the chart.
+    const chartSummary = $derived.by(() => {
+        if (!rootNode) return '';
+        const rootName = rootNode.data.item?.name ?? 'this item';
+        const parts = rootNode.children.map((child) => {
+            const name = child.data.item?.name ?? 'Unknown item';
+            const amount = child.data.amount && child.data.amount > 1 ? ` ×${Math.round(child.data.amount)}` : '';
+            return `${name}${amount}`;
+        });
+        if (!parts.length) return `Recipe tree for ${rootName}.`;
+        return `Recipe tree for ${rootName}, made from ${parts.join(', ')}. Each ingredient is listed with a link in the Ingredients and cost table.`;
+    });
 
     let chartContainer = $state<HTMLDivElement | null>(null);
     let chartInstance = $state<EChartsType | null>(null);
@@ -305,6 +326,7 @@
         colors: ThemeColors,
         mobile: boolean,
         allowCollapse: boolean,
+        reducedMotion: boolean,
     ): ECOption | null {
         if (!node) return null;
 
@@ -340,7 +362,8 @@
                     symbol: undefined,
                     symbolSize: NODE_SYMBOL_SIZE,
                     initialTreeDepth: allowCollapse ? -1 : 3,
-                    animationDurationUpdate: 400,
+                    animation: !reducedMotion,
+                    animationDurationUpdate: reducedMotion ? 0 : 400,
                     expandAndCollapse: allowCollapse,
                     lineStyle: {
                         color: withAlpha(colors.border || DEFAULT_THEME_COLORS.border, 0.92),
@@ -466,7 +489,7 @@
                 ">
                     ${
                         icon
-                            ? `<img src="${icon}" alt="${name}" style="height:80%;width:80%;object-fit:contain;filter:drop-shadow(1px 2px 3px rgba(0,0,0,0.35));" />`
+                            ? `<img src="${icon}" alt="" style="height:80%;width:80%;object-fit:contain;filter:drop-shadow(1px 2px 3px rgba(0,0,0,0.35));" />`
                             : `<span style="font-weight:700;color:hsl(var(--muted-foreground));font-size:0.8rem;">${name.slice(0, 2)}</span>`
                     }
                 </div>
@@ -490,6 +513,12 @@
         };
         handleMq(mq);
         mq.addEventListener('change', handleMq);
+        const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const handleMotionMq = (event: MediaQueryListEvent | MediaQueryList) => {
+            reduceMotion = event.matches;
+        };
+        handleMotionMq(motionMq);
+        motionMq.addEventListener('change', handleMotionMq);
 
         if (!chartContainer) return;
 
@@ -525,6 +554,7 @@
             resizeObserver.disconnect();
             themeObserver.disconnect();
             mq.removeEventListener('change', handleMq);
+            motionMq.removeEventListener('change', handleMotionMq);
             chartInstance?.off('click', handleNodeClick);
             chartInstance?.dispose();
             chartInstance = null;
@@ -620,24 +650,14 @@
         <div class="chart-controls">
             <div class="flex flex-col gap-2">
                 <div class="flex items-center gap-2">
-                    <Switch
-                        id="show-tools-switch"
-                        bind:checked={renderTools}
-                        aria-label="Toggle showing creation tools"
-                        class="scale-75"
-                    />
-                    <Label for="show-tools-switch" class="cursor-pointer select-none text-xs font-medium">
+                    <Switch id={showToolsId} bind:checked={renderTools} class="scale-75" />
+                    <Label for={showToolsId} class="cursor-pointer select-none text-xs font-medium">
                         Show tools (Hammer, Needle, etc)
                     </Label>
                 </div>
                 <div class="flex items-center gap-2">
-                    <Switch
-                        id="collapse-nodes-switch"
-                        bind:checked={collapseNodesOnClick}
-                        aria-label="Toggle collapsing ingredient branches"
-                        class="scale-75"
-                    />
-                    <Label for="collapse-nodes-switch" class="cursor-pointer select-none text-xs font-medium">
+                    <Switch id={collapseNodesId} bind:checked={collapseNodesOnClick} class="scale-75" />
+                    <Label for={collapseNodesId} class="cursor-pointer select-none text-xs font-medium">
                         Collapse ingredients on click
                     </Label>
                 </div>
@@ -648,7 +668,7 @@
                 {/if}
             </div>
         </div>
-        <div class="game-item-tree-chart" bind:this={chartContainer}></div>
+        <div class="game-item-tree-chart" role="img" aria-label={chartSummary} bind:this={chartContainer}></div>
     </div>
 {:else}
     <p class="text-sm text-muted-foreground">No ingredient data available for this item.</p>

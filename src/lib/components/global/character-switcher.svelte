@@ -1,4 +1,5 @@
 <script lang="ts">
+    import { tick } from 'svelte';
     import { writable } from 'svelte/store';
     import { toast } from 'svelte-sonner';
     import { User, ChevronsUpDown, Plus, X, Pencil } from 'lucide-svelte';
@@ -8,7 +9,8 @@
     import { removeSuppliesForCharacter } from '$lib/stores/bank-items-store';
     import { Button } from '$lib/components/ui/button';
     import * as Sidebar from '$lib/components/ui/sidebar';
-    import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+    import * as Popover from '$lib/components/ui/popover';
+    import { Separator } from '$lib/components/ui/separator';
     import CharacterStatsDialogButton from '$lib/components/dialogs/character-stats-dialog.svelte';
     import type { CharacterProfile } from '$lib/models/player-stats';
 
@@ -16,6 +18,7 @@
 
     // Controls whether the character switcher dropdown/popover is open.
     let open = writable(false);
+    let contentRef = $state<HTMLElement | null>(null);
 
     const store = $derived(getStoreRoot());
     const characterList = $derived(store.characters);
@@ -43,6 +46,15 @@
         removeSuppliesForCharacter(character.id);
 
         toast.info(`Character "${character.name}" has been removed.`);
+
+        // The pressed button is gone, so put focus on the first character left (or the panel's
+        // first button) rather than letting it fall to the top of the page.
+        tick().then(() => {
+            const target =
+                contentRef?.querySelector<HTMLElement>('[data-character-select]') ??
+                contentRef?.querySelector<HTMLElement>('button');
+            target?.focus();
+        });
 
         // If there are no characters left, clear active and exit.
         if (next.length === 0) {
@@ -85,8 +97,12 @@
     }
 </script>
 
-<DropdownMenu.Root bind:open={$open}>
-    <DropdownMenu.Trigger>
+<!--
+    A popover, not a dropdown menu: each row holds plain buttons (select, edit, remove), and a menu
+    only lets arrow keys reach menu items while Tab closes it, so keyboard users couldn't reach them.
+-->
+<Popover.Root bind:open={$open}>
+    <Popover.Trigger>
         {#snippet child({ props })}
             <Sidebar.MenuButton
                 {...props}
@@ -96,7 +112,7 @@
                 <div
                     class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
                 >
-                    <User />
+                    <User aria-hidden="true" />
                 </div>
                 <div class="grid flex-1 text-left text-sm leading-tight">
                     <span class="truncate font-semibold">Select Character</span>
@@ -108,62 +124,84 @@
                                 title="{activeAccountType.label} — prices don't use the Grand Exchange"
                             >
                                 {activeAccountType.shortLabel}
+                                <!-- The title tooltip never reaches keyboard or screen reader users. -->
+                                <span class="sr-only">
+                                    {activeAccountType.label !== activeAccountType.shortLabel
+                                        ? `(${activeAccountType.label})`
+                                        : ''}, prices don't use the Grand Exchange
+                                </span>
                             </span>
                         {/if}
                     </span>
                 </div>
-                <ChevronsUpDown class="ml-auto" />
+                <ChevronsUpDown class="ml-auto" aria-hidden="true" />
             </Sidebar.MenuButton>
         {/snippet}
-    </DropdownMenu.Trigger>
+    </Popover.Trigger>
 
-    <DropdownMenu.Content
-        class="w-[--bits-dropdown-menu-anchor-width] min-w-56 rounded-lg"
+    <Popover.Content
+        class="w-[--bits-popover-anchor-width] min-w-56 rounded-lg"
+        aria-labelledby="character-switcher-heading"
+        bind:ref={contentRef}
         align="start"
         side={sidebar.isMobile ? 'bottom' : 'right'}
         sideOffset={4}
     >
-        <DropdownMenu.Label class="text-muted-foreground text-xs">Characters</DropdownMenu.Label>
+        <p id="character-switcher-heading" class="text-muted-foreground px-2 py-1.5 text-xs font-semibold">
+            Characters
+        </p>
 
         <div class="flex flex-col gap-2">
             {#each characterList as character (character.id ?? character.name)}
                 <div class="flex gap-1">
-                    <!-- "Add character" button -->
+                    <!-- Make this character the active one. -->
                     <Button
                         variant="ghost"
                         class="flex-1 !justify-start gap-1.5"
+                        aria-current={store.activeCharacter === character.id ? 'true' : undefined}
+                        data-character-select
                         onclick={() => selectCharacter(character)}
                     >
                         <span class="truncate">{character.name}</span>
                         {#if isIronmanAccount(character.accountType)}
+                            {@const option = getAccountTypeOption(character.accountType)}
                             <span
                                 class="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                             >
-                                {getAccountTypeOption(character.accountType).shortLabel}
+                                {option.shortLabel}
+                                {#if option.label !== option.shortLabel}
+                                    <span class="sr-only">({option.label})</span>
+                                {/if}
                             </span>
                         {/if}
                     </Button>
 
-                    <!-- Remove character from store's `characters` list. -->
+                    <!-- Edit this character's levels. -->
                     <CharacterStatsDialogButton
                         onCharacterSelected={closeCharacterSelection}
                         triggerClass="{buttonVariants({ variant: 'ghost' })} !justify-start"
                         populateCharacter={character.name}
                     >
                         {#snippet trigger()}
-                            <Pencil />
+                            <Pencil aria-hidden="true" />
+                            <span class="sr-only">Edit {character.name}</span>
                         {/snippet}
                     </CharacterStatsDialogButton>
 
                     <!-- Remove character from store's `characters` list. -->
-                    <Button variant="ghost" size="icon" onclick={() => removeCharacter(character)}>
-                        <X />
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onclick={() => removeCharacter(character)}
+                        aria-label={`Remove ${character.name}`}
+                    >
+                        <X aria-hidden="true" />
                     </Button>
                 </div>
             {/each}
         </div>
 
-        <DropdownMenu.Separator />
+        <Separator class="bg-muted -mx-1 my-1" />
 
         <!-- "Add character" button -->
         <CharacterStatsDialogButton
@@ -172,10 +210,10 @@
         >
             {#snippet trigger()}
                 <div class="bg-background flex size-6 items-center justify-center rounded-md border">
-                    <Plus class="size-4" />
+                    <Plus class="size-4" aria-hidden="true" />
                 </div>
                 <span class="text-muted-foreground font-medium">Add character</span>
             {/snippet}
         </CharacterStatsDialogButton>
-    </DropdownMenu.Content>
-</DropdownMenu.Root>
+    </Popover.Content>
+</Popover.Root>
