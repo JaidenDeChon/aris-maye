@@ -207,10 +207,12 @@ Rules:
   (SC 1.4.1)
 - **Don't dim informative text with opacity** (`opacity-50`/`60`/`80`); it drops contrast below AA. Use
   `text-muted-foreground`, which passes.
-- **Status colours come in light/dark pairs** that each pass on their own background (for example
-  `text-emerald-700 dark:text-emerald-500`). The `-500` shades fail on white.
+- **Gain and loss colours go through the theme tokens** `text-positive` / `text-negative` (from the design
+  standard, PR #53), never palette classes like `text-emerald-500`. Each token must pass on its own background
+  in both modes; the `-500` shades fail on white.
 - **Yellow (`text-primary`) is not a text colour in light mode** (1.5:1 on white). It's fine in dark mode
-  (12.9:1) and as a background behind `text-primary-foreground` (9.5:1).
+  (12.9:1) and as a background behind `text-primary-foreground` (9.5:1). Gold text in light mode uses the
+  design standard's gold text role (yellow-700, 4.9:1 on white).
 
 Token contrast, measured from `src/app.css`:
 
@@ -255,8 +257,9 @@ lines a PR doesn't touch; new code shouldn't add more.
 
 1. **Light-mode text colours fail contrast** (SC 1.4.3): yellow `text-primary` headings and logo (1.5:1),
    "Worn" labels and stat numbers; `emerald-500`/`rose-500`/`red-500` profit and change text (2.5–3.8:1);
-   `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. Proposal: light-mode pairs
-   (`amber-700` for yellow text, `emerald-700`, `red-600`), dark mode unchanged.
+   `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. The design standard (PR #53) fixes
+   these through light-mode values for `--positive` / `--negative` (emerald-700, rose-700) and a gold text
+   role (yellow-700); the measurements above confirm those values pass. Dark mode is unchanged.
 2. **Field and control edges** (`border-input`, the unchecked `Switch` track, active `ToggleGroup`/`Tabs`
    fills) are about 1.3:1 (SC 1.4.11).
 3. **Homepage hero's rotating words** loop with no pause control for people who haven't asked for reduced
