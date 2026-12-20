@@ -25,5 +25,5 @@
             />
         {/if}
     </span>
-    <span class="font-medium group-hover:text-primary group-hover:underline">{item.name}</span>
+    <span class="font-medium group-hover:text-brand group-hover:underline">{item.name}</span>
 </a>

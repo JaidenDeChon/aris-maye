@@ -29,13 +29,13 @@
             />
         </picture>
 
-        <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-primary">Django</h1>
+        <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-brand">Django</h1>
 
         <div class="text-lg flex flex-col gap-1 z-20">
             <span>
                 Find the most profitable items to
                 <span
-                    class="text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
+                    class="text-brand font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
                 >
                     <ul class="animate-text-slide-8 block text-left leading-tight [&_li]:block">
                         <li>craft</li>

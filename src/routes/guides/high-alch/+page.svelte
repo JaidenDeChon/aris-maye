@@ -85,7 +85,7 @@
 
 <p class="text-sm text-muted-foreground">
     Training Magic as well? See the
-    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: 'magic' })} class="underline hover:text-primary"
+    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: 'magic' })} class="underline hover:text-brand"
         >cheapest Magic XP</a
     >.
 </p>

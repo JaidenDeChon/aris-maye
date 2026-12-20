@@ -57,7 +57,7 @@
         <Skeleton class="absolute inset-0" aria-label="Drawing {alt}" />
     {:else}
         <User
-            class="size-16 {highlighted ? 'text-primary/50' : 'text-muted-foreground/40'}"
+            class="size-16 {highlighted ? 'text-brand/50' : 'text-muted-foreground/40'}"
             strokeWidth={1.5}
             role="img"
             aria-label={alt}

@@ -181,7 +181,7 @@
                 <Skeleton class="h-2 w-12" />
             {:else}
                 <p class="text-2xl font-bold animate-fade-in">
-                    <span class="text-primary">{formattedPrice}</span>{#if hasPrice}gp{/if}
+                    <span class="text-brand">{formattedPrice}</span>{#if hasPrice}gp{/if}
                 </p>
                 {#if valueSourceLabel}
                     <p class="text-muted-foreground text-xs animate-fade-in">

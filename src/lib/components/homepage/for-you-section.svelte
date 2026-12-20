@@ -132,7 +132,7 @@
 {#if activeCharacter}
     <section class="flex flex-col gap-4 rounded-lg border border-primary/30 bg-primary/5 p-4 md:p-6">
         <div class="flex flex-col gap-1">
-            <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-primary">
+            <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-brand">
                 For {activeCharacter.name}
             </h2>
             <p class="text-sm text-muted-foreground">

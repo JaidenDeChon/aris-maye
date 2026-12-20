@@ -146,7 +146,7 @@
                                 >
                                     {#if row.item.id}
                                         <a
-                                            class="text-primary hover:underline {owned ? 'opacity-60' : ''}"
+                                            class="text-brand hover:underline {owned ? 'opacity-60' : ''}"
                                             href={resolve(`/items/${row.item.id}`)}
                                             data-sveltekit-preload-data="hover"
                                         >

@@ -73,7 +73,7 @@
                 <li>
                     <!-- External links, which resolve() doesn't apply to. -->
                     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-primary"
+                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-brand"
                         >{tool.name}</a
                     >: {tool.purpose}
                 </li>
@@ -97,7 +97,7 @@
             <li>
                 <!-- External links, which resolve() doesn't apply to. -->
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-primary"
+                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-brand"
                     >{credit.name}</a
                 >: {credit.purpose}
             </li>

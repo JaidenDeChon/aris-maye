@@ -16,7 +16,7 @@
 {#snippet guideLink(href: GuidePath, label: string)}
     <a
         href={resolve(href)}
-        class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+        class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-brand hover:underline"
     >
         {label} →
     </a>

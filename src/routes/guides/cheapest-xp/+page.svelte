@@ -43,7 +43,7 @@
                 <Table.Cell>
                     <a
                         href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill })}
-                        class="flex items-center gap-2 font-medium whitespace-nowrap hover:text-primary hover:underline"
+                        class="flex items-center gap-2 font-medium whitespace-nowrap hover:text-brand hover:underline"
                     >
                         <img src={skillIcon(skill)} alt="" class="h-4 w-4" />
                         {skillLabel(skill)}

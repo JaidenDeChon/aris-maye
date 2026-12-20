@@ -658,7 +658,7 @@
                 <IconBadge text={isTradeableOnGe ? 'Sold on the GE' : 'Not sold on the GE'}>
                     {#snippet icon()}
                         {#if isTradeableOnGe}
-                            <ArrowLeftRight class="size-5 p-0.5 text-primary" />
+                            <ArrowLeftRight class="size-5 p-0.5 text-brand" />
                         {:else}
                             <Ban class="size-5 p-0.5 text-muted-foreground" />
                         {/if}

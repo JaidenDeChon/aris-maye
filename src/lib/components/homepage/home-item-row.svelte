@@ -41,7 +41,7 @@
         {/if}
     </span>
     <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate text-sm font-medium group-hover:text-primary">{item.name}</span>
+        <span class="truncate text-sm font-medium group-hover:text-brand">{item.name}</span>
         {#if detail}
             <span class="truncate text-xs text-muted-foreground">{detail}</span>
         {/if}

@@ -25,7 +25,7 @@
     </ul>
     <a
         href={resolve('/guides')}
-        class="self-start text-sm font-medium underline-offset-4 hover:text-primary hover:underline"
+        class="self-start text-sm font-medium underline-offset-4 hover:text-brand hover:underline"
     >
         All guides →
     </a>

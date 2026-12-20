@@ -207,7 +207,7 @@
 
 <p class="text-sm text-muted-foreground">
     For the short version, see the guide to the
-    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-primary"
+    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand"
         >cheapest {skill.title} XP at every level</a
     >.
 </p>

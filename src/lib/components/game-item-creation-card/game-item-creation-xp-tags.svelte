@@ -218,7 +218,7 @@
                             {row.level ? `Needs level ${row.level}` : 'No level needed'}
                         </p>
                     </div>
-                    <p class="text-sm font-semibold text-primary tabular-nums whitespace-nowrap">
+                    <p class="text-sm font-semibold text-brand tabular-nums whitespace-nowrap">
                         {formatXp(row.totalXp)} XP
                     </p>
                 </li>
