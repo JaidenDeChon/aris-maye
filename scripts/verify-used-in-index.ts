@@ -6,7 +6,7 @@
  *   bun run --env-file .env scripts/verify-used-in-index.ts [--create-index]
  */
 import mongoose from 'mongoose';
-import { startMongo } from '../src/db/mongo';
+import { startMongo } from '../src/db/mongo.server';
 
 // Mongoose builds a model's indexes as soon as it's compiled and connected. Switch that off before
 // the model is imported (hence the dynamic imports), so this script only writes when asked to.

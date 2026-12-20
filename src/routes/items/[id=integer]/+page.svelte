@@ -31,6 +31,7 @@
     import { Input } from '$lib/components/ui/input';
     import { Label } from '$lib/components/ui/label';
     import OsrsboxItemUploadDialog from '$lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
+    import { safeWikiUrl } from '$lib/helpers/safe-wiki-url';
     import {
         bankItemsStore,
         ensureSuppliesForCharacter,
@@ -86,7 +87,8 @@
         // Building the link from `wiki_name` instead 404s for those, because OSRSBox
         // synthesises that field as "<page title> (<version>)" — see
         // scripts/WIKI-NAME-NORMALIZATION.md.
-        const storedUrl = gameItem?.wiki_url?.trim();
+        // Only an https link to the wiki itself; see safeWikiUrl.
+        const storedUrl = safeWikiUrl(gameItem?.wiki_url);
         if (storedUrl) return storedUrl;
 
         // No stored URL: fall back to the derived page title, then the in-game name.

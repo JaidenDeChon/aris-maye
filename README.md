@@ -31,6 +31,8 @@ bun install
 bun run dev
 ```
 
+`bun run dev` listens on this computer only. `bun run dev:lan` also opens it to your local network (to try it on a phone, say). The dev server can write to the database and has no sign-in, so only use `dev:lan` on a network you trust. See [the security standard](docs/security/security-standard.md).
+
 The first `dev` or `build` downloads the game cache (about 190MB) to build the transmog data, which takes a minute. Set `TRANSMOG_DATA=skip` to leave it out, or run `bun run extract-transmog` to refresh it on its own.
 
 ## Feedback emails

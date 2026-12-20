@@ -5,7 +5,7 @@
 //   VITE_MONGO_DB_DB_NAME=osrsbox-dev bun run --env-file .env scripts/verify-step4.ts
 
 import mongoose from 'mongoose';
-import { startMongo } from '../src/db/mongo';
+import { startMongo } from '../src/db/mongo.server';
 import { OsrsboxItemModel } from '../src/lib/models/mongo-schemas/osrsbox-db-item-schema';
 import { populateIngredientsTree, getPaginatedGameItems } from '../src/lib/services/game-item-mongo-service.server';
 
