@@ -169,7 +169,7 @@
         <Dialog.Header class={padding}>
             <Dialog.Title>
                 Skill levels:
-                <span class="text-primary">
+                <span class="text-brand">
                     {$populatedStats.name ? $populatedStats.name : 'New character'}
                 </span>
             </Dialog.Title>

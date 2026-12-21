@@ -188,7 +188,7 @@
 
     function profitTone(value: number | null | undefined) {
         if (value === null || value === undefined || value === 0) return 'text-foreground';
-        return value > 0 ? 'text-emerald-500' : 'text-rose-500';
+        return value > 0 ? 'text-positive' : 'text-negative';
     }
 
     function normalizePrice(value: number | null | undefined): number | null {
@@ -493,7 +493,7 @@
                 </Dialog.Header>
                 <Dialog.Footer>
                     <Button variant="ghost" onclick={() => (bankDialogOpen = false)}>Cancel</Button>
-                    <Button variant="critical" onclick={confirmRemoveFromBank}>Remove from supplies</Button>
+                    <Button variant="destructive" onclick={confirmRemoveFromBank}>Remove from supplies</Button>
                 </Dialog.Footer>
             {/if}
         </Dialog.Content>
@@ -604,11 +604,7 @@
             {:else}
                 <Avatar.Root class="p-3 bg-muted border item-card__img-background h-16 w-16">
                     {#if gameItem.icon}
-                        <Avatar.Image
-                            src={iconSrc}
-                            alt=""
-                            class="item-page__item-image object-contain animate-fade-in"
-                        />
+                        <Avatar.Image src={iconSrc} alt="" class="game-item-shadow object-contain animate-fade-in" />
                     {:else}
                         <Avatar.Fallback class="animate-fade-in-delayed" aria-hidden="true"
                             >{gameItem.name?.substring(0, 2)}</Avatar.Fallback
@@ -666,7 +662,7 @@
                 <IconBadge text={isTradeableOnGe ? 'Sold on the GE' : 'Not sold on the GE'}>
                     {#snippet icon()}
                         {#if isTradeableOnGe}
-                            <ArrowLeftRight class="size-5 p-0.5 text-primary" aria-hidden="true" />
+                            <ArrowLeftRight class="size-5 p-0.5 text-brand" aria-hidden="true" />
                         {:else}
                             <Ban class="size-5 p-0.5 text-muted-foreground" aria-hidden="true" />
                         {/if}
@@ -677,7 +673,7 @@
 
         <!-- Item tree card -->
         {#if treeError}
-            <p class="text-sm text-rose-500 mt-4" role="alert">Failed to load ingredient data.</p>
+            <p class="text-sm text-destructive dark:text-red-400 mt-4" role="alert">Failed to load ingredient data.</p>
         {/if}
         <GameItemTreeCard
             {natureRunePrice}
@@ -698,7 +694,7 @@
                 {#if showGrandExchangeCard}
                     <section
                         class="border rounded-lg bg-card shadow-sm overflow-hidden {collapseGrandExchangeCard
-                            ? `lg:order-last opacity-80 ${grandExchangeOpen ? '' : 'self-start'}`
+                            ? `lg:order-last ${grandExchangeOpen ? '' : 'self-start'}`
                             : ''}"
                     >
                         <div
@@ -819,9 +815,3 @@
         </p>
     {/if}
 {/snippet}
-
-<style>
-    :global(.item-page__item-image) {
-        filter: drop-shadow(2px 2px 5px rgba(0, 0, 0, 0.4));
-    }
-</style>

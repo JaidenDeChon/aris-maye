@@ -140,7 +140,7 @@
             </div>
             <div class="flex flex-col gap-0.5">
                 <dt class="text-muted-foreground">{bestTotals.totalCost < 0 ? 'Pays you' : 'Costs'}</dt>
-                <dd class="text-2xl font-semibold tabular-nums {bestTotals.totalCost < 0 ? 'text-emerald-500' : ''}">
+                <dd class="text-2xl font-semibold tabular-nums {bestTotals.totalCost < 0 ? 'text-positive' : ''}">
                     {gp(Math.abs(bestTotals.totalCost))} gp
                 </dd>
             </div>
@@ -193,7 +193,7 @@
         {/snippet}
         {#each rows as { method, totals } (`${method.id}:${method.xp}`)}
             <Table.Row
-                class={totals.usable ? '' : 'opacity-60'}
+                class={totals.usable ? '' : 'text-muted-foreground'}
                 data-item-id={method.id}
                 data-level={method.level}
                 data-count={totals.count}
@@ -211,14 +211,14 @@
                     {#if totals.count === 0}
                         —
                     {:else if totals.totalCost <= 0}
-                        <span class="font-medium text-emerald-500">Pays {formatGpShort(-totals.totalCost)}</span>
+                        <span class="font-medium text-positive">Pays {formatGpShort(-totals.totalCost)}</span>
                     {:else}
                         {formatGpShort(totals.totalCost)}
                     {/if}
                 </Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if method.netCost < 0}
-                        <span class="text-emerald-500"
+                        <span class="text-positive"
                             ><span class="sr-only">Earns </span>+{formatGpPerXp(-method.netCost / method.xp)}</span
                         >
                     {:else}
@@ -232,7 +232,7 @@
 
 <p class="text-sm text-muted-foreground">
     For the short version, see the guide to the
-    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-primary"
+    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand"
         >cheapest {skill.title} XP at every level</a
     >.
 </p>

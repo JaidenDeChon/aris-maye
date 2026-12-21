@@ -33,10 +33,10 @@
                                     />
                                 {/if}
                             </span>
-                            <span class="flex-1 truncate text-sm font-medium group-hover:text-primary">
+                            <span class="flex-1 truncate text-sm font-medium group-hover:text-brand">
                                 {earner.item.name}
                             </span>
-                            <span class="shrink-0 font-semibold tabular-nums text-emerald-500">
+                            <span class="shrink-0 font-semibold tabular-nums text-positive">
                                 {formatGpShort(earner.item.creationProfit, true)}
                             </span>
                         </span>

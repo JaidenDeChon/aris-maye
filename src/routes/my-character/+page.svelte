@@ -117,7 +117,7 @@
                                 <!-- The label comes first for screen readers, and shows under the number. -->
                                 <div class="flex flex-col-reverse">
                                     <dt class="text-xs text-muted-foreground">{stat.label}</dt>
-                                    <dd class="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-primary">
+                                    <dd class="flex items-center gap-1.5 text-2xl font-bold tabular-nums text-brand">
                                         <img
                                             src={stat.icon}
                                             alt=""

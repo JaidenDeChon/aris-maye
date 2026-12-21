@@ -15,15 +15,12 @@
 
     const KOFI_PAGE = 'jaidendechon';
     const panelUrl = `https://ko-fi.com/${KOFI_PAGE}/?hidefeed=true&widget=true&embed=true&preview=true`;
-
-    const buttonClass =
-        'text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors';
 </script>
 
 <Dialog.Root>
     {#if expanded}
         <Dialog.Trigger
-            class={buttonVariants({ class: `w-full min-h-10 max-h-10 justify-center gap-2 ${buttonClass}` })}
+            class={buttonVariants({ variant: 'toolbar', class: 'w-full min-h-10 max-h-10 justify-center gap-2' })}
         >
             <!-- Simple Icons draw a <title> the screen reader would read; the text beside it is the name. -->
             <span aria-hidden="true" class="inline-flex"><SiKofi size={16} color="#72a4f2" /></span>
@@ -34,7 +31,7 @@
             <Tooltip.Root>
                 <Tooltip.Trigger>
                     {#snippet child({ props })}
-                        <Dialog.Trigger {...props} class={buttonVariants({ class: `h-9 w-9 p-0 ${buttonClass}` })}>
+                        <Dialog.Trigger {...props} class={buttonVariants({ variant: 'toolbar', class: 'h-9 w-9 p-0' })}>
                             <!-- Simple Icons draw a <title> the screen reader would read; the text beside it is the name. -->
                             <span aria-hidden="true" class="inline-flex"><SiKofi size={16} color="#72a4f2" /></span>
                             <span class="sr-only">Leave a tip</span>

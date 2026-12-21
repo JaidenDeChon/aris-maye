@@ -151,14 +151,14 @@
                                 >
                                     {#if row.item.id}
                                         <a
-                                            class="text-primary hover:underline {owned ? 'opacity-60' : ''}"
+                                            class="hover:underline {owned ? 'text-muted-foreground' : 'text-brand'}"
                                             href={resolve(`/items/${row.item.id}`)}
                                             data-sveltekit-preload-data="hover"
                                         >
                                             {rowLabel(row)}
                                         </a>
                                     {:else}
-                                        <span class={owned ? 'opacity-60' : ''}>{rowLabel(row)}</span>
+                                        <span class={owned ? 'text-muted-foreground' : ''}>{rowLabel(row)}</span>
                                     {/if}
                                     {#if row.mustMake && !owned}
                                         <span

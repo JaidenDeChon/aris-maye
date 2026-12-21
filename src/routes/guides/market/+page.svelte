@@ -44,8 +44,8 @@
                 <Table.Cell><GuideItemCell {item} /></Table.Cell>
                 <Table.Cell
                     class="text-right font-semibold tabular-nums {(item.priceChange24h ?? 0) > 0
-                        ? 'text-emerald-500'
-                        : 'text-rose-500'}"
+                        ? 'text-positive'
+                        : 'text-negative'}"
                 >
                     {formatChange(item.priceChange24h)}
                 </Table.Cell>

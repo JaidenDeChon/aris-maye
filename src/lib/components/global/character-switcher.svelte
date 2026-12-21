@@ -164,13 +164,12 @@
                     >
                         <span class="truncate">{character.name}</span>
                         {#if isIronmanAccount(character.accountType)}
-                            {@const option = getAccountTypeOption(character.accountType)}
                             <span
                                 class="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                             >
-                                {option.shortLabel}
-                                {#if option.label !== option.shortLabel}
-                                    <span class="sr-only">({option.label})</span>
+                                {getAccountTypeOption(character.accountType).shortLabel}
+                                {#if getAccountTypeOption(character.accountType).label !== getAccountTypeOption(character.accountType).shortLabel}
+                                    <span class="sr-only">({getAccountTypeOption(character.accountType).label})</span>
                                 {/if}
                             </span>
                         {/if}

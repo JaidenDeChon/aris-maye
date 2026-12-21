@@ -138,7 +138,7 @@
                             >{/if}</span
                     >
                     {#if worn}
-                        <span class="text-xs text-primary">Worn</span>
+                        <span class="text-xs text-brand">Worn</span>
                     {:else if !item.geTradeable}
                         <span class="text-xs text-muted-foreground">Untradeable</span>
                     {/if}

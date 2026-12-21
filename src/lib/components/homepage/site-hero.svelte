@@ -29,14 +29,14 @@
             />
         </picture>
 
-        <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-primary">Django</h1>
+        <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-brand">Django</h1>
 
         <div class="text-lg flex flex-col gap-1 z-20">
             <span>
                 Find the most profitable items to
                 <!-- A fixed list rather than cycling words, so nothing on the page moves on its own
                      (WCAG 2.2.2). -->
-                <span class="text-primary font-extrabold">craft, smith, fletch, steal, mine, farm, cook or brew</span>
+                <span class="text-brand font-extrabold">craft, smith, fletch, steal, mine, farm, cook or brew</span>
                 using your own skill levels
             </span>
 

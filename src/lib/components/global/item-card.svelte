@@ -160,7 +160,11 @@
                 </div>
                 <Avatar.Root class="p-2 bg-muted border item-card__img-background h-12 w-12">
                     <!-- The item's name is right beside the icon, so the icon adds nothing to read out. -->
-                    <Avatar.Image src={iconSrc} alt="" class="item-card__image object-contain animate-fade-in" />
+                    <Avatar.Image
+                        src={iconSrc}
+                        alt=""
+                        class="item-card__image game-item-shadow object-contain animate-fade-in"
+                    />
                     <Avatar.Fallback class="animate-fade-in" aria-hidden="true">{item.name}</Avatar.Fallback>
                 </Avatar.Root>
             </a>
@@ -169,7 +173,11 @@
                 {@render itemCardHeaderContent()}
             </div>
             <Avatar.Root class="p-2 bg-muted border item-card__img-background h-12 w-12">
-                <Avatar.Image src={iconSrc} alt="" class="item-card__image object-contain animate-fade-in" />
+                <Avatar.Image
+                    src={iconSrc}
+                    alt=""
+                    class="item-card__image game-item-shadow object-contain animate-fade-in"
+                />
                 <Avatar.Fallback class="animate-fade-in" aria-hidden="true">{item.name}</Avatar.Fallback>
             </Avatar.Root>
         {/if}
@@ -183,7 +191,7 @@
                 <Skeleton class="h-2 w-12" />
             {:else}
                 <p class="text-2xl font-bold animate-fade-in">
-                    <span class="text-primary">{formattedPrice}</span>{#if hasPrice}gp{/if}
+                    <span class="text-brand">{formattedPrice}</span>{#if hasPrice}gp{/if}
                 </p>
                 {#if valueSourceLabel}
                     <p class="text-muted-foreground text-xs animate-fade-in">
@@ -201,7 +209,7 @@
                 {#if showProfit && hasProfit}
                     <p class="text-xs animate-fade-in">
                         <span class="text-muted-foreground">{profitContext}:</span>
-                        <span class={profitValue! >= 0 ? 'text-emerald-500' : 'text-rose-500'}>
+                        <span class={profitValue! >= 0 ? 'text-positive' : 'text-negative'}>
                             {formattedProfit} gp
                             {#if formattedProfitPercent}
                                 <span class="text-muted-foreground">({formattedProfitPercent})</span>
@@ -233,9 +241,3 @@
         {/if}
     </div>
 </div>
-
-<style>
-    .item-card :global(header img) {
-        filter: drop-shadow(2px 2px 5px rgba(0, 0, 0, 0.4));
-    }
-</style>

@@ -209,27 +209,25 @@ Rules:
   `border` is for decorative lines only; never use it as the only edge of a field or control. (SC 1.4.11)
 - **Don't dim informative text with opacity** (`opacity-50`/`60`/`80`); it drops contrast below AA. Use
   `text-muted-foreground`, which passes.
-- **Gain and loss colours go through the theme tokens** `text-positive` / `text-negative` (from the design
-  standard, PR #53), never palette classes like `text-emerald-500`. Each token must pass on its own background
-  in both modes; the `-500` shades fail on white.
-- **Yellow (`text-primary`) is not a text colour in light mode** (1.5:1 on white). It's fine in dark mode
-  (12.9:1) and as a background behind `text-primary-foreground` (9.5:1). Gold text in light mode uses the
-  design standard's gold text role (yellow-700, 4.9:1 on white).
+- **Gain and loss colours go through the theme tokens** `text-positive` / `text-negative`, never palette
+  classes like `text-emerald-500` (the `-500` shades fail on white). See `docs/design/design-system.md`.
+- **Gold text uses `text-brand`** (yellow-700 in light mode, yellow-400 in dark). `text-primary` is yellow-400
+  in both modes, which is 1.5:1 on white, so it's for fills behind `text-primary-foreground`, never for text.
 
 Token contrast, measured from `src/app.css`:
 
-| Pair                                                         | Light                        | Dark   |
-| ------------------------------------------------------------ | ---------------------------- | ------ |
-| `foreground` on `background`                                 | 19.8:1                       | 18.9:1 |
-| `muted-foreground` on `background`                           | 4.8:1                        | 7.8:1  |
-| `muted-foreground` on `muted`                                | 4.4:1 (fails for small text) | 6.0:1  |
-| `primary` (yellow) text on `background`                      | **1.5:1 (fails)**            | 12.9:1 |
-| `primary-foreground` on `primary`                            | 9.5:1                        | 9.5:1  |
-| `ring` on `background`                                       | 19.8:1                       | 4.0:1  |
-| `input` (field and control edges, stone-500) on `background` | 4.8:1                        | 4.1:1  |
-| `border` (decorative lines) on `background`                  | 1.3:1                        | 1.3:1  |
-| `emerald-500` / `rose-500` text on white                     | **2.5:1 / 3.7:1 (fail)**     | pass   |
-| `emerald-700` / `red-600` text on white                      | 5.5:1 / 4.8:1                | n/a    |
+| Pair                                                         | Light                        | Dark          |
+| ------------------------------------------------------------ | ---------------------------- | ------------- |
+| `foreground` on `background`                                 | 19.8:1                       | 18.9:1        |
+| `muted-foreground` on `background`                           | 5.1:1                        | 7.8:1         |
+| `muted-foreground` on `muted`                                | 4.7:1                        | 6.0:1         |
+| `brand` (gold text) on `background` / `muted`                | 4.9:1 / 4.5:1                | 12.9:1        |
+| `primary` (yellow fill) as text on `background`              | **1.5:1: never use as text** | 12.9:1        |
+| `primary-foreground` on `primary`                            | 9.5:1                        | 9.5:1         |
+| `ring` on `background`                                       | 19.8:1                       | 4.0:1         |
+| `input` (field and control edges, stone-500) on `background` | 4.8:1                        | 4.1:1         |
+| `border` (decorative lines) on `background`                  | 1.3:1                        | 1.3:1         |
+| `positive` / `negative` on `background`                      | 5.5:1 / 6.3:1                | 7.8:1 / 5.4:1 |
 
 Colours that come from data at runtime (item art, the dressing room's colour match) can't be checked here;
 pair them with text.
@@ -258,18 +256,13 @@ pair them with text.
 Known gaps at the time of writing. The PR audit shouldn't re-flag these on lines a PR doesn't touch; new
 code shouldn't add more.
 
-1. **Light-mode text colours fail contrast** (SC 1.4.3): yellow `text-primary` headings and logo (1.5:1),
-   "Worn" labels and stat numbers; `emerald-500`/`rose-500`/`red-500` profit and change text (2.5–3.8:1);
-   `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. **Accepted, fixed by the design
-   standard (PR #53)** through light-mode `--positive` / `--negative` (emerald-700, rose-700) and the `brand`
-   gold text token (yellow-700); the measurements above confirm those values pass. Dark mode is unchanged.
-2. **Recipe tree nodes** aren't reachable by keyboard; the cost table beside the tree links every ingredient,
+1. **Recipe tree nodes** aren't reachable by keyboard; the cost table beside the tree links every ingredient,
    so it's the keyboard equivalent (SC 2.1.1). A "view as list" option would make that clearer.
-3. **Command search box** has no focus style beyond its caret (allowlisted in the test).
-4. **Field-level errors** in the dev item upload dialog only show as toasts (SC 3.3.1). The character
+2. **Command search box** has no focus style beyond its caret (allowlisted in the test).
+3. **Field-level errors** in the dev item upload dialog only show as toasts (SC 3.3.1). The character
    dialogs show name errors under the field.
-5. **Saved outfits and characters delete with no confirm or undo** (section 12).
-6. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
+4. **Saved outfits and characters delete with no confirm or undo** (section 12).
+5. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
 
 ## 14. PR checklist
 

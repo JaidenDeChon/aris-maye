@@ -23,11 +23,8 @@
 {#if showDevControls}
     <OsrsboxItemUploadDialog
         triggerClass={buttonVariants({
-            variant: 'outline',
-            class:
-                sidebar.open || sidebar.isMobile
-                    ? 'w-full justify-center gap-2 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors'
-                    : 'h-9 w-9 p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
+            variant: 'toolbar',
+            class: sidebar.open || sidebar.isMobile ? 'w-full justify-center gap-2' : 'h-9 w-9 p-0',
         })}
     >
         {#snippet trigger({ openDialog, triggerClass })}
@@ -64,9 +61,7 @@
                                 href={resolve('/about')}
                                 class={[
                                     'w-full min-h-10 min-w-10 max-h-10',
-                                    buttonVariants({
-                                        class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                                    }),
+                                    buttonVariants({ variant: 'toolbar', class: 'p-0' }),
                                 ]}
                             >
                                 <Info aria-hidden="true" />
@@ -91,9 +86,7 @@
                                 rel="noopener noreferrer"
                                 class={[
                                     'w-full min-h-10 min-w-10 max-h-10',
-                                    buttonVariants({
-                                        class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                                    }),
+                                    buttonVariants({ variant: 'toolbar', class: 'p-0' }),
                                 ]}
                             >
                                 <!-- Simple Icons draw a <title> the screen reader would read; the text beside it is the name. -->

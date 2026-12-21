@@ -63,7 +63,7 @@
 
 <p class="text-sm text-muted-foreground">
     Training to a goal? The
-    <a href={resolve('/calculators/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-primary"
+    <a href={resolve('/calculators/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand"
         >{skill.title} calculator</a
     > works out how many of each you'd need and the total cost.
 </p>
@@ -71,7 +71,7 @@
 {#if moneyMakers}
     <p class="text-sm text-muted-foreground">
         Want gold rather than XP? See the
-        <a href={resolve('/items/[skill=skill]', { skill: moneyMakers.slug })} class="underline hover:text-primary"
+        <a href={resolve('/items/[skill=skill]', { skill: moneyMakers.slug })} class="underline hover:text-brand"
             >most profitable {skill.title} items</a
         >.
     </p>

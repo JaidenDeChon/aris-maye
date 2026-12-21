@@ -34,7 +34,7 @@
     size="icon"
     class={[
         'rounded-full transition-colors text-muted-foreground hover:text-muted-foreground',
-        isFavorited && 'text-primary hover:text-muted-foreground',
+        isFavorited && 'text-brand hover:text-muted-foreground',
     ]}
     onclick={handleFavorite}
     aria-label={`Favorite ${gameItem.name}`}

@@ -388,7 +388,7 @@
                         </span>
                         <span class="w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
                             {#if wearing}
-                                <span class="text-primary">Worn</span>
+                                <span class="text-brand">Worn</span>
                             {:else}
                                 <span class="sr-only">Colour match </span>{Math.round(match * 100)}%
                             {/if}

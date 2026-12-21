@@ -74,7 +74,7 @@
             <Table.Row data-item-id={pick.item.id} data-profit={pick.profit} data-per-limit={alchPerLimit(pick) ?? ''}>
                 <Table.Cell class="text-muted-foreground tabular-nums">{index + 1}</Table.Cell>
                 <Table.Cell><GuideItemCell item={pick.item} /></Table.Cell>
-                <Table.Cell class="text-right font-semibold tabular-nums text-emerald-500">
+                <Table.Cell class="text-right font-semibold tabular-nums text-positive">
                     {formatGpShort(pick.profit, true)}
                 </Table.Cell>
                 <Table.Cell class="text-right tabular-nums">{formatGpShort(pick.buyPrice)}</Table.Cell>
@@ -91,7 +91,7 @@
 
 <p class="text-sm text-muted-foreground">
     Training Magic as well? See the
-    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: 'magic' })} class="underline hover:text-primary"
+    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: 'magic' })} class="underline hover:text-brand"
         >cheapest Magic XP</a
     >.
 </p>
