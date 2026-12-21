@@ -8,7 +8,7 @@
 
     interface Props {
         outfit?: Outfit;
-        /** What the picture shows, for screen readers. */
+        /** What the picture shows, for screen readers; empty when it's decorative (the name is beside it). */
         alt: string;
         /** Picks the portrait out in the primary colour, as for the active character. */
         highlighted?: boolean;
@@ -54,13 +54,19 @@
     {#if src}
         <img {src} {alt} width={WIDTH / 2} height={HEIGHT / 2} class="h-full w-full object-contain" />
     {:else if loading}
-        <Skeleton class="absolute inset-0" aria-label="Drawing {alt}" />
+        <Skeleton
+            class="absolute inset-0"
+            role={alt ? 'img' : undefined}
+            aria-label={alt ? `Drawing ${alt}` : undefined}
+            aria-hidden={alt ? undefined : 'true'}
+        />
     {:else}
         <User
             class="size-16 {highlighted ? 'text-brand/50' : 'text-muted-foreground/40'}"
             strokeWidth={1.5}
-            role="img"
-            aria-label={alt}
+            role={alt ? 'img' : undefined}
+            aria-label={alt || undefined}
+            aria-hidden={alt ? undefined : 'true'}
         />
     {/if}
 </div>

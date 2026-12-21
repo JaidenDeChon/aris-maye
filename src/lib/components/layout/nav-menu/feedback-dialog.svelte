@@ -20,7 +20,6 @@
      */
     const { expanded }: { expanded: boolean } = $props();
 
-
     const SUMMARY_PLACEHOLDERS: Record<FeedbackKind, string> = {
         bug: 'e.g. The price chart is blank on Dragon bones',
         change: 'e.g. Let me sort items by profit per hour',
@@ -106,7 +105,7 @@
         <Dialog.Trigger
             class={buttonVariants({ variant: 'toolbar', class: 'w-full min-h-10 max-h-10 justify-center gap-2' })}
         >
-            <MessageSquareText class="size-4" />
+            <MessageSquareText class="size-4" aria-hidden="true" />
             <span class="text-sm">Send feedback</span>
         </Dialog.Trigger>
     {:else}
@@ -115,7 +114,7 @@
                 <Tooltip.Trigger>
                     {#snippet child({ props })}
                         <Dialog.Trigger {...props} class={buttonVariants({ variant: 'toolbar', class: 'h-9 w-9 p-0' })}>
-                            <MessageSquareText class="size-4" />
+                            <MessageSquareText class="size-4" aria-hidden="true" />
                             <span class="sr-only">Send feedback</span>
                         </Dialog.Trigger>
                     {/snippet}

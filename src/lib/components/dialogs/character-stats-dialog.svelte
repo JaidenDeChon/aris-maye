@@ -117,6 +117,12 @@
     /**
      * Handle the "Import" button click by fetching character details from WOM and populating the dialog.
      */
+    // An import failure is about the name, so it also shows under the name field (WCAG 3.3.1) until
+    // the name changes.
+    let importError = $state('');
+    let importErrorFor = $state('');
+    const visibleImportError = $derived(importError && importErrorFor === $populatedStats.name ? importError : '');
+
     async function handleImportClick(): Promise<void> {
         isLoading.set(true);
 
@@ -128,7 +134,9 @@
             populatedStats.set(cloneProfile(character));
             importedName.set(character.name);
         } catch (e) {
-            toast.error(`Failed to import character "${$populatedStats.name}". Please check the name and try again.`);
+            importError = `Couldn't import "${$populatedStats.name}". Check the name and try again.`;
+            importErrorFor = $populatedStats.name;
+            toast.error(importError);
             console.error(e);
         } finally {
             isLoading.set(false);
@@ -172,7 +180,20 @@
             <div class="max-h-[35vh] overflow-auto pb-1 flex flex-col gap-6 {padding}">
                 <div>
                     <Label class="capitalize text-xs" for="character-name">Character name</Label>
-                    <Input id="character-name" type="text" required aria-required bind:value={$populatedStats.name} />
+                    <Input
+                        id="character-name"
+                        type="text"
+                        required
+                        aria-required
+                        aria-invalid={visibleImportError ? 'true' : undefined}
+                        aria-describedby={visibleImportError ? 'character-name-error' : undefined}
+                        bind:value={$populatedStats.name}
+                    />
+                    {#if visibleImportError}
+                        <p id="character-name-error" class="mt-1.5 text-xs text-destructive dark:text-red-400">
+                            {visibleImportError}
+                        </p>
+                    {/if}
                 </div>
                 <AccountTypeSelect
                     value={$populatedStats.accountType}
@@ -193,7 +214,7 @@
                     onclick={async () => await handleImportClick()}
                 >
                     {#if $isLoading}
-                        <Loader2Icon class="animate-spin" />
+                        <Loader2Icon class="motion-safe:animate-spin" aria-hidden="true" />
                         Importing, please wait...
                     {:else}
                         Import {$populatedStats.name ? ` "${$populatedStats.name}"` : ''}

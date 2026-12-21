@@ -32,20 +32,26 @@
 {#snippet column(title: string, items: HomepageItem[], render: 'traded' | 'rise' | 'fall', empty: string)}
     <div class="flex min-w-0 flex-col gap-2">
         <h3 class="text-sm font-semibold">{title}</h3>
-        {#each items as item (item.id)}
-            {#if render === 'traded'}
-                <HomeItemRow {item} value={formatGpShort(item.volume1h)} detail={tradedDetail(item)} />
-            {:else}
-                <HomeItemRow
-                    {item}
-                    value={formatChange(item.priceChange24h)}
-                    tone={render === 'rise' ? 'positive' : 'negative'}
-                    detail={moverDetail(item)}
-                />
-            {/if}
+        {#if items.length}
+            <ul class="flex flex-col gap-2">
+                {#each items as item (item.id)}
+                    <li class="min-w-0">
+                        {#if render === 'traded'}
+                            <HomeItemRow {item} value={formatGpShort(item.volume1h)} detail={tradedDetail(item)} />
+                        {:else}
+                            <HomeItemRow
+                                {item}
+                                value={formatChange(item.priceChange24h)}
+                                tone={render === 'rise' ? 'positive' : 'negative'}
+                                detail={moverDetail(item)}
+                            />
+                        {/if}
+                    </li>
+                {/each}
+            </ul>
         {:else}
             <p class="text-sm text-muted-foreground">{empty}</p>
-        {/each}
+        {/if}
     </div>
 {/snippet}
 

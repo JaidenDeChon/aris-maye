@@ -205,6 +205,16 @@
     let missingIcons = $state<Record<number, boolean>>({});
     const slotKey = (id: number) => SLOTS.find((s) => s.id === id)?.key ?? 'tile';
     const isSource = (item: WearableItem) => choice?.kind === 'item' && choice.id === item.id;
+
+    /** What the list is doing, read out when it changes, since the list's own text isn't (WCAG 4.1.3). */
+    const status = $derived.by(() => {
+        if (!choice) return '';
+        if (failed) return "Couldn't reach scape.fashion.";
+        if (unknownColours) return 'This item has no colours to match.';
+        if (loading && matches.length === 0) return 'Finding matches…';
+        if (!loading && matches.length === 0) return 'No matches here.';
+        return '';
+    });
 </script>
 
 <div class="flex h-full min-h-0 flex-col gap-3">
@@ -235,16 +245,19 @@
     </div>
 
     <div class="flex flex-col gap-1.5">
-        <span class="text-xs text-muted-foreground">Match the colours of</span>
-        <div class="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Match the colours of">
+        <span id="colour-source-label" class="text-xs text-muted-foreground">Match the colours of</span>
+        <!--
+            Toggle buttons rather than radios: the colour picker below is one of the choices, and a
+            colour input can't be a radio.
+        -->
+        <div class="flex flex-wrap gap-1.5" role="group" aria-labelledby="colour-source-label">
             {#each worn as item (item.id)}
                 <WithTooltip label={item.name}>
                     {#snippet children(props)}
                         <button
                             {...props}
                             type="button"
-                            role="radio"
-                            aria-checked={isSource(item)}
+                            aria-pressed={isSource(item)}
                             aria-label={item.name}
                             class="flex size-10 items-center justify-center rounded-md border bg-muted/30 hover:border-primary/60 {isSource(
                                 item,
@@ -264,18 +277,18 @@
                 </WithTooltip>
             {/each}
             <label
-                class="relative flex h-10 cursor-pointer items-center gap-2 rounded-md border bg-muted/30 px-2.5 text-sm hover:border-primary/60 {choice?.kind ===
+                class="relative flex h-10 cursor-pointer items-center gap-2 rounded-md border bg-muted/30 px-2.5 text-sm hover:border-primary/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:has-[:focus-visible]:ring-primary {choice?.kind ===
                 'colour'
                     ? 'border-primary ring-1 ring-primary'
                     : ''}"
                 title="Pick a colour"
             >
-                <span class="size-5 rounded-sm border" style:background-color={colourInput}></span>
+                <span class="size-5 rounded-sm border" style:background-color={colourInput} aria-hidden="true"></span>
                 Select colour
                 <input
                     type="color"
                     class="absolute inset-0 cursor-pointer opacity-0"
-                    aria-label="Pick a colour to match"
+                    aria-label={choice?.kind === 'colour' ? `Select colour, matching ${colourInput}` : 'Select colour'}
                     bind:value={colourInput}
                     onchange={() => (picked = { kind: 'colour', hex: colourInput })}
                     onclick={() => {
@@ -321,6 +334,7 @@
         Tradeable only
     </label>
 
+    <p class="sr-only" role="status">{status}</p>
     <ul
         bind:clientHeight={listHeight}
         class="min-h-0 flex-1 overflow-hidden rounded-md border bg-muted/20"
@@ -348,7 +362,7 @@
                 <li>
                     <button
                         type="button"
-                        class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none {wearing
+                        class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:focus-visible:ring-primary {wearing
                             ? 'bg-primary/10'
                             : ''}"
                         aria-pressed={wearing}

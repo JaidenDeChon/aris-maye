@@ -104,10 +104,16 @@
     const currentPath = $derived(page.url.pathname || '');
     const favoritesCount = $derived(($favoritesStore.favorites || []).length);
     const hiddenCount = $derived(($hiddenStore.hidden || []).length);
+
+    /** Whether a link points at the page being shown; `exact` links don't cover their sub-pages. */
+    function isCurrent(url: string, exact = true): boolean {
+        return currentPath === url || (!exact && currentPath.startsWith(`${url}/`));
+    }
 </script>
 
+<!-- The dot is decoration: each link also says it's the current page through aria-current. -->
 {#snippet activeRouteIndicator()}
-    <div class="active-route-indicator size-3 bg-foreground ml-auto rounded-full opacity-10"></div>
+    <div aria-hidden="true" class="active-route-indicator size-3 bg-foreground ml-auto rounded-full opacity-10"></div>
 {/snippet}
 
 <Sidebar.Group>
@@ -121,30 +127,35 @@
                         {/snippet}
                         {#snippet child({ props })}
                             <!-- resolvePathname is resolve() with a wider type. -->
-                            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                            <a href={resolvePathname(item.url)} {...props}>
-                                <item.icon />
+                            <!-- eslint-disable svelte/no-navigation-without-resolve -->
+                            <a
+                                href={resolvePathname(item.url)}
+                                {...props}
+                                aria-current={isCurrent(item.url) ? 'page' : undefined}
+                            >
+                                <item.icon aria-hidden="true" />
                                 <span>{item.title}</span>
                                 <span class="ml-auto inline-flex items-center gap-2">
-                                    {#if currentPath === item.url}
+                                    {#if isCurrent(item.url)}
                                         {@render activeRouteIndicator()}
                                     {/if}
                                     {#if item.title === 'Favorites' && favoritesCount > 0}
                                         <span
                                             class="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                         >
-                                            {favoritesCount}
+                                            {favoritesCount}<span class="sr-only"> saved</span>
                                         </span>
                                     {/if}
                                     {#if item.title === 'Hidden' && hiddenCount > 0}
                                         <span
                                             class="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                         >
-                                            {hiddenCount}
+                                            {hiddenCount}<span class="sr-only"> hidden</span>
                                         </span>
                                     {/if}
                                 </span>
                             </a>
+                            <!-- eslint-enable svelte/no-navigation-without-resolve -->
                         {/snippet}
                     </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
@@ -165,18 +176,23 @@
                         {/snippet}
                         {#snippet child({ props })}
                             <!-- resolvePathname is resolve() with a wider type. -->
-                            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                            <a href={resolvePathname(skill.url)} {...props}>
+                            <!-- eslint-disable svelte/no-navigation-without-resolve -->
+                            <a
+                                href={resolvePathname(skill.url)}
+                                {...props}
+                                aria-current={isCurrent(skill.url, false) ? 'page' : undefined}
+                            >
                                 {#if skill.icon}
-                                    <skill.icon />
+                                    <skill.icon aria-hidden="true" />
                                 {:else if skill.iconString}
-                                    <img src={skill.iconString} alt="skill icon" class="w-4 h-4" />
+                                    <img src={skill.iconString} alt="" class="w-4 h-4" />
                                 {/if}
                                 <span>{skill.title}</span>
-                                {#if currentPath === skill.url || currentPath.startsWith(`${skill.url}/`)}
+                                {#if isCurrent(skill.url, false)}
                                     {@render activeRouteIndicator()}
                                 {/if}
                             </a>
+                            <!-- eslint-enable svelte/no-navigation-without-resolve -->
                         {/snippet}
                     </Sidebar.MenuButton>
                 </Sidebar.MenuItem>
@@ -196,10 +212,14 @@
                             {guide.title}
                         {/snippet}
                         {#snippet child({ props })}
-                            <a href={resolve(guide.url)} {...props}>
-                                <guide.icon />
+                            <a
+                                href={resolve(guide.url)}
+                                {...props}
+                                aria-current={isCurrent(guide.url, guide.exact ?? false) ? 'page' : undefined}
+                            >
+                                <guide.icon aria-hidden="true" />
                                 <span>{guide.title}</span>
-                                {#if currentPath === guide.url || (!guide.exact && currentPath.startsWith(`${guide.url}/`))}
+                                {#if isCurrent(guide.url, guide.exact ?? false)}
                                     {@render activeRouteIndicator()}
                                 {/if}
                             </a>
@@ -223,18 +243,25 @@
                         {/snippet}
                         {#snippet child({ props })}
                             <!-- Already resolved above. -->
-                            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                            <a href={calculator.href} {...props}>
+                            <!-- eslint-disable svelte/no-navigation-without-resolve -->
+                            <a
+                                href={calculator.href}
+                                {...props}
+                                aria-current={isCurrent(calculator.href, calculator.exact ?? false)
+                                    ? 'page'
+                                    : undefined}
+                            >
                                 {#if calculator.icon}
-                                    <calculator.icon />
+                                    <calculator.icon aria-hidden="true" />
                                 {:else if calculator.iconString}
                                     <img src={calculator.iconString} alt="" class="w-4 h-4" />
                                 {/if}
                                 <span>{calculator.title}</span>
-                                {#if currentPath === calculator.href || (!calculator.exact && currentPath.startsWith(`${calculator.href}/`))}
+                                {#if isCurrent(calculator.href, calculator.exact ?? false)}
                                     {@render activeRouteIndicator()}
                                 {/if}
                             </a>
+                            <!-- eslint-enable svelte/no-navigation-without-resolve -->
                         {/snippet}
                     </Sidebar.MenuButton>
                 </Sidebar.MenuItem>

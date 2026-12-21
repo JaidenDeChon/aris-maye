@@ -70,6 +70,19 @@
     });
 
     const trimmedName = $derived(draft?.name.trim() ?? '');
+
+    /**
+     * A problem with the name, shown under the field and tied to it, as well as in the toast
+     * (WCAG 3.3.1). It clears once the name changes.
+     */
+    let nameError = $state('');
+    let nameErrorFor = $state('');
+    const visibleNameError = $derived(nameError && nameErrorFor === (draft?.name ?? '') ? nameError : '');
+    function showNameError(message: string) {
+        nameError = message;
+        nameErrorFor = draft?.name ?? '';
+        toast.error(message);
+    }
     const canSave = $derived(Boolean(trimmedName) && !importLoading);
 
     function saveCharacter(event: SubmitEvent) {
@@ -77,7 +90,7 @@
         if (!draft) return;
 
         if (!trimmedName) {
-            toast.error('Enter a character name.');
+            showNameError('Enter a character name.');
             return;
         }
 
@@ -85,7 +98,7 @@
             (c) => c.name.toLowerCase() === trimmedName.toLowerCase() && c.id !== draft!.id,
         );
         if (duplicate) {
-            toast.error(`You already have a character called "${trimmedName}".`);
+            showNameError(`You already have a character called "${trimmedName}".`);
             return;
         }
 
@@ -113,7 +126,7 @@
             toast.success(`Imported ${trimmedName}'s skill levels. Save to keep them.`);
         } catch (error) {
             console.error(error);
-            toast.error(`Couldn't import "${trimmedName}". Check the name and try again.`);
+            showNameError(`Couldn't import "${trimmedName}". Check the name and try again.`);
         } finally {
             importLoading = false;
         }
@@ -236,6 +249,13 @@
             });
     });
 
+    const searchStatus = $derived.by(() => {
+        if (!searchQuery.trim()) return '';
+        if (searchLoading && searchResults.length === 0) return 'Searching…';
+        if (searchResults.length === 0) return 'No items found.';
+        return `${searchResults.length.toLocaleString()} ${searchResults.length === 1 ? 'item' : 'items'} found.`;
+    });
+
     function parseQuantity(value: string | undefined) {
         const numeric = Math.floor(Number(value ?? ''));
         return !Number.isFinite(numeric) || numeric <= 0 ? 1 : numeric;
@@ -338,8 +358,18 @@
                                     type="text"
                                     required
                                     aria-required
+                                    aria-invalid={visibleNameError ? 'true' : undefined}
+                                    aria-describedby={visibleNameError ? 'edit-character-name-error' : undefined}
                                     bind:value={draft.name}
                                 />
+                                {#if visibleNameError}
+                                    <p
+                                        id="edit-character-name-error"
+                                        class="mt-1.5 text-xs text-destructive dark:text-red-400"
+                                    >
+                                        {visibleNameError}
+                                    </p>
+                                {/if}
                             </div>
                             <AccountTypeSelect
                                 value={draft.accountType}
@@ -355,7 +385,7 @@
                         <div class="flex flex-col-reverse gap-2 border-t px-6 py-4 sm:flex-row sm:justify-end">
                             <Button type="button" variant="outline" disabled={!canSave} onclick={handleImportClick}>
                                 {#if importLoading}
-                                    <Loader2Icon class="animate-spin" />
+                                    <Loader2Icon class="motion-safe:animate-spin" aria-hidden="true" />
                                     Importing…
                                 {:else}
                                     Import from Wise Old Man
@@ -373,6 +403,7 @@
                     <div class="relative">
                         <Search
                             class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                            aria-hidden="true"
                         />
                         <Input
                             type="search"
@@ -383,6 +414,8 @@
                         />
                     </div>
 
+                    <!-- The results' own text isn't announced as it changes, so this says it (WCAG 4.1.3). -->
+                    <p class="sr-only" role="status">{searchStatus}</p>
                     <div class="min-h-0 flex-1 overflow-y-auto">
                         {#if searchQuery.trim()}
                             {#if searchLoading && searchResults.length === 0}
@@ -424,7 +457,7 @@
                                                 aria-label="Add {item.name}"
                                                 onclick={() => addToBank(item)}
                                             >
-                                                <Plus />
+                                                <Plus aria-hidden="true" />
                                             </Button>
                                         </li>
                                     {/each}
@@ -476,7 +509,7 @@
                                             aria-label="Remove {item.name}"
                                             onclick={() => removeBankItem(item.id)}
                                         >
-                                            <Trash2 />
+                                            <Trash2 aria-hidden="true" />
                                         </Button>
                                     </li>
                                 {/each}

@@ -386,6 +386,14 @@
         return fetchedItems.filter((gi) => !hiddenSet.has(gi.id as unknown as number));
     });
 
+    // Read out by the status region above the grid, so a screen reader hears that a filter, sort or
+    // page change landed rather than nothing at all.
+    const resultsStatus = $derived.by(() => {
+        if (loading) return 'Loading items…';
+        if (!totalItems) return 'No items match these settings.';
+        return `Page ${currentPage}: showing ${gameItems.length} of ${totalItems.toLocaleString()} items.`;
+    });
+
     // Persist current page when it changes without creating feedback loops.
     $effect(() => {
         const nextPage = currentPage; // track
@@ -562,7 +570,7 @@
     <div class="content-sizing">
         <div class="flex flex-wrap items-center mb-4 gap-x-3 gap-y-1">
             {#if skill}
-                <img src={skill.icon} alt={`${headingLabel} icon`} class="h-8 w-8" />
+                <img src={skill.icon} alt="" class="h-8 w-8" />
             {/if}
             <PageTitle>{headingLabel}</PageTitle>
             {#if xpGuide}
@@ -571,13 +579,13 @@
                         href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: xpGuide.slug })}
                         class="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-brand hover:underline"
                     >
-                        Cheapest {xpGuide.title} XP →
+                        Cheapest {xpGuide.title} XP <span aria-hidden="true">→</span>
                     </a>
                     <a
                         href={resolve('/calculators/[skill=xpSkill]', { skill: xpGuide.slug })}
                         class="text-sm font-medium text-muted-foreground underline-offset-4 hover:text-brand hover:underline"
                     >
-                        {xpGuide.title} calculator →
+                        {xpGuide.title} calculator <span aria-hidden="true">→</span>
                     </a>
                 </div>
             {/if}
@@ -602,7 +610,7 @@
                 <div class="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3">
                     <div class="min-w-[180px] sm:w-[210px]">
                         <Select.Root type="single" bind:value={filterSelected} onValueChange={handleFilterChange}>
-                            <Select.Trigger>{filterLabel}</Select.Trigger>
+                            <Select.Trigger aria-label={`Filter: ${filterLabel}`}>{filterLabel}</Select.Trigger>
                             <Select.Content>
                                 <Select.Group>
                                     {#each filterOptions as option (option.value)}
@@ -614,7 +622,7 @@
                     </div>
                     <div class="min-w-[180px] sm:w-[210px]">
                         <Select.Root type="single" bind:value={sortOrderSelected} onValueChange={handleSortChange}>
-                            <Select.Trigger>{sortLabel}</Select.Trigger>
+                            <Select.Trigger aria-label={`Sort: ${sortLabel}`}>{sortLabel}</Select.Trigger>
                             <Select.Content>
                                 <Select.Group>
                                     {#each sortOptions as option (option.value)}
@@ -647,7 +655,7 @@
                         </Select.Root>
                     </div>
                     <Button variant="outline" onclick={copyViewLink}>
-                        <Link2 class="h-4 w-4" />
+                        <Link2 class="h-4 w-4" aria-hidden="true" />
                         Copy link
                     </Button>
                 </div>
@@ -663,7 +671,6 @@
                         id="skill-filter-switch"
                         checked={skillFilterChecked}
                         onCheckedChange={applySkillFilterToggle}
-                        aria-label="Filter by my skill levels"
                         disabled={skillToggleDisabled}
                     />
                     <Label
@@ -678,7 +685,6 @@
                         id="supplies-profit-switch"
                         checked={useSuppliesChecked}
                         onCheckedChange={applySuppliesToggle}
-                        aria-label="Only show what I have supplies for"
                     />
                     <Label for="supplies-profit-switch" class="cursor-pointer select-none text-sm">
                         Only show what I have supplies for
@@ -689,7 +695,6 @@
                         id="profit-mode-switch"
                         checked={profitModeEnabled}
                         onCheckedChange={handleProfitModeToggle}
-                        aria-label="Enable profit mode"
                     />
                     <Label for="profit-mode-switch" class="cursor-pointer select-none text-sm">
                         Show profit <span class="text-xs text-muted-foreground">(enables ROI sorting)</span>
@@ -700,8 +705,8 @@
     </div>
 
     <div class="content-sizing">
-        {#snippet pagination()}
-            <div class="max-w-24 mx-auto">
+        {#snippet pagination(label: string)}
+            <nav class="max-w-24 mx-auto" aria-label={label}>
                 <Pagination.Root
                     class="item-page-pagination"
                     bind:page={currentPage}
@@ -727,7 +732,11 @@
                                     </Pagination.Item>
                                 {:else}
                                     <Pagination.Item>
-                                        <Pagination.Link {page} isActive={currentPage === page.value}>
+                                        <Pagination.Link
+                                            {page}
+                                            isActive={currentPage === page.value}
+                                            aria-current={currentPage === page.value ? 'page' : undefined}
+                                        >
                                             {page.value}
                                         </Pagination.Link>
                                     </Pagination.Item>
@@ -739,35 +748,41 @@
                         </Pagination.Content>
                     {/snippet}
                 </Pagination.Root>
-            </div>
+            </nav>
         {/snippet}
 
         <div class="mb-6">
-            {@render pagination()}
+            {@render pagination('Item pages')}
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Announces when a new set of results has arrived, since the grid itself changes silently. -->
+        <p class="sr-only" role="status">{resultsStatus}</p>
+
+        <!-- role="list" because Safari drops list semantics from a list styled without bullets. -->
+        <ul role="list" class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-label="Items" aria-busy={loading}>
             {#if loading}
                 {#each Array.from({ length: perPageValue }, (_, i) => i) as index (index)}
-                    <ItemCard {loading} />
+                    <li><ItemCard {loading} /></li>
                 {/each}
             {:else}
                 {#each gameItems as item (item.id)}
-                    <ItemCard
-                        {item}
-                        linkToItemPage
-                        allowHide={true}
-                        allowFavorite={true}
-                        showProfit={profitModeEnabled}
-                        profitContext={profitContextLabel}
-                        ironman={ironmanMode}
-                    />
+                    <li>
+                        <ItemCard
+                            {item}
+                            linkToItemPage
+                            allowHide={true}
+                            allowFavorite={true}
+                            showProfit={profitModeEnabled}
+                            profitContext={profitContextLabel}
+                            ironman={ironmanMode}
+                        />
+                    </li>
                 {/each}
             {/if}
-        </div>
+        </ul>
 
         <div class="mt-8">
-            {@render pagination()}
+            {@render pagination('Item pages, bottom')}
         </div>
     </div>
 </div>

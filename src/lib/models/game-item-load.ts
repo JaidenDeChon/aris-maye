@@ -17,6 +17,4 @@ export const ITEM_LOAD_DEPENDENCY = 'app:game-item';
  * that did not go through may well succeed on one.
  */
 export type GameItemLoadResult =
-    | { status: 'found'; item: IOsrsboxItemWithMeta }
-    | { status: 'missing' }
-    | { status: 'failed' };
+    { status: 'found'; item: IOsrsboxItemWithMeta } | { status: 'missing' } | { status: 'failed' };

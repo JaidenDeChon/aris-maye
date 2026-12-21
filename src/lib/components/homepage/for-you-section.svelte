@@ -125,12 +125,14 @@
 
 {#snippet skeletonRows()}
     {#each { length: 3 }, index (index)}
-        <Skeleton class="h-[62px] w-full" />
+        <Skeleton class="h-[62px] w-full" aria-hidden="true" />
     {/each}
 {/snippet}
 
 {#if activeCharacter}
     <section class="flex flex-col gap-4 rounded-lg border border-primary/30 bg-primary/5 p-4 md:p-6">
+        <!-- Announced while the picks load, since the skeletons below say nothing on their own. -->
+        <p class="sr-only" role="status">{loading ? `Loading picks for ${activeCharacter.name}…` : ''}</p>
         <div class="flex flex-col gap-1">
             <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-brand">
                 For {activeCharacter.name}
@@ -166,14 +168,18 @@
                 {#if loading}
                     {@render skeletonRows()}
                 {:else if bestEarners.length}
-                    {#each bestEarners as item (item.id)}
-                        <HomeItemRow
-                            {item}
-                            value={formatGpShort(item.creationProfit, true)}
-                            tone="positive"
-                            detail={`Costs ${formatGpShort(item.creationCost)} to make`}
-                        />
-                    {/each}
+                    <ul class="flex flex-col gap-2">
+                        {#each bestEarners as item (item.id)}
+                            <li class="min-w-0">
+                                <HomeItemRow
+                                    {item}
+                                    value={formatGpShort(item.creationProfit, true)}
+                                    tone="positive"
+                                    detail={`Costs ${formatGpShort(item.creationCost)} to make`}
+                                />
+                            </li>
+                        {/each}
+                    </ul>
                 {:else}
                     <p class="text-sm text-muted-foreground">Nothing you can make turns a profit today.</p>
                 {/if}
@@ -184,14 +190,18 @@
                 {#if loading}
                     {@render skeletonRows()}
                 {:else if almostUnlocked.length}
-                    {#each almostUnlocked.slice(0, PICK_COUNT) as entry (entry.item.id)}
-                        <HomeItemRow
-                            item={entry.item}
-                            value={formatGpShort(entry.item.creationProfit, true)}
-                            tone="positive"
-                            detail={shortfallText(entry)}
-                        />
-                    {/each}
+                    <ul class="flex flex-col gap-2">
+                        {#each almostUnlocked.slice(0, PICK_COUNT) as entry (entry.item.id)}
+                            <li class="min-w-0">
+                                <HomeItemRow
+                                    item={entry.item}
+                                    value={formatGpShort(entry.item.creationProfit, true)}
+                                    tone="positive"
+                                    detail={shortfallText(entry)}
+                                />
+                            </li>
+                        {/each}
+                    </ul>
                 {:else}
                     <p class="text-sm text-muted-foreground">
                         Nothing more profitable unlocks in the next {HOMEPAGE_ALMOST_UNLOCKED_LEVELS} levels.
@@ -208,18 +218,22 @@
                 {#if loading}
                     {@render skeletonRows()}
                 {:else if bestXp.length}
-                    {#each bestXp.slice(0, PICK_COUNT) as row (row.skill)}
-                        <HomeItemRow
-                            item={row.item}
-                            value={`${row.xp.toLocaleString('en-US')} xp`}
-                            detail={xpCostText(row)}
-                        >
-                            <span class="flex items-center gap-1 text-xs text-muted-foreground">
-                                <img src={skillIcon(row.skill)} alt="" class="h-3.5 w-3.5" />
-                                {skillLabel(row.skill)}
-                            </span>
-                        </HomeItemRow>
-                    {/each}
+                    <ul class="flex flex-col gap-2">
+                        {#each bestXp.slice(0, PICK_COUNT) as row (row.skill)}
+                            <li class="min-w-0">
+                                <HomeItemRow
+                                    item={row.item}
+                                    value={`${row.xp.toLocaleString('en-US')} xp`}
+                                    detail={xpCostText(row)}
+                                >
+                                    <span class="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <img src={skillIcon(row.skill)} alt="" class="h-3.5 w-3.5" />
+                                        {skillLabel(row.skill)}
+                                    </span>
+                                </HomeItemRow>
+                            </li>
+                        {/each}
+                    </ul>
                 {:else}
                     <p class="text-sm text-muted-foreground">Nothing you can make gives XP yet.</p>
                 {/if}
@@ -231,14 +245,18 @@
                     {#if loading}
                         {@render skeletonRows()}
                     {:else if fromBank.length}
-                        {#each fromBank as item (item.id)}
-                            <HomeItemRow
-                                {item}
-                                value={formatGpShort(item.creationProfit, true)}
-                                tone="positive"
-                                detail="All in your bank"
-                            />
-                        {/each}
+                        <ul class="flex flex-col gap-2">
+                            {#each fromBank as item (item.id)}
+                                <li class="min-w-0">
+                                    <HomeItemRow
+                                        {item}
+                                        value={formatGpShort(item.creationProfit, true)}
+                                        tone="positive"
+                                        detail="All in your bank"
+                                    />
+                                </li>
+                            {/each}
+                        </ul>
                     {:else}
                         <p class="text-sm text-muted-foreground">Your bank doesn't cover a full recipe yet.</p>
                     {/if}

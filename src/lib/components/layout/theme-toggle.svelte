@@ -14,7 +14,7 @@
     title="Toggle theme"
     onclick={toggleMode}
 >
-    <Sun class="h-[18px] w-[18px] dark:hidden" />
-    <Moon class="hidden h-[18px] w-[18px] dark:block" />
+    <Sun class="h-[18px] w-[18px] dark:hidden" aria-hidden="true" />
+    <Moon class="hidden h-[18px] w-[18px] dark:block" aria-hidden="true" />
     <span class="sr-only">Toggle theme</span>
 </button>

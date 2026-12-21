@@ -16,6 +16,9 @@
     }
 
     const { gameItem, creationSpec = null, onTotalChange }: GameItemCreationCostTableProps = $props();
+    // One table per recipe tab is in the page at once, so the heading id has to be unique.
+    const uid = $props.id();
+    const headingId = `${uid}-heading`;
 
     const rootSpec = $derived(creationSpec ?? getPrimaryCreationSpec(gameItem) ?? null);
     const characterStore = $derived(getStoreRoot());
@@ -99,31 +102,33 @@
 
 <section class="flex flex-col gap-2">
     <div>
-        <h4 class="text-sm font-semibold">Ingredients and cost</h4>
+        <h3 id={headingId} class="text-sm font-semibold">Ingredients and cost</h3>
     </div>
 
     {#if !costRows.length}
         <p class="text-sm text-muted-foreground">No cost data available.</p>
     {:else}
         <div class="border rounded-md overflow-hidden">
-            <Table.Root class="text-xs sm:text-sm">
+            <Table.Root class="text-xs sm:text-sm" aria-labelledby={headingId}>
                 <Table.Header>
                     <Table.Row>
-                        <Table.Head class="px-2 sm:px-4 w-10 sm:w-20">
+                        <Table.Head scope="col" class="px-2 sm:px-4 w-10 sm:w-20">
                             <label class="inline-flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
-                                    aria-label="Mark every ingredient as one you already have"
+                                    aria-label="Have every ingredient"
                                     checked={allChecked}
                                     onchange={(event) => toggleAll((event.currentTarget as HTMLInputElement).checked)}
                                 />
                                 <span class="text-xs sr-only sm:not-sr-only">Have</span>
                             </label>
                         </Table.Head>
-                        <Table.Head class="px-2 sm:px-4">Item</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end">Qty</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end hidden sm:table-cell">Each</Table.Head>
-                        <Table.Head class="px-2 sm:px-4 text-end">Cost</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4">Item</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end">
+                            <span aria-hidden="true">Qty</span><span class="sr-only">Quantity</span>
+                        </Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end hidden sm:table-cell">Each</Table.Head>
+                        <Table.Head scope="col" class="px-2 sm:px-4 text-end">Cost</Table.Head>
                     </Table.Row>
                 </Table.Header>
                 <Table.Body>
@@ -146,14 +151,14 @@
                                 >
                                     {#if row.item.id}
                                         <a
-                                            class="text-brand hover:underline {owned ? 'opacity-60' : ''}"
+                                            class="hover:underline {owned ? 'text-muted-foreground' : 'text-brand'}"
                                             href={resolve(`/items/${row.item.id}`)}
                                             data-sveltekit-preload-data="hover"
                                         >
                                             {rowLabel(row)}
                                         </a>
                                     {:else}
-                                        <span class={owned ? 'opacity-60' : ''}>{rowLabel(row)}</span>
+                                        <span class={owned ? 'text-muted-foreground' : ''}>{rowLabel(row)}</span>
                                     {/if}
                                     {#if row.mustMake && !owned}
                                         <span
@@ -169,10 +174,13 @@
                                             role="group"
                                             aria-label={`Buy or make ${rowLabel(row)}`}
                                         >
+                                            <!-- Each pill's ::after reaches 6px above and below it, so the
+                                                 pressable area is at least 24px tall (WCAG 2.5.8)
+                                                 without changing how it looks. -->
                                             {#each [false, true] as makeIt (makeIt)}
                                                 <button
                                                     type="button"
-                                                    class="rounded-full px-2 py-0.5 transition-colors {row.made ===
+                                                    class="relative rounded-full px-2 py-0.5 transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] {row.made ===
                                                     makeIt
                                                         ? 'bg-primary text-primary-foreground'
                                                         : 'text-muted-foreground hover:text-foreground'}"
