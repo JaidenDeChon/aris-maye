@@ -198,7 +198,7 @@ No arbitrary `z-[…]`. A new floating element uses the shadcn primitive, which 
 | View transitions          | 90 / 210 / 300 ms, Material easings, in `src/app.css`              | Route changes, only with `prefers-reduced-motion: no-preference` |
 | `animate-text-slide-8`    | 20 s loop                                                          | Hero rotating word list                                          |
 
-Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new looping or entrance animations go behind `motion-safe:`; no `!important` timing overrides.
+Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new looping or entrance animations go behind `motion-safe:`; no `!important` timing overrides. The one exception is the global `@media (prefers-reduced-motion: reduce)` reset in `src/app.css` (from the accessibility standard, PR #55), which needs `!important` to cut every animation and transition short.
 
 ## 8. Iconography
 
@@ -251,7 +251,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 - **Adding a variant:** edit the component's `tv()` map in `components/ui/<name>`, note it in §9.1 as a local change. Never pass the same class pile to more than one call site.
 - **Composites** live outside `components/ui`, in the folder for their area (`global`, `guides`, `homepage`, `transmog`…).
 - **`cn()`** for conditional classes.
-- **Banned in feature code:** hex and numeric colour functions; raw palette classes; `text-primary` (use `text-brand`); `bg-white`/`text-black`; arbitrary sizes and colours (`text-[10px]`, `bg-[#…]`, `z-[…]`) without a comment saying why; `style=` for static values; raw `<button>`, `<input>`, `<select>`, `<textarea>`, hand-built dialogs or comboboxes where a primitive exists; a second icon library; `!important`.
+- **Banned in feature code:** hex and numeric colour functions; raw palette classes; `text-primary` (use `text-brand`); `bg-white`/`text-black`; arbitrary sizes and colours (`text-[10px]`, `bg-[#…]`, `z-[…]`) without a comment saying why; `style=` for static values; raw `<button>`, `<input>`, `<select>`, `<textarea>`, hand-built dialogs or comboboxes where a primitive exists; a second icon library; `!important` (the only exception is the global `prefers-reduced-motion: reduce` reset in `src/app.css`, see §7).
 - **Allowed arbitrary values:** layout grids (`grid-cols-[minmax(0,1fr)_16rem]`), viewport-clamped heights for the 3D viewer, bits-ui CSS variables (`w-[--bits-…]`), `data-[state=…]` selectors.
 
 ## 11. Decisions and open questions
