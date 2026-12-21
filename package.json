@@ -102,7 +102,7 @@
         "echarts": "^6.1.0",
         "lodash": "^4.18.1",
         "log-update": "^7.2.0",
-        "mongoose": "^8.24.15",
+        "mongoose": "^9.13.6",
         "platform-detect": "^3.0.1",
         "services": "^0.0.3",
         "svelte-device-info": "^1.0.6",
