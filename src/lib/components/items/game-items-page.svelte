@@ -70,7 +70,7 @@
     const skillFilterEnabled = $derived(Boolean(skillFilterChecked && activeSkillLevels));
     const skillLevelsForQuery = $derived(skillFilterEnabled ? activeSkillLevels : undefined);
 
-    const props = $props<{ heading?: string; skill?: SkillTreePage | null }>();
+    const props: { heading?: string; skill?: SkillTreePage | null } = $props();
     const headingProp = $derived(props.heading ?? 'Browse items');
     const skill = $derived(props.skill ?? null);
     const skillSlug = $derived(skill?.slug ?? null);

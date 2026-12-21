@@ -26,6 +26,17 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value.trim() : '';
 }
 
+/** One line of text: control characters and line breaks become single spaces (it goes in a subject). */
+function oneLine(value: string): string {
+    return (
+        value
+            // eslint-disable-next-line no-control-regex
+            .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
+            .replace(/ {2,}/g, ' ')
+            .trim()
+    );
+}
+
 function isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -43,10 +54,10 @@ export function parseFeedback(body: unknown): FeedbackParseResult {
 
     const feedback: FeedbackSubmission = {
         kind: kind as FeedbackKind,
-        summary: text(raw.summary),
+        summary: oneLine(text(raw.summary)),
         details: text(raw.details),
         email: text(raw.email),
-        page: text(raw.page),
+        page: oneLine(text(raw.page)),
     };
 
     if (!feedback.summary || !feedback.details) {
@@ -154,8 +165,11 @@ export async function sendFeedbackEmail(
     });
 
     if (response.ok) return { ok: true };
+    // Resend's own message can name the account's settings (sender domain, quota), so it goes to
+    // the log, not back to whoever submitted the form.
     const data = (await response.json().catch(() => null)) as { message?: string } | null;
-    return { ok: false, message: data?.message || 'Unable to send your feedback right now.' };
+    console.error(`Resend refused feedback email (HTTP ${response.status}):`, data?.message ?? 'no message');
+    return { ok: false, message: 'Unable to send your feedback right now.' };
 }
 
 /** Cloudflare's test secret that passes every token, so the dialog works in dev without real keys. */

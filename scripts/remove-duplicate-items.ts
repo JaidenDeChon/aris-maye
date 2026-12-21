@@ -1,5 +1,5 @@
 import { Types } from 'mongoose';
-import { startMongo, db } from '../src/db/mongo';
+import { startMongo, db } from '../src/db/mongo.server';
 import { OsrsboxItemModel } from '../src/lib/models/mongo-schemas/osrsbox-db-item-schema';
 
 type DuplicateItem = {
