@@ -8,11 +8,11 @@
         value,
         onChange,
         idPrefix = 'account-type',
-    } = $props<{
+    }: {
         value?: AccountType | null;
         onChange: (next: AccountType) => void;
         idPrefix?: string;
-    }>();
+    } = $props();
 
     const selected = $derived(normalizeAccountType(value));
     const selectedOption = $derived(getAccountTypeOption(selected));
