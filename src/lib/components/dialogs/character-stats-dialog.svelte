@@ -190,7 +190,7 @@
                         bind:value={$populatedStats.name}
                     />
                     {#if visibleImportError}
-                        <p id="character-name-error" class="mt-1.5 text-xs text-destructive dark:text-red-400">
+                        <p id="character-name-error" class="mt-1.5 text-xs text-destructive">
                             {visibleImportError}
                         </p>
                     {/if}

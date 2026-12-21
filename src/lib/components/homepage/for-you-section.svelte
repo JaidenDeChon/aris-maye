@@ -134,7 +134,7 @@
         <!-- Announced while the picks load, since the skeletons below say nothing on their own. -->
         <p class="sr-only" role="status">{loading ? `Loading picks for ${activeCharacter.name}…` : ''}</p>
         <div class="flex flex-col gap-1">
-            <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-brand">
+            <h2 class="rs-font-with-shadow text-2xl md:text-3xl text-brand">
                 For {activeCharacter.name}
             </h2>
             <p class="text-sm text-muted-foreground">

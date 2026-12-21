@@ -44,7 +44,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
             {#if !compact}
                 <div class="flex flex-col gap-1">
-                    <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-brand">{title}</h2>
+                    <h2 class="rs-font-with-shadow text-2xl md:text-3xl text-brand">{title}</h2>
                     {#if blurb}
                         <p class="text-sm text-muted-foreground">{blurb}</p>
                     {/if}

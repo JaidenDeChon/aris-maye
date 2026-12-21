@@ -505,7 +505,7 @@
                                     'character-tab',
                                     (value) => (characterTab = value),
                                 )}
-                            class="flex items-center justify-center gap-1.5 rounded px-3 text-sm transition-colors {characterTab ===
+                            class="flex items-center justify-center gap-1.5 rounded-md px-3 text-sm transition-colors {characterTab ===
                             tab.value
                                 ? 'bg-primary text-primary-foreground'
                                 : 'text-muted-foreground hover:text-foreground'}"
@@ -610,7 +610,7 @@
                                     'finder-tab',
                                     (value) => (finderMode = value),
                                 )}
-                            class="flex items-center justify-center gap-1.5 rounded px-3 text-sm transition-colors {finderMode ===
+                            class="flex items-center justify-center gap-1.5 rounded-md px-3 text-sm transition-colors {finderMode ===
                             finder.value
                                 ? 'bg-primary text-primary-foreground'
                                 : 'text-muted-foreground hover:text-foreground'}"

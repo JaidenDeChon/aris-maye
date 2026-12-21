@@ -120,7 +120,7 @@
                         <span class="truncate">{activeCharacterName}</span>
                         {#if showAccountBadge}
                             <span
-                                class="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                 title="{activeAccountType.label} — prices don't use the Grand Exchange"
                             >
                                 {activeAccountType.shortLabel}
@@ -165,7 +165,7 @@
                         <span class="truncate">{character.name}</span>
                         {#if isIronmanAccount(character.accountType)}
                             <span
-                                class="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                             >
                                 {getAccountTypeOption(character.accountType).shortLabel}
                                 {#if getAccountTypeOption(character.accountType).label !== getAccountTypeOption(character.accountType).shortLabel}

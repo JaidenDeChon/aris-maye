@@ -62,8 +62,8 @@
         calculators, and (what I believe is) the only 3D model-based OSRS dressing room in existence.
     </p>
     <!-- A note in the style of an Obsidian callout. -->
-    <aside class="flex flex-col gap-2 rounded-md border-l-4 border-blue-500 bg-blue-500/10 px-4 py-3" aria-label="Note">
-        <p class="flex items-center gap-2 font-semibold text-blue-600 dark:text-blue-400">
+    <aside class="flex flex-col gap-2 rounded-md border-l-4 border-border bg-muted/30 px-4 py-3" aria-label="Note">
+        <p class="flex items-center gap-2 font-semibold text-foreground">
             <Pencil class="size-4" aria-hidden="true" />
             Note
         </p>
