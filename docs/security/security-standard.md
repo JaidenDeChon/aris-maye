@@ -183,10 +183,12 @@ that origin by name, never `*` with credentials.
 
 ## 8. Dependencies and build
 
-§8.1 **One package manager and one lockfile.** The repo has `bun.lock`, a stale `deno.lock`, and a
-`packageManager: pnpm` field with no `pnpm-lock.yaml`, while Netlify runs `pnpm run build`. Pick
-Bun (the README's choice), commit only `bun.lock`, and install with `bun install --frozen-lockfile`
-on Netlify, so a deploy builds exactly what was reviewed.
+§8.1 **One package manager and one lockfile.** Bun, with `bun.lock` the only lockfile. Netlify
+builds with `bun install --frozen-lockfile && bun run build` and a pinned `BUN_VERSION`
+(`netlify.toml`), so a deploy installs exactly what was reviewed and fails if `package.json` and
+`bun.lock` disagree. No `packageManager` field naming another tool, and no other lockfile
+(`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `deno.lock`) is committed. Change `BUN_VERSION`
+in the same PR as a lockfile written by a newer Bun.
 
 §8.2 `bun audit` runs before each release and in CI once CI exists. Critical and high advisories in
 packages that run on the server or in the browser (`@sveltejs/kit`, `devalue`, `mongoose`,
