@@ -1,9 +1,12 @@
-import { startMongo } from '$db/mongo';
+import { env } from '$env/dynamic/private';
+import { startMongo } from '$db/mongo.server';
 import type { Handle } from '@sveltejs/kit';
 import { noindexHeaderFor } from '$lib/seo/robots';
+import { withSecurityHeaders } from '$lib/server/security-headers';
 
-// Establish MongoDB connection.
-await startMongo().then(() => console.info('MongoDB connection established.'));
+// Establish MongoDB connection. `$env/dynamic/private` is read at run time, so the credentials
+// are never compiled into a bundle.
+await startMongo(env).then(() => console.info('MongoDB connection established.'));
 
 // Set up preloading etc.
 export const handle: Handle = async ({ event, resolve }) => {
@@ -14,7 +17,8 @@ export const handle: Handle = async ({ event, resolve }) => {
         },
     });
 
+    const secured = withSecurityHeaders(response);
     const noindex = noindexHeaderFor(event.url.host);
-    if (noindex) response.headers.set('X-Robots-Tag', noindex);
-    return response;
+    if (noindex) secured.headers.set('X-Robots-Tag', noindex);
+    return secured;
 };

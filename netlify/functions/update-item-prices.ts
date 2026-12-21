@@ -1,5 +1,5 @@
 import type { Handler } from '@netlify/functions';
-import { startMongo } from '../../src/db/mongo';
+import { startMongo } from '../../src/db/mongo.server';
 import { updateAllGameItemPricesInMongo } from '../../src/lib/services/game-item-price-service';
 
 export const handler: Handler = async () => {

@@ -1,6 +1,14 @@
+import { dev } from '$app/environment';
 import type { RequestHandler } from '@sveltejs/kit';
 import { Types } from 'mongoose';
+import { decodeIcon } from '$lib/helpers/icon-to-data-uri';
+import { safeWikiUrl } from '$lib/helpers/safe-wiki-url';
 import { OsrsboxItemModel } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
+
+/** Bounds on one upload, so a single request can't write an unbounded document. */
+const MAX_CREATION_SPECS = 50;
+const MAX_ROWS_PER_SPEC = 50;
+const MAX_ICON_LENGTH = 200_000;
 
 type IncomingSpec = {
     experienceGranted?: { skillName?: string; experienceAmount?: number }[];
@@ -94,7 +102,14 @@ export const GET: RequestHandler = async ({ url }) => {
     });
 };
 
+/**
+ * Adds or replaces an item. This writes straight into the database every visitor reads from and
+ * has no sign-in, so it only exists on the local `vite dev` server, where the dev-only "Add or
+ * update item" dialog uses it. Everywhere else it is a 404. See docs/security/security-standard.md §3.
+ */
 export const POST: RequestHandler = async ({ request }) => {
+    if (!dev) return new Response('Not found', { status: 404 });
+
     let raw: IncomingPayload | null = null;
     try {
         raw = (await request.json()) as IncomingPayload;
@@ -172,6 +187,13 @@ async function normalizePayload(raw: IncomingPayload) {
 
     if (!raw.name?.trim()) throw new Error('Name is required.');
     if (!raw.icon?.trim()) throw new Error('Icon (base64) is required.');
+    if (raw.icon.length > MAX_ICON_LENGTH || !decodeIcon(raw.icon.trim())) {
+        throw new Error('Icon must be a PNG, GIF, JPEG or WebP image.');
+    }
+    const rawWikiUrl = toStringOrNull(raw.wiki_url);
+    const wikiUrl = safeWikiUrl(rawWikiUrl);
+    if (rawWikiUrl && !wikiUrl) throw new Error('Wiki URL must be an https://oldschool.runescape.wiki link.');
+    if ((raw.creationSpecs?.length ?? 0) > MAX_CREATION_SPECS) throw new Error('Too many creation specs.');
 
     const creationSpecs = await normalizeCreationSpecs(raw.creationSpecs ?? []);
 
@@ -210,9 +232,9 @@ async function normalizePayload(raw: IncomingPayload) {
         examine: toStringOrNull(raw.examine),
         icon: raw.icon.trim(),
         wiki_name: toStringOrNull(raw.wiki_name),
-        wiki_url: toStringOrNull(raw.wiki_url),
-        equipment: raw.equipment ?? null,
-        weapon: raw.weapon ?? null,
+        wiki_url: wikiUrl,
+        equipment: plainObjectOrNull(raw.equipment),
+        weapon: plainObjectOrNull(raw.weapon),
         creationSpecs,
         highPrice,
         highTime,
@@ -226,6 +248,14 @@ async function normalizeCreationSpecs(specs: IncomingSpec[]) {
 
     for (let i = 0; i < specs.length; i += 1) {
         const spec = specs[i];
+        if (!spec || typeof spec !== 'object') continue;
+        if (
+            (spec.experienceGranted?.length ?? 0) > MAX_ROWS_PER_SPEC ||
+            (spec.requiredSkills?.length ?? 0) > MAX_ROWS_PER_SPEC ||
+            (spec.ingredients?.length ?? 0) > MAX_ROWS_PER_SPEC
+        ) {
+            throw new Error(`creationSpecs[${i}] has too many rows.`);
+        }
         const experienceGranted =
             spec.experienceGranted
                 ?.map((row, rowIndex) => {
@@ -296,6 +326,12 @@ async function resolveItemReference(value: string | number): Promise<Types.Objec
     }
 
     throw new Error(`Could not resolve ingredient item id: ${raw}`);
+}
+
+/** Equipment and weapon stats are free-form, but only as a plain object of values. */
+function plainObjectOrNull(value: unknown): Record<string, unknown> | null {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    return value as Record<string, unknown>;
 }
 
 function escapeRegex(value: string): string {
