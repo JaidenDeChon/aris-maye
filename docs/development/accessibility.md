@@ -195,7 +195,8 @@ Rules:
 - **JavaScript motion** checks `matchMedia('(prefers-reduced-motion: reduce)')`: the 3D viewer starts paused,
   ECharts turns its animation off, view transitions only run under `no-preference`.
 - **Anything that moves on its own for more than 5 seconds has a pause control** (SC 2.2.2): the 3D viewer's
-  Pause/Play button. The homepage hero's rotating words are an open item (section 12).
+  Pause/Play button. The homepage hero's rotating words show as a plain list instead when reduced motion is on
+  (see section 13 for the rest).
 - **No flashing** more than three times a second. (SC 2.3.1)
 
 ## 10. Colour and contrast
@@ -252,27 +253,25 @@ pair them with text.
 
 ## 13. Open items
 
-Known gaps at the time of writing, each needing a design decision. The PR audit shouldn't re-flag these on
-lines a PR doesn't touch; new code shouldn't add more.
+Known gaps at the time of writing. The PR audit shouldn't re-flag these on lines a PR doesn't touch; new
+code shouldn't add more.
 
 1. **Light-mode text colours fail contrast** (SC 1.4.3): yellow `text-primary` headings and logo (1.5:1),
    "Worn" labels and stat numbers; `emerald-500`/`rose-500`/`red-500` profit and change text (2.5–3.8:1);
-   `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. The design standard (PR #53) fixes
-   these through light-mode values for `--positive` / `--negative` (emerald-700, rose-700) and a gold text
-   role (yellow-700); the measurements above confirm those values pass. Dark mode is unchanged.
+   `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. **Accepted, fixed by the design
+   standard (PR #53)** through light-mode `--positive` / `--negative` (emerald-700, rose-700) and the `brand`
+   gold text token (yellow-700); the measurements above confirm those values pass. Dark mode is unchanged.
 2. **Field and control edges** (`border-input`, the unchecked `Switch` track, active `ToggleGroup`/`Tabs`
-   fills) are about 1.3:1 (SC 1.4.11).
-3. **Homepage hero's rotating words** loop with no pause control for people who haven't asked for reduced
-   motion (SC 2.2.2). Options: a small pause button, or a static list.
-4. **Recipe tree nodes** aren't reachable by keyboard (SC 2.1.1); the cost table is the equivalent for now.
-   A "view as list" option would close this.
-5. **Small targets:** the cost table's Buy/Make pills (about 16px tall, touching) and the tree's scaled-down
-   switches (SC 2.5.8).
-6. **Command search box** has no focus style beyond its caret (allowlisted in the test).
-7. **Field-level errors** in the character dialogs and the dev item upload dialog only show as toasts
-   (SC 3.3.1).
-8. **Saved outfits and characters delete with no confirm or undo** (section 12).
-9. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
+   fills) are about 1.3:1 (SC 1.4.11). Needs a design decision on `--input`; PR #53 keeps it as is.
+3. **Homepage hero's rotating words** keep cycling for people who haven't asked for reduced motion, with no
+   pause control (SC 2.2.2). Decided: with reduced motion on, they show as a plain list instead.
+4. **Recipe tree nodes** aren't reachable by keyboard; the cost table beside the tree links every ingredient,
+   so it's the keyboard equivalent (SC 2.1.1). A "view as list" option would make that clearer.
+5. **Command search box** has no focus style beyond its caret (allowlisted in the test).
+6. **Field-level errors** in the dev item upload dialog only show as toasts (SC 3.3.1). The character
+   dialogs show name errors under the field.
+7. **Saved outfits and characters delete with no confirm or undo** (section 12).
+8. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
 
 ## 14. PR checklist
 

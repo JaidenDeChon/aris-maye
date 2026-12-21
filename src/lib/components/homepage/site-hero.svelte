@@ -36,9 +36,13 @@
                 Find the most profitable items to
                 <!-- The cycling words are read once as a plain phrase; the moving list is hidden from screen readers. -->
                 <span class="sr-only">craft, smith, fletch, steal, mine, farm, cook or brew</span>
+                <!-- With reduced motion on, the words show as a plain list instead of cycling. -->
+                <span aria-hidden="true" class="hidden text-primary font-extrabold motion-reduce:inline"
+                    >craft, smith, fletch, steal, mine, farm, cook or brew</span
+                >
                 <span
                     aria-hidden="true"
-                    class="text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
+                    class="motion-reduce:hidden text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
                 >
                     <ul class="motion-safe:animate-text-slide-8 block text-left leading-tight [&_li]:block">
                         <li>craft</li>

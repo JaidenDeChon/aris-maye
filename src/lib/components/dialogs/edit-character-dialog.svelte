@@ -70,6 +70,19 @@
     });
 
     const trimmedName = $derived(draft?.name.trim() ?? '');
+
+    /**
+     * A problem with the name, shown under the field and tied to it, as well as in the toast
+     * (WCAG 3.3.1). It clears once the name changes.
+     */
+    let nameError = $state('');
+    let nameErrorFor = $state('');
+    const visibleNameError = $derived(nameError && nameErrorFor === (draft?.name ?? '') ? nameError : '');
+    function showNameError(message: string) {
+        nameError = message;
+        nameErrorFor = draft?.name ?? '';
+        toast.error(message);
+    }
     const canSave = $derived(Boolean(trimmedName) && !importLoading);
 
     function saveCharacter(event: SubmitEvent) {
@@ -77,7 +90,7 @@
         if (!draft) return;
 
         if (!trimmedName) {
-            toast.error('Enter a character name.');
+            showNameError('Enter a character name.');
             return;
         }
 
@@ -85,7 +98,7 @@
             (c) => c.name.toLowerCase() === trimmedName.toLowerCase() && c.id !== draft!.id,
         );
         if (duplicate) {
-            toast.error(`You already have a character called "${trimmedName}".`);
+            showNameError(`You already have a character called "${trimmedName}".`);
             return;
         }
 
@@ -113,7 +126,7 @@
             toast.success(`Imported ${trimmedName}'s skill levels. Save to keep them.`);
         } catch (error) {
             console.error(error);
-            toast.error(`Couldn't import "${trimmedName}". Check the name and try again.`);
+            showNameError(`Couldn't import "${trimmedName}". Check the name and try again.`);
         } finally {
             importLoading = false;
         }
@@ -345,8 +358,18 @@
                                     type="text"
                                     required
                                     aria-required
+                                    aria-invalid={visibleNameError ? 'true' : undefined}
+                                    aria-describedby={visibleNameError ? 'edit-character-name-error' : undefined}
                                     bind:value={draft.name}
                                 />
+                                {#if visibleNameError}
+                                    <p
+                                        id="edit-character-name-error"
+                                        class="mt-1.5 text-xs text-destructive dark:text-red-400"
+                                    >
+                                        {visibleNameError}
+                                    </p>
+                                {/if}
                             </div>
                             <AccountTypeSelect
                                 value={draft.accountType}

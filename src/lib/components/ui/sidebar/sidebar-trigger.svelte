@@ -31,5 +31,5 @@
     {...restProps}
 >
     <PanelLeft aria-hidden="true" />
-    <span class="sr-only">Menu</span>
+    <span class="sr-only">Toggle sidebar menu</span>
 </Button>

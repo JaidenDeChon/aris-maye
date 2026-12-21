@@ -174,10 +174,13 @@
                                             role="group"
                                             aria-label={`Buy or make ${rowLabel(row)}`}
                                         >
+                                            <!-- Each pill's ::after reaches 6px above and below it, so the
+                                                 pressable area is at least 24px tall (WCAG 2.5.8)
+                                                 without changing how it looks. -->
                                             {#each [false, true] as makeIt (makeIt)}
                                                 <button
                                                     type="button"
-                                                    class="rounded-full px-2 py-0.5 transition-colors {row.made ===
+                                                    class="relative rounded-full px-2 py-0.5 transition-colors after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] {row.made ===
                                                     makeIt
                                                         ? 'bg-primary text-primary-foreground'
                                                         : 'text-muted-foreground hover:text-foreground'}"
