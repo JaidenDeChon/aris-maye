@@ -26,6 +26,17 @@ function text(value: unknown): string {
     return typeof value === 'string' ? value.trim() : '';
 }
 
+/** One line of text: control characters and line breaks become single spaces (it goes in a subject). */
+function oneLine(value: string): string {
+    return (
+        value
+            // eslint-disable-next-line no-control-regex
+            .replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ')
+            .replace(/ {2,}/g, ' ')
+            .trim()
+    );
+}
+
 function isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
@@ -43,10 +54,10 @@ export function parseFeedback(body: unknown): FeedbackParseResult {
 
     const feedback: FeedbackSubmission = {
         kind: kind as FeedbackKind,
-        summary: text(raw.summary),
+        summary: oneLine(text(raw.summary)),
         details: text(raw.details),
         email: text(raw.email),
-        page: text(raw.page),
+        page: oneLine(text(raw.page)),
     };
 
     if (!feedback.summary || !feedback.details) {
@@ -83,7 +94,7 @@ function renderRow(label: string, value: string): string {
 }
 
 export function feedbackSubject(feedback: FeedbackSubmission): string {
-    return `[Aris Maye] ${KIND_LABELS[feedback.kind]}: ${feedback.summary}`;
+    return `[Django] ${KIND_LABELS[feedback.kind]}: ${feedback.summary}`;
 }
 
 export function renderFeedbackEmail(feedback: FeedbackSubmission, userAgent = ''): string {
@@ -94,7 +105,7 @@ export function renderFeedbackEmail(feedback: FeedbackSubmission, userAgent = ''
     return `
         <div style="font-family: Arial, sans-serif; background: #f8fafc; padding: 24px; color: #0f172a;">
             <div style="max-width: 640px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px;">
-                <p style="margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b;">Aris Maye</p>
+                <p style="margin: 0 0 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #64748b;">Django</p>
                 <h1 style="margin: 0 0 12px; font-size: 24px; line-height: 1.2;">${KIND_LABELS[feedback.kind]}</h1>
                 <p style="margin: 0 0 28px; color: #475569;">${escapeHtml(feedback.summary)}</p>
 
@@ -131,7 +142,7 @@ export function resendConfig(env: Record<string, string | undefined>): ResendCon
     const apiKey = text(env.RESEND_API_KEY);
     const to = text(env.FEEDBACK_EMAIL);
     if (!apiKey || !to) return null;
-    return { apiKey, to, from: text(env.FEEDBACK_FROM_EMAIL) || 'Aris Maye <onboarding@resend.dev>' };
+    return { apiKey, to, from: text(env.FEEDBACK_FROM_EMAIL) || 'Django <onboarding@resend.dev>' };
 }
 
 /** Sends through Resend's REST API, which is all the `resend` package does for one email. */
@@ -154,8 +165,11 @@ export async function sendFeedbackEmail(
     });
 
     if (response.ok) return { ok: true };
+    // Resend's own message can name the account's settings (sender domain, quota), so it goes to
+    // the log, not back to whoever submitted the form.
     const data = (await response.json().catch(() => null)) as { message?: string } | null;
-    return { ok: false, message: data?.message || 'Unable to send your feedback right now.' };
+    console.error(`Resend refused feedback email (HTTP ${response.status}):`, data?.message ?? 'no message');
+    return { ok: false, message: 'Unable to send your feedback right now.' };
 }
 
 /** Cloudflare's test secret that passes every token, so the dialog works in dev without real keys. */

@@ -52,7 +52,7 @@
         closeClass="right-3 top-3 rounded-full border border-neutral-300 bg-white p-1.5 text-neutral-900 opacity-95 shadow-md"
     >
         <Dialog.Title class="sr-only">Leave a tip</Dialog.Title>
-        <Dialog.Description class="sr-only">Ko-fi's tip form, for supporting Aris Maye.</Dialog.Description>
+        <Dialog.Description class="sr-only">Ko-fi's tip form, for supporting Django.</Dialog.Description>
         <!-- Ko-fi's panel embed, 4px padding on its own background. 584px fits the form with a little
              room under it (Ko-fi suggests 712px, which leaves a blank strip), capped to the screen. -->
         <iframe

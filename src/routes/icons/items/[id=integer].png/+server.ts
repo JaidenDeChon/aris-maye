@@ -18,6 +18,10 @@ export const GET: RequestHandler = async ({ params }) => {
     return new Response(icon.bytes as Uint8Array<ArrayBuffer>, {
         headers: {
             'Content-Type': icon.contentType,
+            // The bytes come from the database, so the browser must not guess another type for
+            // them, and nothing in them may run if it is opened as a page.
+            'X-Content-Type-Options': 'nosniff',
+            'Content-Security-Policy': "default-src 'none'; sandbox",
             'Cache-Control': 'public, max-age=86400',
             'Netlify-CDN-Cache-Control': 'public, max-age=31536000, durable',
         },

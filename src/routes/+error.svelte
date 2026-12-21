@@ -7,9 +7,9 @@
 
     // The layout no longer sets a title, so without this a 404 would show the bare URL in the tab.
     const seo: PageSeo = $derived({
-        title: page.status === 404 ? 'Page not found · Aris Maye' : 'Something went wrong · Aris Maye',
+        title: page.status === 404 ? 'Page not found · Django' : 'Something went wrong · Django',
         description:
-            'Browse OSRS items on Aris Maye to see live GE prices, recipes and profit for everything you can make.',
+            'Browse OSRS items on Django to see live GE prices, recipes and profit for everything you can make.',
         canonicalPath: page.url.pathname,
         robots: 'noindex',
     });

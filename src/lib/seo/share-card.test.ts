@@ -49,7 +49,7 @@ describe('buildItemShareCard', () => {
         );
         expect(read(card)).toBe('See how to make it. Ingredient costs and profit from hourly GE prices.');
         expect(card.chips).toEqual(['Free-to-play']);
-        expect(card.alt).toBe('Steel cannonball: an OSRS recipe. Costs and profit on Aris Maye.');
+        expect(card.alt).toBe('Steel cannonball: an OSRS recipe. Costs and profit on Django.');
     });
 
     it('names what an ingredient goes into, with its most common skills first', () => {
@@ -65,13 +65,13 @@ describe('buildItemShareCard', () => {
             'Used in [20 recipes], including [Arrow shaft] and [Bridge section]. See its GE price and what you can make with it.',
         );
         expect(card.chips).toEqual(['Fletching', 'Crafting', 'Free-to-play']);
-        expect(card.alt).toBe('Logs: used in 20 recipes in OSRS. Price and uses on Aris Maye.');
+        expect(card.alt).toBe('Logs: used in 20 recipes in OSRS. Price and uses on Django.');
     });
 
     it('names the one recipe when there is only one', () => {
         const card = buildItemShareCard(makeItem({ name: 'Bucket' }), usedIn(1, [['Bucket of sand', 'crafting']]));
         expect(read(card)).toBe('Used to make [Bucket of sand]. See its GE price and what you can make with it.');
-        expect(card.alt).toBe('Bucket: used in 1 recipe in OSRS. Price and uses on Aris Maye.');
+        expect(card.alt).toBe('Bucket: used in 1 recipe in OSRS. Price and uses on Django.');
     });
 
     it('falls back to price and alch values for anything else', () => {

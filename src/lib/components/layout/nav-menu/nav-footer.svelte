@@ -70,7 +70,7 @@
                         </a>
                     </Tooltip.Trigger>
                     <Tooltip.Content>
-                        <p>About Aris Maye</p>
+                        <p>About Django</p>
                     </Tooltip.Content>
                 </Tooltip.Root>
             </Tooltip.Provider>

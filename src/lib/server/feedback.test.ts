@@ -42,7 +42,7 @@ test('resendConfig waits for both the key and the destination', () => {
     expect(resendConfig({ RESEND_API_KEY: 'k', FEEDBACK_EMAIL: 'me@example.com' })).toEqual({
         apiKey: 'k',
         to: 'me@example.com',
-        from: 'Aris Maye <onboarding@resend.dev>',
+        from: 'Django <onboarding@resend.dev>',
     });
 });
 
@@ -60,7 +60,7 @@ test('sendFeedbackEmail posts to Resend with a reply-to when given an email', as
     expect(sent!.url).toBe('https://api.resend.com/emails');
     const body = JSON.parse(sent!.init.body as string);
     expect(body.reply_to).toBe('p@example.com');
-    expect(body.subject).toBe('[Aris Maye] Change request: Chart is blank');
+    expect(body.subject).toBe('[Django] Change request: Chart is blank');
 });
 
 test('turnstileSecret uses the test secret only in dev', () => {
@@ -96,4 +96,27 @@ describe('verifyTurnstileToken', () => {
         }) as unknown as typeof fetch;
         expect(await verifyTurnstileToken('s', 't', '', offline)).toEqual({ ok: false, errorCodes: [] });
     });
+});
+
+test('keeps the summary to one line, so it cannot add lines to the email subject', () => {
+    const parsed = parseFeedback({ ...valid, summary: 'Chart\r\nBcc: x@example.com' });
+    expect(parsed.ok && parsed.feedback.summary).toBe('Chart Bcc: x@example.com');
+});
+
+test('does not pass the email provider’s error back to the submitter', async () => {
+    const refused = (async () =>
+        new Response('{"message":"The example.com domain is not verified"}', {
+            status: 403,
+        })) as unknown as typeof fetch;
+    const config = { apiKey: 'k', to: 'me@example.com', from: 'f@example.com' };
+    const original = console.error;
+    console.error = () => {};
+    try {
+        expect(await sendFeedbackEmail(config, { ...valid, kind: 'bug' }, '', refused)).toEqual({
+            ok: false,
+            message: 'Unable to send your feedback right now.',
+        });
+    } finally {
+        console.error = original;
+    }
 });

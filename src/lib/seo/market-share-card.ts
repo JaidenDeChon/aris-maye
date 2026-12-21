@@ -48,6 +48,6 @@ export function buildMarketShareCard(report: MarketReport): ShareCard | null {
             `${report.summary.rising.toLocaleString('en-US')} rising`,
             `${report.summary.falling.toLocaleString('en-US')} falling`,
         ],
-        alt: `OSRS Grand Exchange market report for ${date}: biggest risers and fallers on Aris Maye.`,
+        alt: `OSRS Grand Exchange market report for ${date}: biggest risers and fallers on Django.`,
     };
 }

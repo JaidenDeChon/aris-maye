@@ -48,8 +48,8 @@ function recipeCard(item: IOsrsboxItemWithMeta): ShareCard {
         sentence,
         chips: [requirement, xp, membershipChip(item)].filter((chip): chip is string => chip !== null),
         alt: requirement
-            ? `${item.name}: an OSRS ${requirement} recipe. Costs and profit on Aris Maye.`
-            : `${item.name}: an OSRS recipe. Costs and profit on Aris Maye.`,
+            ? `${item.name}: an OSRS ${requirement} recipe. Costs and profit on Django.`
+            : `${item.name}: an OSRS recipe. Costs and profit on Django.`,
     };
 }
 
@@ -68,7 +68,7 @@ function ingredientCard(item: IOsrsboxItemWithMeta, usedIn: ItemUsedIn): ShareCa
         name: item.name,
         sentence,
         chips: [...usedInSkills(usedIn).slice(0, 3), membershipChip(item)],
-        alt: `${item.name}: used in ${recipeCount(usedIn.total)} in OSRS. Price and uses on Aris Maye.`,
+        alt: `${item.name}: used in ${recipeCount(usedIn.total)} in OSRS. Price and uses on Django.`,
     };
 }
 
@@ -81,7 +81,7 @@ function priceCard(item: IOsrsboxItemWithMeta): ShareCard {
             { text: ' values, updated hourly.' },
         ],
         chips: [membershipChip(item)],
-        alt: `${item.name}: OSRS Grand Exchange price and alch values on Aris Maye.`,
+        alt: `${item.name}: OSRS Grand Exchange price and alch values on Django.`,
     };
 }
 

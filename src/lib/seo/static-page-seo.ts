@@ -2,7 +2,7 @@ import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
 import type { PageSeo } from './page-seo';
 
 export const homeSeo: PageSeo = {
-    title: 'Aris Maye: Find the Best OSRS Items to Craft & Profit',
+    title: 'Django: Find the Best OSRS Items to Craft & Profit',
     description:
         'Find the best OSRS items to make for your skill levels from real-time GE prices, and plan outfits in a free 3D outfit viewer.',
     canonicalPath: '/',
@@ -36,9 +36,8 @@ export const transmogSeo: PageSeo = {
 };
 
 export const aboutSeo: PageSeo = {
-    title: 'About Aris Maye',
-    description:
-        'Why Aris Maye exists, what it does for OSRS players, and the sites and projects it gets its data from.',
+    title: 'About Django',
+    description: 'Why Django exists, what it does for OSRS players, and the sites and projects it gets its data from.',
     canonicalPath: '/about',
     robots: 'index',
 };
@@ -46,29 +45,29 @@ export const aboutSeo: PageSeo = {
 // These pages show what is stored in the visitor's own browser, so a crawler would only ever see
 // an empty state. They stay out of the index.
 export const favoritesSeo: PageSeo = {
-    title: 'Favorites · Aris Maye',
-    description: 'The OSRS items you have starred on Aris Maye, with live Grand Exchange prices.',
+    title: 'Favorites · Django',
+    description: 'The OSRS items you have starred on Django, with live Grand Exchange prices.',
     canonicalPath: '/favorites',
     robots: 'noindex',
 };
 
 export const hiddenSeo: PageSeo = {
-    title: 'Hidden items · Aris Maye',
-    description: 'The OSRS items you have hidden from your lists on Aris Maye.',
+    title: 'Hidden items · Django',
+    description: 'The OSRS items you have hidden from your lists on Django.',
     canonicalPath: '/hidden',
     robots: 'noindex',
 };
 
 export const myCharacterSeo: PageSeo = {
-    title: 'My characters · Aris Maye',
-    description: 'Your OSRS characters, skill levels and supplies, used to filter what you can make on Aris Maye.',
+    title: 'My characters · Django',
+    description: 'Your OSRS characters, skill levels and supplies, used to filter what you can make on Django.',
     canonicalPath: '/my-character',
     robots: 'noindex',
 };
 
 export const addItemSeo: PageSeo = {
-    title: 'Add item · Aris Maye',
-    description: 'Add an OSRS item to Aris Maye.',
+    title: 'Add item · Django',
+    description: 'Add an OSRS item to Django.',
     canonicalPath: '/items/new',
     robots: 'noindex',
 };

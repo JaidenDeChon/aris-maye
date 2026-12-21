@@ -140,7 +140,7 @@ describe('share image', () => {
     it("points every item page at the item's own image, with alt text", () => {
         const recipe = buildItemSeo(makeItem({ creationSpecs: [smithingSpec as never] }), EMPTY_USED_IN);
         expect(recipe.image).toBe('/og/items/2.png?v=1');
-        expect(recipe.imageAlt).toBe('Cannonball: an OSRS Smithing 35 recipe. Costs and profit on Aris Maye.');
+        expect(recipe.imageAlt).toBe('Cannonball: an OSRS Smithing 35 recipe. Costs and profit on Django.');
 
         const copy = buildItemSeo(makeItem({ id: 3, noted: true }), EMPTY_USED_IN);
         expect(copy.image).toBe('/og/items/3.png?v=1');
@@ -157,7 +157,7 @@ describe('itemPageSeo', () => {
 
     it('shows a loading title rather than the previous item while the next one loads', () => {
         const seo = itemPageSeo({ itemId: '99', gameItem: cannonball, loadProblem: null });
-        expect(seo.title).toBe('Loading item · Aris Maye');
+        expect(seo.title).toBe('Loading item · Django');
         expect(seo.canonicalPath).toBe('/items/99');
     });
 
@@ -169,7 +169,7 @@ describe('itemPageSeo', () => {
     it('marks a missing or failed item as noindex', () => {
         for (const loadProblem of ['missing', 'failed'] as const) {
             const seo = itemPageSeo({ itemId: '2', gameItem: null, loadProblem });
-            expect(seo.title).toBe('Item not found · Aris Maye');
+            expect(seo.title).toBe('Item not found · Django');
             expect(seo.robots).toBe('noindex');
         }
     });

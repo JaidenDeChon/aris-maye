@@ -31,7 +31,7 @@ describe('calculator SEO', () => {
     });
 
     it('uses the exact titles from the spec', () => {
-        expect(calculatorsHubSeo.title).toBe('OSRS Calculators: Skill XP & GE Tax · Aris Maye');
+        expect(calculatorsHubSeo.title).toBe('OSRS Calculators: Skill XP & GE Tax · Django');
         expect(geTaxCalculatorSeo.title).toBe('OSRS GE Tax Calculator: What You Keep');
         expect(buildSkillCalculatorSeo(findXpGuideSkill('runecrafting')!).title).toBe(
             'OSRS Runecrafting Calculator: XP & GP to Your Goal',

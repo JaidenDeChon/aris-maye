@@ -38,7 +38,7 @@ describe('guide SEO', () => {
     });
 
     it('uses the exact titles from the spec', () => {
-        expect(guidesHubSeo.title).toBe('OSRS Money Making & Training Guides · Aris Maye');
+        expect(guidesHubSeo.title).toBe('OSRS Money Making & Training Guides · Django');
         expect(buildMarketSeo().title).toBe("OSRS GE Market Report: Today's Biggest Risers & Fallers");
         expect(highAlchSeo.title).toBe('OSRS High Alch Profit List: Best Items to Alch');
         expect(cheapestXpSeo.title).toBe('Cheapest XP in OSRS: GP per XP for Every Skill');

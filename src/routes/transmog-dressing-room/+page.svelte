@@ -132,7 +132,7 @@
         '@type': 'WebApplication',
         name: 'OSRS 3D Outfit Viewer',
         alternateName: [
-            'Aris Maye Dressing Room',
+            'Django Dressing Room',
             'OSRS 3D Dressing Room',
             'OSRS fashionscape planner',
             'OSRS outfit planner',
@@ -211,7 +211,7 @@
 <div class="content-sizing flex flex-col gap-6 pt-6 pb-10">
     <GuideHeader
         title="OSRS 3D Outfit Viewer & Fashionscape Planner"
-        answer="Try on any outfit in OSRS, in 3D, in the Aris Maye Dressing Room."
+        answer="Try on any outfit in OSRS, in 3D, in the Django Dressing Room."
     />
 
     {#if loadError}
@@ -486,7 +486,7 @@
             About the OSRS 3D outfit viewer
         </h2>
         <p>
-            The Aris Maye Dressing Room is a free 3D outfit viewer for Old School RuneScape. Pick any wearable item in
+            The Django Dressing Room is a free 3D outfit viewer for Old School RuneScape. Pick any wearable item in
             the game, from a bronze full helm to rare boss drops, and see it on your character straight away. Drag
             the model, or use the arrow keys, to turn your character and check your fashionscape from every side.
         </p>

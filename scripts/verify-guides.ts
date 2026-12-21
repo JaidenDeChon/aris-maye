@@ -6,7 +6,7 @@
  *   VITE_MONGO_DB_DB_NAME=osrsbox-prod bun run verify-guides
  */
 import mongoose from 'mongoose';
-import { startMongo } from '../src/db/mongo';
+import { startMongo } from '../src/db/mongo.server';
 
 // Mongoose builds a model's indexes as soon as it's compiled and connected. Switch that off before
 // the model is imported (hence the dynamic imports), so this script never writes.

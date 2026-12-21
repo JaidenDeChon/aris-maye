@@ -49,13 +49,13 @@
 
 <SeoHead seo={aboutSeo} />
 
-<GuideHeader title="About Aris Maye" />
+<GuideHeader title="About Django" />
 
 <section class="flex max-w-prose flex-col gap-4 text-base">
     <p>
-        Hey, thanks for stopping in! This website, originally called GE Skiller, has been a passion project of mine
-        since late 2023. The original idea was to figure out how my OSRS character could make a little more money, as it
-        seemed I was always too broke to skill efficiently.
+        Hey, thanks for stopping in! This website, originally called GE Skiller and later Aris Maye, has been a passion
+        project of mine since late 2023. The original idea was to figure out how my OSRS character could make a little
+        more money, as it seemed I was always too broke to skill efficiently.
     </p>
     <p>
         The site has grown a lot since those early days, now featuring more detailed analyses of beneficial items, skill
