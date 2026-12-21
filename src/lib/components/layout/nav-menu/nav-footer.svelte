@@ -10,7 +10,7 @@
     import KofiTipDialog from './kofi-tip-dialog.svelte';
 
     const sidebar = Sidebar.useSidebar();
-    const { showDevControls = false } = $props<{ showDevControls?: boolean }>();
+    const { showDevControls = false }: { showDevControls?: boolean } = $props();
 </script>
 
 <Sidebar.Menu class="mb-3">
