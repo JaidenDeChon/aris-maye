@@ -39,7 +39,7 @@
         showProfit = false,
         profitContext = 'Profit',
         ironman = false,
-    } = $props<{
+    }: {
         item?: IGameItem;
         loading?: boolean;
         linkToItemPage?: boolean;
@@ -48,7 +48,7 @@
         showProfit?: boolean;
         profitContext?: string;
         ironman?: boolean;
-    }>();
+    } = $props();
 
     let timeSincePriceTime = $state('Calculating...');
     const iconSrc = $derived(iconToDataUri(item.icon));

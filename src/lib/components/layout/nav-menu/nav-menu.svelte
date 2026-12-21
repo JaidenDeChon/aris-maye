@@ -5,7 +5,7 @@
     import NavContents from '$lib/components/layout/nav-menu/nav-contents.svelte';
     import NavFooter from '$lib/components/layout/nav-menu/nav-footer.svelte';
 
-    const { showDevControls = false } = $props<{ showDevControls?: boolean }>();
+    const { showDevControls = false }: { showDevControls?: boolean } = $props();
 
     const sidebar = Sidebar.useSidebar();
 
