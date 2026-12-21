@@ -44,7 +44,7 @@
         "@lucide/svelte": "^0.482.0",
         "@resvg/resvg-wasm": "2.6.2",
         "@sveltejs/adapter-netlify": "^4.4.2",
-        "@sveltejs/kit": "^2.70.4",
+        "@sveltejs/kit": "^3.5.3",
         "@sveltejs/vite-plugin-svelte": "^5.1.1",
         "@tailwindcss/container-queries": "^0.1.1",
         "@tailwindcss/forms": "^0.5.11",
