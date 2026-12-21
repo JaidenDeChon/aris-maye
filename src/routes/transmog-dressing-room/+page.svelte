@@ -562,7 +562,7 @@
 
                 <div class="flex gap-2 md:hidden">
                     <select
-                        class="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm"
+                        class="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
                         aria-label="Play an emote"
                         onchange={(event) => {
                             const key = event.currentTarget.value;

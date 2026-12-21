@@ -195,8 +195,7 @@ Rules:
 - **JavaScript motion** checks `matchMedia('(prefers-reduced-motion: reduce)')`: the 3D viewer starts paused,
   ECharts turns its animation off, view transitions only run under `no-preference`.
 - **Anything that moves on its own for more than 5 seconds has a pause control** (SC 2.2.2): the 3D viewer's
-  Pause/Play button. The homepage hero's rotating words show as a plain list instead when reduced motion is on
-  (see section 13 for the rest).
+  Pause/Play button. The homepage hero lists its verbs as plain text rather than cycling them.
 - **No flashing** more than three times a second. (SC 2.3.1)
 
 ## 10. Colour and contrast
@@ -206,6 +205,8 @@ Rules:
 - **Colour is never the only signal.** Profit and loss carry a sign or a word ("+45k", or `sr-only`
   "Earns"); selected states also change shape, text or an ARIA state; colour swatches have a text name.
   (SC 1.4.1)
+- **Field and control edges use `border-input`** (and a Switch's off track `bg-input`), which passes 3:1.
+  `border` is for decorative lines only; never use it as the only edge of a field or control. (SC 1.4.11)
 - **Don't dim informative text with opacity** (`opacity-50`/`60`/`80`); it drops contrast below AA. Use
   `text-muted-foreground`, which passes.
 - **Gain and loss colours go through the theme tokens** `text-positive` / `text-negative` (from the design
@@ -217,17 +218,18 @@ Rules:
 
 Token contrast, measured from `src/app.css`:
 
-| Pair                                     | Light                             | Dark      |
-| ---------------------------------------- | --------------------------------- | --------- |
-| `foreground` on `background`             | 19.8:1                            | 18.9:1    |
-| `muted-foreground` on `background`       | 4.8:1                             | 7.8:1     |
-| `muted-foreground` on `muted`            | 4.4:1 (fails for small text)      | 6.0:1     |
-| `primary` (yellow) text on `background`  | **1.5:1 (fails)**                 | 12.9:1    |
-| `primary-foreground` on `primary`        | 9.5:1                             | 9.5:1     |
-| `ring` on `background`                   | 19.8:1                            | 4.0:1     |
-| `input`/`border` on `background`         | **1.3:1 (fails as a field edge)** | **1.3:1** |
-| `emerald-500` / `rose-500` text on white | **2.5:1 / 3.7:1 (fail)**          | pass      |
-| `emerald-700` / `red-600` text on white  | 5.5:1 / 4.8:1                     | n/a       |
+| Pair                                                         | Light                        | Dark   |
+| ------------------------------------------------------------ | ---------------------------- | ------ |
+| `foreground` on `background`                                 | 19.8:1                       | 18.9:1 |
+| `muted-foreground` on `background`                           | 4.8:1                        | 7.8:1  |
+| `muted-foreground` on `muted`                                | 4.4:1 (fails for small text) | 6.0:1  |
+| `primary` (yellow) text on `background`                      | **1.5:1 (fails)**            | 12.9:1 |
+| `primary-foreground` on `primary`                            | 9.5:1                        | 9.5:1  |
+| `ring` on `background`                                       | 19.8:1                       | 4.0:1  |
+| `input` (field and control edges, stone-500) on `background` | 4.8:1                        | 4.1:1  |
+| `border` (decorative lines) on `background`                  | 1.3:1                        | 1.3:1  |
+| `emerald-500` / `rose-500` text on white                     | **2.5:1 / 3.7:1 (fail)**     | pass   |
+| `emerald-700` / `red-600` text on white                      | 5.5:1 / 4.8:1                | n/a    |
 
 Colours that come from data at runtime (item art, the dressing room's colour match) can't be checked here;
 pair them with text.
@@ -261,17 +263,13 @@ code shouldn't add more.
    `yellow-600` on the About page (2.9:1); text dimmed with `opacity-*`. **Accepted, fixed by the design
    standard (PR #53)** through light-mode `--positive` / `--negative` (emerald-700, rose-700) and the `brand`
    gold text token (yellow-700); the measurements above confirm those values pass. Dark mode is unchanged.
-2. **Field and control edges** (`border-input`, the unchecked `Switch` track, active `ToggleGroup`/`Tabs`
-   fills) are about 1.3:1 (SC 1.4.11). Needs a design decision on `--input`; PR #53 keeps it as is.
-3. **Homepage hero's rotating words** keep cycling for people who haven't asked for reduced motion, with no
-   pause control (SC 2.2.2). Decided: with reduced motion on, they show as a plain list instead.
-4. **Recipe tree nodes** aren't reachable by keyboard; the cost table beside the tree links every ingredient,
+2. **Recipe tree nodes** aren't reachable by keyboard; the cost table beside the tree links every ingredient,
    so it's the keyboard equivalent (SC 2.1.1). A "view as list" option would make that clearer.
-5. **Command search box** has no focus style beyond its caret (allowlisted in the test).
-6. **Field-level errors** in the dev item upload dialog only show as toasts (SC 3.3.1). The character
+3. **Command search box** has no focus style beyond its caret (allowlisted in the test).
+4. **Field-level errors** in the dev item upload dialog only show as toasts (SC 3.3.1). The character
    dialogs show name errors under the field.
-7. **Saved outfits and characters delete with no confirm or undo** (section 12).
-8. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
+5. **Saved outfits and characters delete with no confirm or undo** (section 12).
+6. **The saved-outfits combobox** has only a placeholder as its visible label (SC 3.3.2).
 
 ## 14. PR checklist
 

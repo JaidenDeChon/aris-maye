@@ -34,28 +34,9 @@
         <div class="text-lg flex flex-col gap-1 z-20">
             <span>
                 Find the most profitable items to
-                <!-- The cycling words are read once as a plain phrase; the moving list is hidden from screen readers. -->
-                <span class="sr-only">craft, smith, fletch, steal, mine, farm, cook or brew</span>
-                <!-- With reduced motion on, the words show as a plain list instead of cycling. -->
-                <span aria-hidden="true" class="hidden text-primary font-extrabold motion-reduce:inline"
-                    >craft, smith, fletch, steal, mine, farm, cook or brew</span
-                >
-                <span
-                    aria-hidden="true"
-                    class="motion-reduce:hidden text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
-                >
-                    <ul class="motion-safe:animate-text-slide-8 block text-left leading-tight [&_li]:block">
-                        <li>craft</li>
-                        <li>smith</li>
-                        <li>fletch</li>
-                        <li>steal</li>
-                        <li>mine</li>
-                        <li>farm</li>
-                        <li>cook</li>
-                        <li>brew</li>
-                        <li>craft</li>
-                    </ul>
-                </span>
+                <!-- A fixed list rather than cycling words, so nothing on the page moves on its own
+                     (WCAG 2.2.2). -->
+                <span class="text-primary font-extrabold">craft, smith, fletch, steal, mine, farm, cook or brew</span>
                 using your own skill levels
             </span>
 

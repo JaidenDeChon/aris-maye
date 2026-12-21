@@ -44,7 +44,12 @@ export function buildUsedIn(docs: RecipeDoc[], ingredientId: string, limit = USE
     const rows: UsedInRecipe[] = [];
     for (const namesakes of byName.values()) {
         const primaryId = pickPrimaryItemId(namesakes);
-        rows.push(toUsedInRecipe(namesakes.find((doc) => doc.id === primaryId)!, ingredientId));
+        rows.push(
+            toUsedInRecipe(
+                namesakes.find((doc) => doc.id === primaryId)!,
+                ingredientId,
+            ),
+        );
     }
     rows.sort(compareUsedIn);
     return { items: rows.slice(0, limit), total: rows.length };
