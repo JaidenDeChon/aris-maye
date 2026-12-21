@@ -5,7 +5,9 @@
 @layer base {
     @font-face {
         font-family: 'RuneScape';
-        src: url('/fonts/runescape.ttf') format('truetype');
+        src:
+            url('/fonts/runescape.woff2') format('woff2'),
+            url('/fonts/runescape.ttf') format('truetype');
         font-display: swap;
     }
 
@@ -34,7 +36,7 @@
         /* Field and control edges (stone-500): 4.8:1 on the background, so a field's outline meets
            WCAG 1.4.11's 3:1. Decorative borders use --border. */
         --input: 25 5.3% 44.7%;
-        --ring: 20 14.3% 4.1%;
+        --ring: 35.5 91.7% 32.9%;
 
         /* Gold for text (titles, wordmark, links). --primary stays the fill colour. */
         --brand: 35.5 91.7% 32.9%;
@@ -44,8 +46,8 @@
         --negative: 345.3 82.7% 40.8%;
 
         /* Sidebar styles. */
-        --sidebar-background: 0 0% 98%;
-        --sidebar-foreground: 240 5.3% 26.1%;
+        --sidebar-background: 60 9.1% 97.8%;
+        --sidebar-foreground: 33.3 5.5% 32.4%;
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--accent);
@@ -68,8 +70,8 @@
         --muted-foreground: 24 5.4% 63.9%;
         --accent: 12 6.5% 15.1%;
         --accent-foreground: 60 9.1% 97.8%;
-        --destructive: 0 62.8% 30.6%;
-        --destructive-foreground: 60 9.1% 97.8%;
+        --destructive: 0 90.6% 70.8%;
+        --destructive-foreground: 20 14.3% 4.1%;
         --border: 12 6.5% 15.1%;
         /* stone-500 here too: 4.1:1 on the dark background. */
         --input: 25 5.3% 44.7%;
@@ -81,8 +83,8 @@
         --negative: 349.7 89.2% 60.2%;
 
         /* Sidebar styles. */
-        --sidebar-background: 240 5.9% 10%;
-        --sidebar-foreground: 240 4.8% 95.9%;
+        --sidebar-background: 24 9.8% 10%;
+        --sidebar-foreground: 60 4.8% 95.9%;
         --sidebar-primary: var(--primary);
         --sidebar-primary-foreground: var(--primary-foreground);
         --sidebar-accent: var(--accent);
@@ -101,7 +103,7 @@
         scroll-padding-top: 5rem;
     }
     body {
-        @apply bg-background font-sans text-foreground transition-colors motion-safe:animate-fade-in-delayed;
+        @apply bg-background font-sans text-foreground transition-colors;
     }
 }
 

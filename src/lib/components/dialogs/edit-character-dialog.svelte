@@ -309,7 +309,7 @@
 </script>
 
 {#snippet itemLabel(item: IGameItem)}
-    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded border bg-muted">
+    <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted">
         {#if item.icon}
             <img src={iconToDataUri(item.icon)} alt="" class="size-6 object-contain" />
         {:else}
@@ -363,10 +363,7 @@
                                     bind:value={draft.name}
                                 />
                                 {#if visibleNameError}
-                                    <p
-                                        id="edit-character-name-error"
-                                        class="mt-1.5 text-xs text-destructive dark:text-red-400"
-                                    >
+                                    <p id="edit-character-name-error" class="mt-1.5 text-xs text-destructive">
                                         {visibleNameError}
                                     </p>
                                 {/if}

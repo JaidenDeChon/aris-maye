@@ -1227,7 +1227,7 @@
                                     <img
                                         src={`data:image/png;base64,${formData.icon.trim()}`}
                                         alt="Item icon preview"
-                                        class="h-12 w-12 object-contain border rounded bg-muted"
+                                        class="h-12 w-12 object-contain border rounded-md bg-muted"
                                     />
                                     <span class="text-xs text-muted-foreground break-all">Base64 applied</span>
                                 </div>

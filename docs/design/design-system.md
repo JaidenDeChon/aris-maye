@@ -36,26 +36,26 @@ The neutrals are Tailwind's **stone** scale; the brand is **yellow-400** for fil
 
 ### 3.2 Semantic tokens
 
-| Token                                   | Light                                     | Dark                              | Used for                                                                                               | Status                                                          |
-| --------------------------------------- | ----------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
-| `--background`                          | `0 0% 100%` (white)                       | `20 14.3% 4.1%` (stone-950)       | Page                                                                                                   | kept                                                            |
-| `--foreground`                          | `20 14.3% 4.1%` (stone-950)               | `60 9.1% 97.8%` (stone-50)        | Body text                                                                                              | kept                                                            |
-| `--card`, `--popover` (+ `-foreground`) | = background / foreground                 | = background / foreground         | Cards, menus, popovers                                                                                 | kept                                                            |
-| `--primary`                             | `47.9 95.8% 53.1%` (yellow-400)           | same                              | Gold fills: primary button, selected state, active toggle. Never as text (use `brand`)                 | kept; no longer used for text                                   |
-| `--brand`                               | `35.5 91.7% 32.9%` (yellow-700)           | `47.9 95.8% 53.1%` (yellow-400)   | Gold text: titles, wordmark, links, link hovers, gold figures. The only gold for text (4.9:1 on white) | **new**: replaces `text-primary`                                |
-| `--primary-foreground`                  | `26 83.3% 14.1%`                          | same                              | Text on gold                                                                                           | kept                                                            |
-| `--secondary` (+ `-foreground`)         | stone-900 / stone-100                     | stone-50 / stone-800              | Inverted button (rare)                                                                                 | kept                                                            |
-| `--muted`                               | `60 4.8% 95.9%` (stone-100)               | `12 6.5% 15.1%` (stone-800)       | Panel and tile fills (with opacity, §3.3)                                                              | kept                                                            |
-| `--muted-foreground`                    | `25 5.3% 43%` (stone-500, a touch darker) | `24 5.4% 63.9%` (stone-400)       | Secondary text, labels, meta                                                                           | kept                                                            |
-| `--accent` (+ `-foreground`)            | = muted / stone-900                       | = muted / stone-50                | Hover fill in menus and ghost buttons                                                                  | kept                                                            |
-| `--destructive`                         | `0 72.22% 50.59%` (red-600)               | `0 62.8% 30.6%`                   | Destructive buttons, error text                                                                        | kept; **dark value is an open decision** (D1)                   |
-| `--destructive-foreground`              | stone-50                                  | stone-50                          | Text on destructive fill                                                                               | kept                                                            |
-| `--positive`                            | `162.9 93.5% 24.3%` (emerald-700)         | `160 84.1% 39.4%` (emerald-500)   | Gain, profit, "pays you", gains value (5.5:1 on white)                                                 | **new**: replaces `text-emerald-500`                            |
-| `--negative`                            | `345.3 82.7% 40.8%` (rose-700)            | `349.7 89.2% 60.2%` (rose-500)    | Loss, cost that goes against you (6.3:1 on white)                                                      | **new**: replaces `text-rose-500` and `text-red-500` for losses |
-| `--border`                              | `20 5.9% 90%` (stone-200)                 | stone-800                         | Decorative borders and dividers (`*` gets `border-border`)                                             | kept                                                            |
-| `--input`                               | `25 5.3% 44.7%` (stone-500)               | stone-500                         | Field and control outlines, Switch off track (4.8:1 light, 4.1:1 dark, for WCAG 1.4.11)                | **changed** from stone-200 / stone-800 (1.3:1)                  |
-| `--ring`                                | stone-950                                 | `35.5 91.7% 32.9%` (yellow-700)   | Focus ring                                                                                             | kept; see D3                                                    |
-| `--sidebar-*`                           | `0 0% 98%` / `240 5.3% 26.1%`             | `240 5.9% 10%` / `240 4.8% 95.9%` | Nav sidebar                                                                                            | kept; **zinc hue in a stone theme**, open decision D2           |
+| Token                                   | Light                                                      | Dark                                                    | Used for                                                                                               | Status                                                          |
+| --------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `--background`                          | `0 0% 100%` (white)                                        | `20 14.3% 4.1%` (stone-950)                             | Page                                                                                                   | kept                                                            |
+| `--foreground`                          | `20 14.3% 4.1%` (stone-950)                                | `60 9.1% 97.8%` (stone-50)                              | Body text                                                                                              | kept                                                            |
+| `--card`, `--popover` (+ `-foreground`) | = background / foreground                                  | = background / foreground                               | Cards, menus, popovers                                                                                 | kept                                                            |
+| `--primary`                             | `47.9 95.8% 53.1%` (yellow-400)                            | same                                                    | Gold fills: primary button, selected state, active toggle. Never as text (use `brand`)                 | kept; no longer used for text                                   |
+| `--brand`                               | `35.5 91.7% 32.9%` (yellow-700)                            | `47.9 95.8% 53.1%` (yellow-400)                         | Gold text: titles, wordmark, links, link hovers, gold figures. The only gold for text (4.9:1 on white) | **new**: replaces `text-primary`                                |
+| `--primary-foreground`                  | `26 83.3% 14.1%`                                           | same                                                    | Text on gold                                                                                           | kept                                                            |
+| `--secondary` (+ `-foreground`)         | stone-900 / stone-100                                      | stone-50 / stone-800                                    | Inverted button (rare)                                                                                 | kept                                                            |
+| `--muted`                               | `60 4.8% 95.9%` (stone-100)                                | `12 6.5% 15.1%` (stone-800)                             | Panel and tile fills (with opacity, §3.3)                                                              | kept                                                            |
+| `--muted-foreground`                    | `25 5.3% 43%` (stone-500, a touch darker)                  | `24 5.4% 63.9%` (stone-400)                             | Secondary text, labels, meta                                                                           | kept                                                            |
+| `--accent` (+ `-foreground`)            | = muted / stone-900                                        | = muted / stone-50                                      | Hover fill in menus and ghost buttons                                                                  | kept                                                            |
+| `--destructive`                         | `0 72.22% 50.59%` (red-600)                                | `0 90.6% 70.8%` (red-400)                               | Destructive buttons, error text (7.1:1 on the dark page)                                               | kept; dark value changed (D1)                                   |
+| `--destructive-foreground`              | stone-50                                                   | stone-950                                               | Text on destructive fill (dark text on the light dark-mode red)                                        | kept; dark value changed (D1)                                   |
+| `--positive`                            | `162.9 93.5% 24.3%` (emerald-700)                          | `160 84.1% 39.4%` (emerald-500)                         | Gain, profit, "pays you", gains value (5.5:1 on white)                                                 | **new**: replaces `text-emerald-500`                            |
+| `--negative`                            | `345.3 82.7% 40.8%` (rose-700)                             | `349.7 89.2% 60.2%` (rose-500)                          | Loss, cost that goes against you (6.3:1 on white)                                                      | **new**: replaces `text-rose-500` and `text-red-500` for losses |
+| `--border`                              | `20 5.9% 90%` (stone-200)                                  | stone-800                                               | Decorative borders and dividers (`*` gets `border-border`)                                             | kept                                                            |
+| `--input`                               | `25 5.3% 44.7%` (stone-500)                                | stone-500                                               | Field and control outlines, Switch off track (4.8:1 light, 4.1:1 dark, for WCAG 1.4.11)                | **changed** from stone-200 / stone-800 (1.3:1)                  |
+| `--ring`                                | `35.5 91.7% 32.9%` (yellow-700)                            | `35.5 91.7% 32.9%` (yellow-700)                         | Focus ring, gold in both modes (4.9:1 on white, 4:1 on the dark page)                                  | kept; light value changed (D3)                                  |
+| `--sidebar-*`                           | `60 9.1% 97.8%` (stone-50) / `33.3 5.5% 32.4%` (stone-700) | `24 9.8% 10%` (stone-900) / `60 4.8% 95.9%` (stone-100) | Nav sidebar                                                                                            | kept; moved from zinc to stone (D2)                             |
 
 `--positive` and `--negative` are named after the `tone` vocabulary the app already uses (`StatTile`, `HomeItemRow`: `positive | negative`). Use them as `text-positive`, `text-negative`, `bg-positive/10`, `border-positive/40`.
 
@@ -75,13 +75,13 @@ Hover fills snap to `hover:bg-muted/60` (today: `/50`, `/55`, `/60`).
 
 ### 3.4 Status map
 
-| App state                                                    | Token                                    |
-| ------------------------------------------------------------ | ---------------------------------------- |
-| Profit, positive margin, "Pays …", gains value, XP that pays | `positive`                               |
-| Loss, negative margin, GE tax that leaves you worse off      | `negative`                               |
-| Form error, failed load, destructive action                  | `destructive`                            |
-| Selected, active tab, active toggle                          | `primary` fill with `primary-foreground` |
-| Informational note (About page)                              | no token yet; see D5                     |
+| App state                                                    | Token                                                                   |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| Profit, positive margin, "Pays …", gains value, XP that pays | `positive`                                                              |
+| Loss, negative margin, GE tax that leaves you worse off      | `negative`                                                              |
+| Form error, failed load, destructive action                  | `destructive`                                                           |
+| Selected, active tab, active toggle                          | `primary` fill with `primary-foreground`                                |
+| Informational note (About page)                              | neutral callout: `rounded-md border-l-4 border-border bg-muted/30` (D5) |
 
 Neutral or zero values stay `text-foreground`; muted figures use `text-muted-foreground`. Never colour a figure by its sign anywhere except through this map.
 
@@ -103,11 +103,11 @@ Neutral or zero values stay `text-foreground`; muted figures use `text-muted-for
 
 ### 4.1 Families
 
-| Family              | Source                                                                                                     | Use                                                          |
-| ------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Sans (body)         | Tailwind's default system stack (`tailwind.config.ts` `fontFamily.sans`)                                   | Everything that isn't a title                                |
-| RuneScape (display) | `static/fonts/runescape.ttf` via `@font-face` in `src/app.css`, `font-display: swap`, fallback `monospace` | Titles only, through `.rs-font` / `.rs-font-with-shadow`     |
-| Inter               | `@fontsource/inter`                                                                                        | Share images only (`src/lib/server/og`). Not loaded on pages |
+| Family              | Source                                                                                                                                                   | Use                                                          |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Sans (body)         | Tailwind's default system stack (`tailwind.config.ts` `fontFamily.sans`)                                                                                 | Everything that isn't a title                                |
+| RuneScape (display) | `static/fonts/runescape.woff2` (TTF fallback) via `@font-face` in `src/app.css`, preloaded in `src/app.html`, `font-display: swap`, fallback `monospace` | Titles only, through `.rs-font` / `.rs-font-with-shadow`     |
+| Inter               | `@fontsource/inter`                                                                                                                                      | Share images only (`src/lib/server/og`). Not loaded on pages |
 
 `.rs-font-with-shadow` adds a hard `0.042em` black drop shadow, the in-game look. Titles use it.
 
@@ -131,14 +131,14 @@ Neutral or zero values stay `text-foreground`; muted figures use `text-muted-for
 
 Weights: `font-medium` (labels, links, buttons) and `font-semibold` (titles, emphasised figures). `font-bold`/`font-extrabold` snap to `font-semibold`. `font-normal` only to undo a parent weight.
 
-The pattern `rs-font-with-shadow dark:rs-font` used on titles today is equivalent to `rs-font-with-shadow`: `dark:rs-font` only re-sets the font family, so the shadow still shows in dark mode. See D4.
+Titles keep the shadow in both modes. Don't add `dark:rs-font`: it only re-sets the font family and does nothing (D4).
 
 ## 5. Spacing and layout
 
 - **Scale:** Tailwind's default 0.25 rem steps. In use and allowed: `0.5, 1, 1.5, 2, 3, 4, 6, 8, 10, 14`. `gap-2` is the default gap (113 uses), `gap-3`/`gap-4` for looser groups, `gap-6` between page blocks.
 - **Component padding:** tile `p-3`, panel `p-4`, card `p-6`, callout `px-4 py-3`, inline pill `px-1.5`.
 - **Page column:** every page's content sits in `.content-sizing` (max `--content-max-width: 64rem` including `--content-gutter: 2rem` on each side). The header uses `.content-aligned-row` so its contents line up with the column. Prose stays within `max-w-prose`.
-- **Page rhythm:** section layouts use `content-sizing flex flex-col gap-10 py-6`. Standalone pages (item, my character, dressing room) use `pt-6 pb-10`. Pick one (D6); until then, new pages copy the section layout.
+- **Page rhythm:** every page and section layout uses `pt-6 pb-10` inside `content-sizing` (D6); section layouts add `flex flex-col gap-10`.
 - **Homepage rhythm:** `gap-10 md:gap-14` between bands, `gap-4` inside a band.
 - **Breakpoints:** Tailwind defaults (`sm 640`, `md 768`, `lg 1024`, `xl 1280`, `2xl 1536`). Two arbitrary steps exist for very small phones (`min-[360px]`, `min-[400px]`); keep them to the header and don't add more.
 - **App shell:** shadcn `Sidebar` (collapsible nav) + sticky `h-16` header with the blurred background, search trigger, Ironman toggle and theme toggle; footer below content.
@@ -157,7 +157,7 @@ The pattern `rs-font-with-shadow dark:rs-font` used on titles today is equivalen
 | `rounded-xl`   | `calc(var(--radius) + 4px)` ≈ 8.8 px | Cards (`.custom-card`, `<Card.Root>`)                 |
 | `rounded-full` |                                      | Pills, avatars, count badges                          |
 
-`rounded` (no suffix) isn't part of the theme scale and resolves to Tailwind's fixed 0.25 rem (4 px), **larger** than `rounded-md`. Don't use bare `rounded`; see D7.
+`rounded` (no suffix) is mapped to the same value as `rounded-md` in `tailwind.config.ts` (D7), so it can't drift above it. Write `rounded-md` anyway.
 
 ### 6.2 Elevation
 
@@ -194,7 +194,7 @@ No arbitrary `z-[…]`. A new floating element uses the shadcn primitive, which 
 | ------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------- |
 | Default transition        | Tailwind `transition-colors` / `transition-opacity` (150 ms, ease) | Hovers, toggles                                                  |
 | `animate-fade-in`         | 0.3 s ease-out                                                     | Content that arrives after load (item names, sprites)            |
-| `animate-fade-in-delayed` | 0.6 s ease-out, invisible for the first half                       | Whole page on first paint (`body`) and late fallbacks; see D8    |
+| `animate-fade-in-delayed` | 0.6 s ease-out, invisible for the first half                       | Late fallbacks (avatar initials). Not on `body` (D8)             |
 | `animate-accordion-*`     | 0.2 s ease-out                                                     | Accordion                                                        |
 | View transitions          | 90 / 210 / 300 ms, Material easings, in `src/app.css`              | Route changes, only with `prefers-reduced-motion: no-preference` |
 | `animate-text-slide-8`    | 20 s loop                                                          | Hero rotating word list                                          |
@@ -256,6 +256,8 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 - **Allowed arbitrary values:** layout grids (`grid-cols-[minmax(0,1fr)_16rem]`), viewport-clamped heights for the 3D viewer, bits-ui CSS variables (`w-[--bits-…]`), `data-[state=…]` selectors.
 
 ## 11. Decisions and open questions
+
+**Decided 2026-12-21:** Jaiden chose to apply all nine recommendations (D3 as a gold ring in both modes, D7 as option a). The table records what was asked; the sections above show the result. D1 uses red-400 rather than red-500, matching the accessibility fixes, with dark text on destructive buttons.
 
 | #   | Question                                                                                                                                                                                                                      | Options                                                                                                                                                                                                            | Recommendation                                                              |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------- |

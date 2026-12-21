@@ -673,7 +673,7 @@
 
         <!-- Item tree card -->
         {#if treeError}
-            <p class="text-sm text-destructive dark:text-red-400 mt-4" role="alert">Failed to load ingredient data.</p>
+            <p class="text-sm text-destructive mt-4" role="alert">Failed to load ingredient data.</p>
         {/if}
         <GameItemTreeCard
             {natureRunePrice}

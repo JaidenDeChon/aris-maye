@@ -201,7 +201,7 @@
                 <Table.Cell><CalculatorItemCell item={method} /></Table.Cell>
                 <Table.Cell class="text-right whitespace-nowrap tabular-nums">
                     {#if !totals.usable}
-                        <span class="mr-1 rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Needs</span>
+                        <span class="mr-1 rounded-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">Needs</span>
                     {/if}
                     {method.level}
                 </Table.Cell>

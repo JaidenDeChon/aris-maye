@@ -73,5 +73,5 @@
 
 <div bind:this={container}></div>
 {#if loadError}
-    <p class="text-xs text-destructive dark:text-red-400">{loadError}</p>
+    <p class="text-xs text-destructive">{loadError}</p>
 {/if}

@@ -141,14 +141,14 @@
                                     {/if}
                                     {#if item.title === 'Favorites' && favoritesCount > 0}
                                         <span
-                                            class="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                            class="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                         >
                                             {favoritesCount}<span class="sr-only"> saved</span>
                                         </span>
                                     {/if}
                                     {#if item.title === 'Hidden' && hiddenCount > 0}
                                         <span
-                                            class="inline-flex items-center rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
+                                            class="inline-flex items-center rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground"
                                         >
                                             {hiddenCount}<span class="sr-only"> hidden</span>
                                         </span>

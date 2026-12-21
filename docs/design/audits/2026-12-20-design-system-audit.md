@@ -120,3 +120,7 @@ Counted with ripgrep over `src/` (Svelte and CSS). "After" is this PR.
 - **#51** edits `site-header.svelte` (the wordmark text). This PR edits the sidebar trigger a few lines above it in the same file. No conflict on the shared base; merge this PR after #51.
 - **#52** edits `site-hero.svelte`; this PR doesn't touch it. W1 (the body fade) works against #52's goal of Django painting in the first frame, so it's worth fixing soon after #52 merges.
 - **#51**'s share image and its palette are out of scope (§3.5 of the standard).
+
+## Resolved on 2026-12-21
+
+Applied after Jaiden's decisions on D1–D9: B1 (dark `--destructive` is red-400, the five `dark:text-red-400` patches removed), W1 (body fade removed), W8 (bare `rounded` mapped to `rounded-md` and its 16 uses replaced), W10 (stone sidebar), T6 (`dark:rs-font` removed), T8 (WOFF2 + preload), T12 (`pt-6 pb-10` on every layout), the About note (now a neutral callout) and D3 (gold focus ring in both modes).

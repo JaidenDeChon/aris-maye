@@ -201,7 +201,7 @@
 
             {#if errorMessage}
                 <div
-                    class="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive dark:text-red-400"
+                    class="rounded-md border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
                     role="alert"
                 >
                     {errorMessage}

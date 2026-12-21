@@ -134,7 +134,7 @@
                                     >
                                         <div class="flex items-center gap-3">
                                             <span
-                                                class="inline-flex h-8 w-8 items-center justify-center rounded bg-muted border"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted border"
                                             >
                                                 {#if item.icon}
                                                     <img
@@ -171,7 +171,7 @@
                                     >
                                         <div class="flex items-center gap-3">
                                             <span
-                                                class="inline-flex h-8 w-8 items-center justify-center rounded bg-muted border"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted border"
                                             >
                                                 {#if entry.item.icon}
                                                     <img
