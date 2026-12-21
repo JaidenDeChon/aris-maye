@@ -21,8 +21,8 @@
     const toneClass = $derived(
         {
             neutral: 'text-foreground',
-            positive: 'text-emerald-500',
-            negative: 'text-rose-500',
+            positive: 'text-positive',
+            negative: 'text-negative',
             muted: 'text-muted-foreground',
         }[tone],
     );
@@ -30,7 +30,7 @@
 
 <a
     href={resolve(`/items/${item.id}`)}
-    class="group flex min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors [contain:inline-size] hover:border-primary/60 hover:bg-muted/60"
+    class="group flex h-full min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors [contain:inline-size] hover:border-primary/60 hover:bg-muted/60"
 >
     {#if rank !== undefined}
         <span class="rs-font w-4 shrink-0 text-center text-lg text-muted-foreground">{rank}</span>
@@ -41,7 +41,7 @@
         {/if}
     </span>
     <span class="flex min-w-0 flex-1 flex-col">
-        <span class="truncate text-sm font-medium group-hover:text-primary">{item.name}</span>
+        <span class="truncate text-sm font-medium group-hover:text-brand">{item.name}</span>
         {#if detail}
             <span class="truncate text-xs text-muted-foreground">{detail}</span>
         {/if}

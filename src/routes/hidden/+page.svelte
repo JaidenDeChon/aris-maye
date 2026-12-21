@@ -33,8 +33,11 @@
 <div>
     <PageTitle class="mb-4">Hidden items</PageTitle>
 
+    <!-- The skeleton cards say nothing on their own, so this announces the wait. -->
+    <p class="sr-only" role="status">{loading ? 'Loading hidden items…' : ''}</p>
+
     {#if loading}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-hidden="true">
             {#each Array.from({ length: 5 }, (_, i) => i) as index (index)}
                 <ItemCard {loading} />
             {/each}
@@ -42,10 +45,10 @@
     {:else if completeHidden.length === 0}
         <div class="rounded-lg border border-dashed p-8 text-center text-muted-foreground">No hidden items yet.</div>
     {:else}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {#each completeHidden as item (item.id)}
-                <ItemCard {item} linkToItemPage allowHide={true} allowFavorite={false} />
+                <li class="min-w-0"><ItemCard {item} linkToItemPage allowHide={true} allowFavorite={false} /></li>
             {/each}
-        </div>
+        </ul>
     {/if}
 </div>

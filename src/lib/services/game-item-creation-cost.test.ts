@@ -138,8 +138,7 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
     it('still prices a coin fee, which is untradeable but is literally gp', async () => {
         const page = await getPaginatedGameItems({ page: 1, perPage: 10, sortOrder: 'desc', profitMode: true });
         const potion = page.items.find((item) => item.name === 'Strength potion(4)') as
-            | Record<string, unknown>
-            | undefined;
+            Record<string, unknown> | undefined;
 
         expect(potion).toBeDefined();
         expect(potion!.creationCost).toBe(5);

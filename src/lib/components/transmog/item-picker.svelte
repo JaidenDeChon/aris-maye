@@ -103,6 +103,8 @@
         bind:value={query}
     />
 
+    <!-- Says when a search finds nothing; the pager below reads out how many it found. -->
+    <p class="sr-only" role="status">{matches.length === 0 ? `No wearable items match “${query}”.` : ''}</p>
     <ul
         bind:clientHeight={listHeight}
         class="min-h-0 flex-1 overflow-hidden rounded-md border bg-muted/20"
@@ -113,7 +115,7 @@
             <li>
                 <button
                     type="button"
-                    class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none {worn
+                    class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:focus-visible:ring-primary {worn
                         ? 'bg-primary/10'
                         : ''}"
                     aria-pressed={worn}
@@ -136,14 +138,16 @@
                             >{/if}</span
                     >
                     {#if worn}
-                        <span class="text-xs text-primary">Worn</span>
+                        <span class="text-xs text-brand">Worn</span>
                     {:else if !item.geTradeable}
                         <span class="text-xs text-muted-foreground">Untradeable</span>
                     {/if}
                 </button>
             </li>
         {:else}
-            <li class="px-3 py-6 text-center text-sm text-muted-foreground">No wearable items match “{query}”.</li>
+            <li class="px-3 py-6 text-center text-sm text-muted-foreground" aria-hidden="true">
+                No wearable items match “{query}”.
+            </li>
         {/each}
     </ul>
     <ListPager

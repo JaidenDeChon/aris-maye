@@ -249,14 +249,12 @@ export async function computeCreationSections(
             facets?.skillEarners ?? [],
             (a, b) => (a.item.creationProfit ?? 0) > (b.item.creationProfit ?? 0),
         ).map((row): HomepageSkillEarner => ({ skill: row._id, item: toHomepageItem(row.item) })),
-        cheapXp: bySkill(facets?.cheapXp ?? [], (a, b) => a.gpPerXp < b.gpPerXp).map(
-            (row): HomepageCheapXp => ({
-                skill: row._id,
-                item: toHomepageItem(row.item),
-                xp: row.xp,
-                gpPerXp: row.gpPerXp,
-            }),
-        ),
+        cheapXp: bySkill(facets?.cheapXp ?? [], (a, b) => a.gpPerXp < b.gpPerXp).map((row): HomepageCheapXp => ({
+            skill: row._id,
+            item: toHomepageItem(row.item),
+            xp: row.xp,
+            gpPerXp: row.gpPerXp,
+        })),
     };
 }
 
