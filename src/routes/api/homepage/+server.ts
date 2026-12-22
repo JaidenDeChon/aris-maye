@@ -1,5 +1,5 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { getFreshHomepageSnapshot, getHomepageSnapshot } from '$lib/services/homepage-service.server';
+import { getFreshHomepageSnapshot, getHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
 
 /**
  * The global homepage sections. `?ironman=1` values them the Ironman way. `?fresh=1` rebuilds a

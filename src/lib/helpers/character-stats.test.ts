@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
-import type { ICharacterProfile } from '$lib/models/player-stats';
+import { defaultSkillLevels } from '#lib/constants/default-skill-levels.ts';
+import type { ICharacterProfile } from '#lib/models/player-stats.ts';
 import { combatLevel, skillsAt99, totalLevel } from './character-stats';
 
 const maxed = Object.fromEntries(

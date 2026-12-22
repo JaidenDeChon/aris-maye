@@ -1,9 +1,9 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import HomeBand from './home-band.svelte';
-    import { formatGpShort, skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import type { HomepageSnapshot } from '$lib/models/homepage';
+    import { formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import type { HomepageSnapshot } from '#lib/models/homepage.ts';
 
     /** One tile per skill, showing the most profitable thing it makes today. */
     const { snapshot, compact = false }: { snapshot: HomepageSnapshot; compact?: boolean } = $props();

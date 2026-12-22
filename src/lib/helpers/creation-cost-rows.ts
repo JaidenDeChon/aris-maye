@@ -12,9 +12,9 @@
  * An ingredient with no usable price (an untradeable intermediate such as "Oak seedling (w)")
  * can only be made, so it is always walked when it has a recipe.
  */
-import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-import { resolveIngredientUnitPrice } from '$lib/helpers/ingredient-price';
-import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+import { resolveIngredientUnitPrice } from '#lib/helpers/ingredient-price.ts';
+import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 export type CostRowKey = string | number;
 

@@ -1,11 +1,11 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { loadUsedInSafely } from '$lib/helpers/item-used-in';
-import { DEFAULT_SHARE_IMAGE } from '$lib/seo/page-seo';
-import { buildItemShareCard } from '$lib/seo/share-card';
-import { shareCardAssets } from '$lib/server/og/assets';
-import { scalePixelIcon } from '$lib/server/og/pixel-icon';
-import { renderShareCard } from '$lib/server/og/render-share-card';
-import { getGameItemById, getRecipesUsingItem } from '$lib/services/game-item-mongo-service.server';
+import { loadUsedInSafely } from '#lib/helpers/item-used-in.ts';
+import { DEFAULT_SHARE_IMAGE } from '#lib/seo/page-seo.ts';
+import { buildItemShareCard } from '#lib/seo/share-card.ts';
+import { shareCardAssets } from '#lib/server/og/assets.ts';
+import { scalePixelIcon } from '#lib/server/og/pixel-icon.ts';
+import { renderShareCard } from '#lib/server/og/render-share-card.ts';
+import { getGameItemById, getRecipesUsingItem } from '#lib/services/game-item-mongo-service.server.ts';
 
 /**
  * An item page's share image (its `og:image`). Rendering takes about 200ms, so the CDN keeps each

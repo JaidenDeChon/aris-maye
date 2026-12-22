@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { buttonVariants } from '$lib/components/ui/button';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
     import CharacterStatsDialogButton from '../dialogs/character-stats-dialog.svelte';
     import { resolve } from '$app/paths';
     import { Shirt } from 'lucide-svelte';
     // Django ships as an AVIF inlined into the page itself, so he paints in the same frame as the
     // heading instead of arriving a moment later. The WebP file is only for browsers without AVIF.
     // Both are encoded from static/npc-images/django.png (AVIF quality 80, WebP quality 90).
-    import djangoAvif from '$lib/assets/django.avif?inline';
-    import djangoWebp from '$lib/assets/django.webp';
+    import djangoAvif from '#lib/assets/django.avif?inline';
+    import djangoWebp from '#lib/assets/django.webp';
 </script>
 
 <div class="py-32 relative overflow-hidden">

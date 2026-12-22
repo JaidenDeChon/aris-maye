@@ -6,25 +6,25 @@
     import { Loader2Icon, Plus, Search, Trash2 } from 'lucide-svelte';
     import { toast } from 'svelte-sonner';
     import { resolve } from '$app/paths';
-    import AccountTypeSelect from '$lib/components/global/account-type-select.svelte';
-    import SkillsGrid from '$lib/components/global/skills-grid.svelte';
-    import { Button } from '$lib/components/ui/button';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import * as Tabs from '$lib/components/ui/tabs';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import type { AccountType } from '$lib/models/account-type';
-    import type { IGameItem } from '$lib/models/game-item';
-    import { CharacterProfile, type ICharacterProfile } from '$lib/models/player-stats';
+    import AccountTypeSelect from '#lib/components/global/account-type-select.svelte';
+    import SkillsGrid from '#lib/components/global/skills-grid.svelte';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import type { AccountType } from '#lib/models/account-type.ts';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import { CharacterProfile, type ICharacterProfile } from '#lib/models/player-stats.ts';
     import {
         bankItemsStore,
         ensureSuppliesForCharacter,
         getSuppliesForCharacter,
         updateSuppliesForCharacter,
-    } from '$lib/stores/bank-items-store';
-    import { getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { fetchCharacterDetailsFromWOM } from '$lib/services/wise-old-man-service';
+    } from '#lib/stores/bank-items-store.ts';
+    import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { fetchCharacterDetailsFromWOM } from '#lib/services/wise-old-man-service.ts';
 
     interface Props {
         /** The character being edited; the dialog is open while this is set. */

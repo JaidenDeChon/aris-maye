@@ -9,11 +9,11 @@
     import { resolve } from '$app/paths';
     import { toast } from 'svelte-sonner';
     import OutfitNameCombobox, { type OutfitNameOption } from './outfit-name-combobox.svelte';
-    import { Button } from '$lib/components/ui/button';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { getCharacters, setCharacterOutfit } from '$lib/stores/character-store.svelte';
-    import { MAX_SAVED_OUTFITS, savedOutfitsStore, type SavedOutfit } from '$lib/stores/transmog-store';
-    import { EMPTY_OUTFIT, isEmptyOutfit, outfitParams, SLOTS, type Outfit } from '$lib/transmog/outfit';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { getCharacters, setCharacterOutfit } from '#lib/stores/character-store.svelte.ts';
+    import { MAX_SAVED_OUTFITS, savedOutfitsStore, type SavedOutfit } from '#lib/stores/transmog-store.ts';
+    import { EMPTY_OUTFIT, isEmptyOutfit, outfitParams, SLOTS, type Outfit } from '#lib/transmog/outfit.ts';
 
     interface Props {
         outfit: Outfit;

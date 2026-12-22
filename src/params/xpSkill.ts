@@ -1,4 +1,4 @@
-import { findXpGuideSkill } from '$lib/constants/guides';
+import { findXpGuideSkill } from '#lib/constants/guides.ts';
 
 /** The skills with a cheapest-XP guide page, in any casing. */
 export function match(param: string): boolean {

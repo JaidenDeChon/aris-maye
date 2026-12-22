@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '$lib/constants/alchemy';
-    import { geSaleAfterTax } from '$lib/constants/ge-tax';
-    import StatTile from '$lib/components/global/stat-tile.svelte';
-    import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+    import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '#lib/constants/alchemy.ts';
+    import { geSaleAfterTax } from '#lib/constants/ge-tax.ts';
+    import StatTile from '#lib/components/global/stat-tile.svelte';
+    import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     interface GameItemCreationProfitProps {
         gameItem: IOsrsboxItemWithMeta | null;

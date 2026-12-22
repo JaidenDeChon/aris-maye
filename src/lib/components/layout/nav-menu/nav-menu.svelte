@@ -1,9 +1,9 @@
 <script lang="ts">
     import { beforeNavigate } from '$app/navigation';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import NavHeader from '$lib/components/layout/nav-menu/nav-header.svelte';
-    import NavContents from '$lib/components/layout/nav-menu/nav-contents.svelte';
-    import NavFooter from '$lib/components/layout/nav-menu/nav-footer.svelte';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import NavHeader from '#lib/components/layout/nav-menu/nav-header.svelte';
+    import NavContents from '#lib/components/layout/nav-menu/nav-contents.svelte';
+    import NavFooter from '#lib/components/layout/nav-menu/nav-footer.svelte';
 
     const { showDevControls = false }: { showDevControls?: boolean } = $props();
 

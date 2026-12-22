@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { GUIDE_PAGES, type GuideKey } from '$lib/constants/guides';
+    import { GUIDE_PAGES, type GuideKey } from '#lib/constants/guides.ts';
 
     /** Links to the other guides, at the foot of each one. */
     const { current }: { current?: GuideKey } = $props();

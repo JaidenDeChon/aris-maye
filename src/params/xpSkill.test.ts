@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { XP_GUIDE_SKILLS } from '$lib/constants/guides';
+import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
 import { match } from './xpSkill';
 
 describe('xpSkill matcher', () => {

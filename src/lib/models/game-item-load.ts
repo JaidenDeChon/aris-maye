@@ -1,4 +1,4 @@
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 /**
  * The dependency the item page invalidates to retry a failed load. Named so that a retry re-runs

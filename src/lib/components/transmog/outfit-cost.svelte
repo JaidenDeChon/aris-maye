@@ -1,9 +1,9 @@
 <script lang="ts">
     /** What the outfit costs on the Grand Exchange, slot by slot, from the site's hourly prices. */
     import { resolve } from '$app/paths';
-    import { formatWithCommas } from '$lib/helpers/format-number';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { SLOTS, type Outfit } from '$lib/transmog/outfit';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { SLOTS, type Outfit } from '#lib/transmog/outfit.ts';
 
     interface Props {
         outfit: Outfit;

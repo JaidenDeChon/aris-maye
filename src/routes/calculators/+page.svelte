@@ -1,11 +1,11 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import { XP_GUIDE_SKILLS } from '$lib/constants/guides';
-    import { skillIcon } from '$lib/helpers/homepage';
-    import { calculatorsHubSeo } from '$lib/seo/calculator-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
+    import { calculatorsHubSeo } from '#lib/seo/calculator-seo.ts';
 
     const cardClass =
         'flex h-full items-center gap-3 rounded-md border bg-muted/30 p-4 transition-colors hover:border-primary/60 hover:bg-muted/60';

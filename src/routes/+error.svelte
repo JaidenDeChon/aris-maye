@@ -1,9 +1,9 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
+    import PageTitle from '#lib/components/global/page-title.svelte';
     import { page } from '$app/state';
     import { resolve } from '$app/paths';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import type { PageSeo } from '$lib/seo/page-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import type { PageSeo } from '#lib/seo/page-seo.ts';
 
     // The layout no longer sets a title, so without this a 404 would show the bare URL in the tab.
     const seo: PageSeo = $derived({

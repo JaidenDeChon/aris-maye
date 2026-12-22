@@ -1,17 +1,17 @@
 import { Types, type PipelineStage } from 'mongoose';
-import { skillTreeSlugs } from '$lib/constants/skill-tree-pages';
-import { MAX_ITEM_TREE_DEPTH, MAX_ITEM_TREE_NODES } from '$lib/constants/item-tree';
-import { OsrsboxItemModel, type OsrsboxItemDocument } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
-import { NATURE_RUNE_FALLBACK_PRICE, NATURE_RUNE_ITEM_ID } from '$lib/constants/alchemy';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-import { currencyItemNames } from '$lib/helpers/ingredient-price';
-import { geSaleAfterTaxExpr } from '$lib/constants/ge-tax';
-import { skillSpellings } from '$lib/constants/skill-aliases';
-import { cheapestShopPrice, type ShopSellTerms } from '$lib/helpers/store-price';
-import { buildUsedIn, type RecipeDoc } from '$lib/helpers/item-used-in';
-import { pickIndexableNamesakes } from '$lib/helpers/game-item-payload';
-import type { ItemUsedIn } from '$lib/models/item-used-in';
-import { keepOnePerName, pickPrimaryItemId, type PrimaryCandidate } from '$lib/seo/primary-item';
+import { skillTreeSlugs } from '#lib/constants/skill-tree-pages.ts';
+import { MAX_ITEM_TREE_DEPTH, MAX_ITEM_TREE_NODES } from '#lib/constants/item-tree.ts';
+import { OsrsboxItemModel, type OsrsboxItemDocument } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
+import { NATURE_RUNE_FALLBACK_PRICE, NATURE_RUNE_ITEM_ID } from '#lib/constants/alchemy.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
+import { geSaleAfterTaxExpr } from '#lib/constants/ge-tax.ts';
+import { skillSpellings } from '#lib/constants/skill-aliases.ts';
+import { cheapestShopPrice, type ShopSellTerms } from '#lib/helpers/store-price.ts';
+import { buildUsedIn, type RecipeDoc } from '#lib/helpers/item-used-in.ts';
+import { pickIndexableNamesakes } from '#lib/helpers/game-item-payload.ts';
+import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
+import { keepOnePerName, pickPrimaryItemId, type PrimaryCandidate } from '#lib/seo/primary-item.ts';
 
 type GameItemDoc = OsrsboxItemDocument & {
     _id: Types.ObjectId;
@@ -322,7 +322,7 @@ export async function getGameItemById(itemId: string): Promise<IOsrsboxItemWithM
 
 /**
  * Leaves out noted, placeholder and duplicate copies, which carry the real item's recipes. Matches
- * `isItemCopy` in `$lib/seo/item-seo`.
+ * `isItemCopy` in `#lib/seo/item-seo.ts`.
  */
 export const INDEXABLE_ITEM_FILTER = {
     noted: { $ne: true },

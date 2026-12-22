@@ -5,12 +5,12 @@
      * `turn` (for on-screen buttons, so turning never needs a drag: WCAG 2.5.7).
      */
     import { onMount } from 'svelte';
-    import type { Mesh } from '$lib/osrs-model/compose';
-    import { CYCLE_MS, PlayerModel, SequencePlayer } from '$lib/osrs-model/player-model';
-    import { createPalette, Rasterizer, type Texture } from '$lib/osrs-model/rasterizer';
-    import type { TransmogManifest } from '$lib/osrs-model/types';
-    import { BRIGHTNESS } from '$lib/transmog/data';
-    import { playerCamera, START_YAW } from '$lib/transmog/portrait';
+    import type { Mesh } from '#lib/osrs-model/compose.ts';
+    import { CYCLE_MS, PlayerModel, SequencePlayer } from '#lib/osrs-model/player-model.ts';
+    import { createPalette, Rasterizer, type Texture } from '#lib/osrs-model/rasterizer.ts';
+    import type { TransmogManifest } from '#lib/osrs-model/types.ts';
+    import { BRIGHTNESS } from '#lib/transmog/data.ts';
+    import { playerCamera, START_YAW } from '#lib/transmog/portrait.ts';
 
     interface Props {
         manifest: TransmogManifest;

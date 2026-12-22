@@ -1,5 +1,5 @@
-import type { HomepageSnapshot } from '$lib/models/homepage';
-import { getHomepageSnapshot } from '$lib/services/homepage-service.server';
+import type { HomepageSnapshot } from '#lib/models/homepage.ts';
+import { getHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
 
 interface HomepageData {
     /**

@@ -1,5 +1,5 @@
-import { canonicalSkill } from '$lib/constants/skill-aliases';
-import type { HomepageAlmostUnlocked, HomepageItem } from '$lib/models/homepage';
+import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import type { HomepageAlmostUnlocked, HomepageItem } from '#lib/models/homepage.ts';
 
 /**
  * A gp amount short enough for a tile: 950, 12.4k, 3.2M, 1.1B, 4.7T.

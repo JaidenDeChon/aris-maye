@@ -1,12 +1,12 @@
 <script lang="ts">
     import FavoriteButton from './favorite-button.svelte';
     import HideButton from './hide-button.svelte';
-    import * as Avatar from '$lib/components/ui/avatar';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import { timeSince } from '$lib/helpers/time-since';
-    import { formatWithCommas } from '$lib/helpers/format-number';
-    import type { IGameItem } from '$lib/models/game-item';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import * as Avatar from '#lib/components/ui/avatar/index.ts';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import { timeSince } from '#lib/helpers/time-since.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { resolve } from '$app/paths';
 
     const headerTextDivClasses = 'flex-1 flex flex-col mb-2 text-sm';

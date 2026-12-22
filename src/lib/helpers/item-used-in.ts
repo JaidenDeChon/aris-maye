@@ -1,5 +1,5 @@
-import { EMPTY_USED_IN, USED_IN_LIMIT, type ItemUsedIn, type UsedInRecipe } from '$lib/models/item-used-in';
-import { pickPrimaryItemId } from '$lib/seo/primary-item';
+import { EMPTY_USED_IN, USED_IN_LIMIT, type ItemUsedIn, type UsedInRecipe } from '#lib/models/item-used-in.ts';
+import { pickPrimaryItemId } from '#lib/seo/primary-item.ts';
 
 /** The slice of an item document the "Used in" query reads. */
 export type RecipeDoc = {

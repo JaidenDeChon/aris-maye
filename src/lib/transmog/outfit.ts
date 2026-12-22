@@ -2,8 +2,8 @@
  * An outfit in the transmog tool: a body and the item in each equipment slot, plus how it's
  * written into a share link and which idle animation it uses.
  */
-import { EquipmentSlot, type Equipment } from '$lib/osrs-model/compose';
-import type { Gender, WearableItem } from '$lib/osrs-model/types';
+import { EquipmentSlot, type Equipment } from '#lib/osrs-model/compose.ts';
+import type { Gender, WearableItem } from '#lib/osrs-model/types.ts';
 
 export interface Outfit {
     gender: Gender;

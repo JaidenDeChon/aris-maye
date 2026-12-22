@@ -4,13 +4,13 @@
     import { dev } from '$app/env';
     import { page } from '$app/state';
     import { PUBLIC_TURNSTILE_SITE_KEY } from '$app/env/public';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import * as Tooltip from '$lib/components/ui/tooltip';
-    import * as ToggleGroup from '$lib/components/ui/toggle-group';
-    import { Button, buttonVariants } from '$lib/components/ui/button';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { FEEDBACK_LIMITS, type FeedbackKind } from '$lib/constants/feedback';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+    import * as ToggleGroup from '#lib/components/ui/toggle-group/index.ts';
+    import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { FEEDBACK_LIMITS, type FeedbackKind } from '#lib/constants/feedback.ts';
     import TurnstileWidget from './turnstile-widget.svelte';
 
     /**

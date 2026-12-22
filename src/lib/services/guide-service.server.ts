@@ -1,12 +1,12 @@
 import { type PipelineStage } from 'mongoose';
 import { error } from '@sveltejs/kit';
-import { OsrsboxItemModel } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
+import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
 import {
     buildPrimarySpecExpression,
     buildProfitPipeline,
     getIronmanNatureRunePrice,
     getNatureRunePrice,
-} from '$lib/services/game-item-mongo-service.server';
+} from '#lib/services/game-item-mongo-service.server.ts';
 import {
     ITEM_PROJECTION,
     LIQUID_MATCH,
@@ -18,8 +18,12 @@ import {
     computeShopSupplied,
     toHomepageItem,
     type RawItem,
-} from '$lib/services/homepage-service.server';
-import { createSnapshotCache, mongoSnapshotCollection, type SnapshotCache } from '$lib/services/snapshot-cache.server';
+} from '#lib/services/homepage-service.server.ts';
+import {
+    createSnapshotCache,
+    mongoSnapshotCollection,
+    type SnapshotCache,
+} from '#lib/services/snapshot-cache.server.ts';
 import {
     GUIDE_ROWS,
     GUIDE_SNAPSHOT_COLLECTION,
@@ -27,13 +31,13 @@ import {
     XP_GUIDE_SKILLS,
     XP_LEVEL_BANDS,
     type GuideKey,
-} from '$lib/constants/guides';
-import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '$lib/constants/homepage';
-import { VOLUME_HISTORY_HOURS } from '$lib/constants/market';
-import { canonicalSkill } from '$lib/constants/skill-aliases';
-import { CALCULATOR_SNAPSHOT_VERSION } from '$lib/constants/calculators';
-import { compareCalculatorMethods, compareXpMethods, levelBand, summarizeChanges } from '$lib/helpers/guides';
-import type { CalculatorMethod, CalculatorSnapshot } from '$lib/models/calculators';
+} from '#lib/constants/guides.ts';
+import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '#lib/constants/homepage.ts';
+import { VOLUME_HISTORY_HOURS } from '#lib/constants/market.ts';
+import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import { CALCULATOR_SNAPSHOT_VERSION } from '#lib/constants/calculators.ts';
+import { compareCalculatorMethods, compareXpMethods, levelBand, summarizeChanges } from '#lib/helpers/guides.ts';
+import type { CalculatorMethod, CalculatorSnapshot } from '#lib/models/calculators.ts';
 import type {
     CheapestXpGuide,
     HighAlchGuide,
@@ -41,7 +45,7 @@ import type {
     MarketItem,
     MarketReport,
     XpMethod,
-} from '$lib/models/guides';
+} from '#lib/models/guides.ts';
 
 /** GP traded in the last day, as an aggregation expression. */
 const GP_TRADED_EXPR = { $multiply: [{ $ifNull: ['$volume24h', 0] }, { $ifNull: ['$typicalPrice24h', 0] }] };

@@ -1,4 +1,4 @@
-import { parseOutfitParams } from '$lib/transmog/outfit';
+import { parseOutfitParams } from '#lib/transmog/outfit.ts';
 import type { PageLoad } from './$types';
 
 /**

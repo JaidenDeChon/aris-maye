@@ -2,9 +2,9 @@
     /** A still picture of a character in their saved outfit, or the plain user icon when they have none. */
     import { User } from 'lucide-svelte';
     import { onMount } from 'svelte';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import { isEmptyOutfit, type Outfit } from '$lib/transmog/outfit';
-    import { renderPortrait } from '$lib/transmog/portrait';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import { isEmptyOutfit, type Outfit } from '#lib/transmog/outfit.ts';
+    import { renderPortrait } from '#lib/transmog/portrait.ts';
 
     interface Props {
         outfit?: Outfit;

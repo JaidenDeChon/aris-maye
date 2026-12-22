@@ -1,9 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
 import { HOMEPAGE_REFRESH_TOKEN } from '$app/env/private';
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { GUIDE_KEYS, type GuideKey } from '$lib/constants/guides';
-import { refreshCalculatorSnapshot, refreshGuideSnapshot } from '$lib/services/guide-service.server';
-import { refreshHomepageSnapshot } from '$lib/services/homepage-service.server';
+import { GUIDE_KEYS, type GuideKey } from '#lib/constants/guides.ts';
+import { refreshCalculatorSnapshot, refreshGuideSnapshot } from '#lib/services/guide-service.server.ts';
+import { refreshHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
 
 function tokenMatches(given: string | null, expected: string): boolean {
     if (!given) return false;

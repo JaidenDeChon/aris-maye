@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import type { Snippet } from 'svelte';
 
     /**

@@ -1,7 +1,7 @@
 import satori from 'satori';
 import { Resvg, initWasm } from '@resvg/resvg-wasm';
-import type { ShareCard } from '$lib/seo/share-card';
-import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '$lib/seo/share-image';
+import type { ShareCard } from '#lib/seo/share-card.ts';
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '#lib/seo/share-image.ts';
 import type { ScaledIcon } from './pixel-icon';
 import { shareCardLayout } from './share-card-layout';
 

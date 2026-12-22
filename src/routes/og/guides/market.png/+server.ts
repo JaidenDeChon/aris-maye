@@ -1,10 +1,10 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { DEFAULT_SHARE_IMAGE } from '$lib/seo/page-seo';
-import { buildMarketShareCard } from '$lib/seo/market-share-card';
-import { shareCardAssets } from '$lib/server/og/assets';
-import { scalePixelIcon } from '$lib/server/og/pixel-icon';
-import { renderShareCard } from '$lib/server/og/render-share-card';
-import { getGuideSnapshot } from '$lib/services/guide-service.server';
+import { DEFAULT_SHARE_IMAGE } from '#lib/seo/page-seo.ts';
+import { buildMarketShareCard } from '#lib/seo/market-share-card.ts';
+import { shareCardAssets } from '#lib/server/og/assets.ts';
+import { scalePixelIcon } from '#lib/server/og/pixel-icon.ts';
+import { renderShareCard } from '#lib/server/og/render-share-card.ts';
+import { getGuideSnapshot } from '#lib/services/guide-service.server.ts';
 
 /**
  * The market report's share image, drawn by the same layout as the item cards. The report changes

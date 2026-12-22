@@ -1,7 +1,7 @@
 <script lang="ts">
     /** Gives an icon-only control a tooltip. Spread the props it passes onto the control. */
     import type { Snippet } from 'svelte';
-    import * as Tooltip from '$lib/components/ui/tooltip';
+    import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
 
     interface Props {
         label: string;

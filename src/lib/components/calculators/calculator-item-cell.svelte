@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { itemIconPath } from '$lib/constants/calculators';
+    import { itemIconPath } from '#lib/constants/calculators.ts';
 
     /**
      * An item's icon and name in a calculator table, linking to its page. The icon comes from the

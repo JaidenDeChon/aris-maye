@@ -1,5 +1,5 @@
 import { persisted } from 'svelte-persisted-store';
-import { LocalStorageStoreNames } from '$lib/constants/enums/local-storage-store-names';
+import { LocalStorageStoreNames } from '#lib/constants/enums/local-storage-store-names.ts';
 
 export type ItemsPagePreferences = {
     filter: string;

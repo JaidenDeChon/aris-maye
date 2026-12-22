@@ -7,7 +7,7 @@ import {
     sendFeedbackEmail,
     turnstileSecret,
     verifyTurnstileToken,
-} from '$lib/server/feedback';
+} from '#lib/server/feedback.ts';
 
 /** Takes a bug report or change request from the sidenav's feedback dialog and emails it on. */
 export const POST: RequestHandler = async ({ request, getClientAddress }) => {

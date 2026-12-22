@@ -2,8 +2,8 @@
  * Loads the transmog data from /transmog/ in the browser: the manifest and item list once, then
  * models and textures as outfits need them, each fetched only once per visit.
  */
-import { composeOutfit, modelsForOutfit, type Mesh } from '$lib/osrs-model/compose';
-import { createPalette, prepareTexture, type Texture } from '$lib/osrs-model/rasterizer';
+import { composeOutfit, modelsForOutfit, type Mesh } from '#lib/osrs-model/compose.ts';
+import { createPalette, prepareTexture, type Texture } from '#lib/osrs-model/rasterizer.ts';
 import {
     TRANSMOG_DATA_VERSION,
     unpackItem,
@@ -12,7 +12,7 @@ import {
     type TransmogManifest,
     type Gender,
     type WearableItem,
-} from '$lib/osrs-model/types';
+} from '#lib/osrs-model/types.ts';
 import { mainColour, toHex } from './colour';
 import type { Outfit } from './outfit';
 

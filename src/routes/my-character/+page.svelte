@@ -1,22 +1,22 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { myCharacterSeo } from '$lib/seo/static-page-seo';
+    import PageTitle from '#lib/components/global/page-title.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { myCharacterSeo } from '#lib/seo/static-page-seo.ts';
     import { tick } from 'svelte';
     import { toast } from 'svelte-sonner';
     import { Pencil, Plus, Shirt, Trash2, UserCheck } from 'lucide-svelte';
-    import { Button } from '$lib/components/ui/button';
-    import CharacterPortrait from '$lib/components/transmog/character-portrait.svelte';
-    import WithTooltip from '$lib/components/transmog/with-tooltip.svelte';
-    import CharacterStatsDialogButton from '$lib/components/dialogs/character-stats-dialog.svelte';
-    import EditCharacterDialog from '$lib/components/dialogs/edit-character-dialog.svelte';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import CharacterPortrait from '#lib/components/transmog/character-portrait.svelte';
+    import WithTooltip from '#lib/components/transmog/with-tooltip.svelte';
+    import CharacterStatsDialogButton from '#lib/components/dialogs/character-stats-dialog.svelte';
+    import EditCharacterDialog from '#lib/components/dialogs/edit-character-dialog.svelte';
     import { resolve } from '$app/paths';
-    import type { ICharacterProfile } from '$lib/models/player-stats';
-    import { getAccountTypeOption } from '$lib/models/account-type';
-    import { combatLevel, skillsAt99, totalLevel } from '$lib/helpers/character-stats';
-    import { isEmptyOutfit, outfitParams } from '$lib/transmog/outfit';
-    import { getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { removeSuppliesForCharacter } from '$lib/stores/bank-items-store';
+    import type { ICharacterProfile } from '#lib/models/player-stats.ts';
+    import { getAccountTypeOption } from '#lib/models/account-type.ts';
+    import { combatLevel, skillsAt99, totalLevel } from '#lib/helpers/character-stats.ts';
+    import { isEmptyOutfit, outfitParams } from '#lib/transmog/outfit.ts';
+    import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { removeSuppliesForCharacter } from '#lib/stores/bank-items-store.ts';
 
     const characterStore = $derived(getStoreRoot());
     const characters = $derived(characterStore?.characters ?? []);

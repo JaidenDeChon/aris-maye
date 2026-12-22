@@ -1,10 +1,10 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import { tick } from 'svelte';
-    import { Button } from '$lib/components/ui/button';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import { skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import type { ItemUsedIn } from '$lib/models/item-used-in';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import { skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
 
     /**
      * The recipes this item goes into. For an ingredient like an ore this is the main thing its

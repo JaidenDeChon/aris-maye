@@ -7,20 +7,24 @@
     import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
     import type { ComposeOption, ECElementEvent, EChartsType } from 'echarts/core';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import type { IngredientTreeNode } from '$lib/components/game-item-creation-card/types';
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import { fetchItemTree, prefetchItemTree } from '$lib/helpers/item-tree-cache';
-    import { MAX_ITEM_TREE_DEPTH } from '$lib/constants/item-tree';
-    import { bankItemsStore, ensureSuppliesForCharacter, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import type { IngredientTreeNode } from '#lib/components/game-item-creation-card/types.ts';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import { fetchItemTree, prefetchItemTree } from '#lib/helpers/item-tree-cache.ts';
+    import { MAX_ITEM_TREE_DEPTH } from '#lib/constants/item-tree.ts';
+    import {
+        bankItemsStore,
+        ensureSuppliesForCharacter,
+        getSuppliesForCharacter,
+    } from '#lib/stores/bank-items-store.ts';
+    import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
     import type {
         GameItemCreationIngredient,
         GameItemCreationSpecs,
         IOsrsboxItemWithMeta,
-    } from '$lib/models/osrsbox-db-item';
+    } from '#lib/models/osrsbox-db-item.ts';
 
     const {
         gameItem,

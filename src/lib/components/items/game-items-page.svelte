@@ -1,23 +1,27 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
-    import ItemCard from '$lib/components/global/item-card.svelte';
-    import * as Pagination from '$lib/components/ui/pagination';
-    import * as Select from '$lib/components/ui/select';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
+    import PageTitle from '#lib/components/global/page-title.svelte';
+    import ItemCard from '#lib/components/global/item-card.svelte';
+    import * as Pagination from '#lib/components/ui/pagination/index.ts';
+    import * as Select from '#lib/components/ui/select/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
     import { onDestroy, untrack } from 'svelte';
     import { afterNavigate, goto } from '$app/navigation';
     import { page } from '$app/state';
     import { browser } from '$app/env';
-    import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
-    import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
-    import { findXpGuideSkill } from '$lib/constants/guides';
+    import { defaultSkillLevels } from '#lib/constants/default-skill-levels.ts';
+    import type { SkillTreePage } from '#lib/constants/skill-tree-pages.ts';
+    import { findXpGuideSkill } from '#lib/constants/guides.ts';
     import { resolve } from '$app/paths';
-    import { activeIsIronman, getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { getAccountTypeOption } from '$lib/models/account-type';
-    import { bankItemsStore, ensureSuppliesForCharacter, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { filterItemsStore } from '$lib/stores/filter-items-by-player-levels';
-    import { itemsPagePreferences } from '$lib/stores/items-page-preferences';
+    import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { getAccountTypeOption } from '#lib/models/account-type.ts';
+    import {
+        bankItemsStore,
+        ensureSuppliesForCharacter,
+        getSuppliesForCharacter,
+    } from '#lib/stores/bank-items-store.ts';
+    import { filterItemsStore } from '#lib/stores/filter-items-by-player-levels.ts';
+    import { itemsPagePreferences } from '#lib/stores/items-page-preferences.ts';
     import {
         FILTER_OPTIONS as filterOptions,
         PROFIT_SORT_VALUES as profitSortValues,
@@ -26,12 +30,12 @@
         normalizeSort,
         parseItemsView,
         type ItemsView,
-    } from '$lib/helpers/items-view-url';
-    import { Button } from '$lib/components/ui/button';
+    } from '#lib/helpers/items-view-url.ts';
+    import { Button } from '#lib/components/ui/button/index.ts';
     import Link2 from '@lucide/svelte/icons/link-2';
     import { toast } from 'svelte-sonner';
-    import type { IGameItem } from '$lib/models/game-item';
-    import type { CharacterProfile } from '$lib/models/player-stats';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import type { CharacterProfile } from '#lib/models/player-stats.ts';
 
     const perPageOptions = [12, 24, 48, 96, 192];
 
@@ -80,7 +84,7 @@
 
     let loading = $state(true);
     let fetchedItems = $state([] as IGameItem[]);
-    import { hiddenStore } from '$lib/stores/hidden-store';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
     const hiddenIds = $derived($hiddenStore.hidden ?? []);
     $effect(() => {
         ensureSuppliesForCharacter(activeCharacter?.id ?? null);

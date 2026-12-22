@@ -1,10 +1,14 @@
 <script lang="ts">
-    import * as Table from '$lib/components/ui/table';
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import { buildCostRows, totalCost, type CostRow, type CostRowKey } from '$lib/helpers/creation-cost-rows';
-    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-    import { bankItemsStore, ensureSuppliesForCharacter, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { activeIsIronman, getStoreRoot } from '$lib/stores/character-store.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import { buildCostRows, totalCost, type CostRow, type CostRowKey } from '#lib/helpers/creation-cost-rows.ts';
+    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+    import {
+        bankItemsStore,
+        ensureSuppliesForCharacter,
+        getSuppliesForCharacter,
+    } from '#lib/stores/bank-items-store.ts';
+    import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
     import { SvelteMap, SvelteSet } from 'svelte/reactivity';
     import { resolve } from '$app/paths';
 

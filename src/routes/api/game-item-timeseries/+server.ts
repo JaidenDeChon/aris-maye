@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
-import { timeseries } from '$lib/services/grand-exchange-api-service';
-import { TimeSeriesOptionTimestep } from '$lib/models/grand-exchange-protocols';
+import { timeseries } from '#lib/services/grand-exchange-api-service.ts';
+import { TimeSeriesOptionTimestep } from '#lib/models/grand-exchange-protocols.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const TIMESTEPS = Object.values(TimeSeriesOptionTimestep) as string[];

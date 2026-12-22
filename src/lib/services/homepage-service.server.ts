@@ -1,6 +1,6 @@
 import { type PipelineStage } from 'mongoose';
-import { OsrsboxItemModel } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
-import { CollectionMetadataModel } from '$lib/models/mongo-schemas/collection-metadata-schema';
+import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
+import { CollectionMetadataModel } from '#lib/models/mongo-schemas/collection-metadata-schema.ts';
 import {
     buildPlayerSkillMatchExpression,
     buildPrimarySpecExpression,
@@ -10,23 +10,27 @@ import {
     getVisibilityQuery,
     normalizeSkillLevels,
     type PlayerSkillLevels,
-} from '$lib/services/game-item-mongo-service.server';
+} from '#lib/services/game-item-mongo-service.server.ts';
 import {
     MOVERS_MIN_GP_PER_DAY,
     MOVERS_MIN_TRADED_HOURS,
     MOVERS_MIN_TRADES_PER_DAY,
     VOLUME_HISTORY_HOURS,
-} from '$lib/constants/market';
+} from '#lib/constants/market.ts';
 import {
     HOMEPAGE_ALCH_MAX_PRICE_AGE_S,
     HOMEPAGE_ALMOST_UNLOCKED_LEVELS,
     HOMEPAGE_LIST_SIZE,
     HOMEPAGE_MIN_ROI_PROFIT,
     HOMEPAGE_SNAPSHOT_MAX_AGE_MS,
-} from '$lib/constants/homepage';
-import { canonicalSkill } from '$lib/constants/skill-aliases';
-import { createSnapshotCache, mongoSnapshotCollection, type SnapshotCache } from '$lib/services/snapshot-cache.server';
-import { currencyItemNames } from '$lib/helpers/ingredient-price';
+} from '#lib/constants/homepage.ts';
+import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import {
+    createSnapshotCache,
+    mongoSnapshotCollection,
+    type SnapshotCache,
+} from '#lib/services/snapshot-cache.server.ts';
+import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
 import type {
     HomepageAlchPick,
     HomepageAlmostUnlocked,
@@ -39,7 +43,7 @@ import type {
     HomepageShortfall,
     HomepageSkillEarner,
     HomepageSnapshot,
-} from '$lib/models/homepage';
+} from '#lib/models/homepage.ts';
 
 const SNAPSHOT_COLLECTION = 'homepage-snapshots';
 

@@ -3,17 +3,17 @@
     import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
     import { page } from '$app/state';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import CalculatorItemCell from '$lib/components/calculators/calculator-item-cell.svelte';
-    import GoalInput from '$lib/components/calculators/goal-input.svelte';
-    import RelatedCalculators from '$lib/components/calculators/related-calculators.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import GuideTable from '$lib/components/guides/guide-table.svelte';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
-    import * as Table from '$lib/components/ui/table';
-    import { formatGpPerXp, formatGpShort } from '$lib/helpers/homepage';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import CalculatorItemCell from '#lib/components/calculators/calculator-item-cell.svelte';
+    import GoalInput from '#lib/components/calculators/goal-input.svelte';
+    import RelatedCalculators from '#lib/components/calculators/related-calculators.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import GuideTable from '#lib/components/guides/guide-table.svelte';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import { formatGpPerXp, formatGpShort } from '#lib/helpers/homepage.ts';
     import {
         cheapestUsable,
         currentLevel,
@@ -25,9 +25,9 @@
         xpNeeded,
         type GoalPoint,
         type SkillGoal,
-    } from '$lib/helpers/skill-calculator';
-    import { buildSkillCalculatorSeo } from '$lib/seo/calculator-seo';
-    import { getStoreRoot } from '$lib/stores/character-store.svelte';
+    } from '#lib/helpers/skill-calculator.ts';
+    import { buildSkillCalculatorSeo } from '#lib/seo/calculator-seo.ts';
+    import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
 
     const { data } = $props();
     const skill = $derived(data.skill);

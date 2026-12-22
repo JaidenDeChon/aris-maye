@@ -41,9 +41,9 @@
 
 <script lang="ts">
     /* eslint-disable svelte/no-navigation-without-resolve */
-    import { cn } from '$lib/utils.js';
+    import { cn } from '#lib/utils.js';
     import type { Path } from '$app/types';
-    import { resolvePathname } from '$lib/helpers/resolve-pathname';
+    import { resolvePathname } from '#lib/helpers/resolve-pathname.ts';
 
     let {
         class: className,

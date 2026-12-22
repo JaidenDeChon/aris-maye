@@ -1,4 +1,4 @@
-import type { XpGuideSkill } from '$lib/constants/guides';
+import type { XpGuideSkill } from '#lib/constants/guides.ts';
 import type { PageSeo } from './page-seo';
 
 /**

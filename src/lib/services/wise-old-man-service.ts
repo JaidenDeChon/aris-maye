@@ -1,5 +1,5 @@
-import { SkillNames } from '$lib/constants/enums/skill-names';
-import { CharacterProfile } from '$lib/models/player-stats';
+import { SkillNames } from '#lib/constants/enums/skill-names.ts';
+import { CharacterProfile } from '#lib/models/player-stats.ts';
 import { browser } from '$app/env';
 
 /**

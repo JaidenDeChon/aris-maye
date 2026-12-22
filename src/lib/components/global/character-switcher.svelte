@@ -3,16 +3,16 @@
     import { writable } from 'svelte/store';
     import { toast } from 'svelte-sonner';
     import { User, ChevronsUpDown, Plus, X, Pencil } from 'lucide-svelte';
-    import { buttonVariants } from '$lib/components/ui/button';
-    import { getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { getAccountTypeOption, isIronmanAccount } from '$lib/models/account-type';
-    import { removeSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { Button } from '$lib/components/ui/button';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import * as Popover from '$lib/components/ui/popover';
-    import { Separator } from '$lib/components/ui/separator';
-    import CharacterStatsDialogButton from '$lib/components/dialogs/character-stats-dialog.svelte';
-    import type { CharacterProfile } from '$lib/models/player-stats';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
+    import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { getAccountTypeOption, isIronmanAccount } from '#lib/models/account-type.ts';
+    import { removeSuppliesForCharacter } from '#lib/stores/bank-items-store.ts';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import * as Popover from '#lib/components/ui/popover/index.ts';
+    import { Separator } from '#lib/components/ui/separator/index.ts';
+    import CharacterStatsDialogButton from '#lib/components/dialogs/character-stats-dialog.svelte';
+    import type { CharacterProfile } from '#lib/models/player-stats.ts';
 
     const sidebar = Sidebar.useSidebar();
 

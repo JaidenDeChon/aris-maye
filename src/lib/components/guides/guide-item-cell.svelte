@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
 
     /** An item's icon and name in a guide table, linking to its page. */
     const { item }: { item: { id: number; name: string; icon?: string | null } } = $props();

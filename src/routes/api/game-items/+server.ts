@@ -7,7 +7,7 @@ import {
     type GameItemSortOrder,
     type PlayerSupplies,
     type PlayerSkillLevels,
-} from '$lib/services/game-item-mongo-service.server';
+} from '#lib/services/game-item-mongo-service.server.ts';
 
 export const GET: RequestHandler = async ({ url }) => {
     // Get all "id" parameters from the query string (supports multiple IDs).

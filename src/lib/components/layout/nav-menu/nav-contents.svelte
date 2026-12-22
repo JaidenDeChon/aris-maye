@@ -1,7 +1,7 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import { skillTreePages } from '$lib/constants/skill-tree-pages';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
     import {
         Home,
         Heart,
@@ -17,13 +17,13 @@
         Receipt,
         Shirt,
     } from 'lucide-svelte';
-    import { favoritesStore } from '$lib/stores/favorites-store';
-    import { hiddenStore } from '$lib/stores/hidden-store';
+    import { favoritesStore } from '#lib/stores/favorites-store.ts';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
     import { resolve } from '$app/paths';
     import type { Path } from '$app/types';
-    import { resolvePathname } from '$lib/helpers/resolve-pathname';
-    import { XP_GUIDE_SKILLS, type GuidePath } from '$lib/constants/guides';
-    import { skillIcon } from '$lib/helpers/homepage';
+    import { resolvePathname } from '#lib/helpers/resolve-pathname.ts';
+    import { XP_GUIDE_SKILLS, type GuidePath } from '#lib/constants/guides.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
 
     interface Item {
         title: string;

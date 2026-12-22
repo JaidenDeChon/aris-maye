@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { populateIngredientsTree } from '$lib/services/game-item-mongo-service.server';
+import { populateIngredientsTree } from '#lib/services/game-item-mongo-service.server.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;

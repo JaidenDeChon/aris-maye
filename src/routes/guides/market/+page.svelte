@@ -1,20 +1,20 @@
 <script lang="ts">
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import StatTile from '$lib/components/global/stat-tile.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideItemCell from '$lib/components/guides/guide-item-cell.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import GuideTable from '$lib/components/guides/guide-table.svelte';
-    import RelatedGuides from '$lib/components/guides/related-guides.svelte';
-    import * as Table from '$lib/components/ui/table';
-    import * as Tabs from '$lib/components/ui/tabs';
-    import { GUIDE_ROWS } from '$lib/constants/guides';
-    import { PRICE_CHANGE_MIN_HOURS } from '$lib/constants/market';
-    import { formatChange, formatGpShort } from '$lib/helpers/homepage';
-    import type { MarketItem } from '$lib/models/guides';
-    import { buildMarketSeo } from '$lib/seo/guide-seo';
-    import { buildMarketShareCard } from '$lib/seo/market-share-card';
-    import { marketShareImagePath } from '$lib/seo/share-image';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import StatTile from '#lib/components/global/stat-tile.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideItemCell from '#lib/components/guides/guide-item-cell.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import GuideTable from '#lib/components/guides/guide-table.svelte';
+    import RelatedGuides from '#lib/components/guides/related-guides.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import { GUIDE_ROWS } from '#lib/constants/guides.ts';
+    import { PRICE_CHANGE_MIN_HOURS } from '#lib/constants/market.ts';
+    import { formatChange, formatGpShort } from '#lib/helpers/homepage.ts';
+    import type { MarketItem } from '#lib/models/guides.ts';
+    import { buildMarketSeo } from '#lib/seo/guide-seo.ts';
+    import { buildMarketShareCard } from '#lib/seo/market-share-card.ts';
+    import { marketShareImagePath } from '#lib/seo/share-image.ts';
 
     const { data } = $props();
     const report = $derived(data.report);

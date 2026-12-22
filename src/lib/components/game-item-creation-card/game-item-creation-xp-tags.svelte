@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     interface GameItemCreationXpTagsProps {
         gameItem: IOsrsboxItemWithMeta | null;

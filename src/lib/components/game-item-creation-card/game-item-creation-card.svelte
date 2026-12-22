@@ -1,14 +1,14 @@
 <script lang="ts">
-    import * as Card from '$lib/components/ui/card';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import GameItemTree from '$lib/components/game-item-creation-card/game-item-tree.svelte';
-    import GameItemCreationXpTags from '$lib/components/game-item-creation-card/game-item-creation-xp-tags.svelte';
-    import GameItemCreationCostTable from '$lib/components/game-item-creation-card/game-item-creation-cost-table.svelte';
-    import GameItemCreationProfit from '$lib/components/game-item-creation-card/game-item-creation-profit.svelte';
-    import { NATURE_RUNE_FALLBACK_PRICE } from '$lib/constants/alchemy';
-    import * as Tabs from '$lib/components/ui/tabs';
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+    import * as Card from '#lib/components/ui/card/index.ts';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import GameItemTree from '#lib/components/game-item-creation-card/game-item-tree.svelte';
+    import GameItemCreationXpTags from '#lib/components/game-item-creation-card/game-item-creation-xp-tags.svelte';
+    import GameItemCreationCostTable from '#lib/components/game-item-creation-card/game-item-creation-cost-table.svelte';
+    import GameItemCreationProfit from '#lib/components/game-item-creation-card/game-item-creation-profit.svelte';
+    import { NATURE_RUNE_FALLBACK_PRICE } from '#lib/constants/alchemy.ts';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     interface GameItemTreeCardProps {
         gameItem: IOsrsboxItemWithMeta | null;

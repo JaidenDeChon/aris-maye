@@ -24,7 +24,7 @@ than building a widget by hand:
 | Need                                                | Use                                                                           |
 | --------------------------------------------------- | ----------------------------------------------------------------------------- |
 | Modal                                               | `Dialog`, `AlertDialog` (confirming something destructive), `Sheet`, `Drawer` |
-| A panel of ordinary buttons or fields that pops out | `Popover` (`$lib/components/ui/popover`)                                      |
+| A panel of ordinary buttons or fields that pops out | `Popover` (`#lib/components/ui/popover/index.ts`)                             |
 | A list of actions                                   | `DropdownMenu` with `DropdownMenu.Item`s only                                 |
 | Pick one from a list                                | `Select`, or `RadioGroup` / `ToggleGroup` when all options show at once       |
 | On/off                                              | `Switch`, `Toggle`                                                            |

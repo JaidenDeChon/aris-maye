@@ -1,6 +1,6 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { getAlmostUnlocked } from '$lib/services/homepage-service.server';
-import type { PlayerSkillLevels } from '$lib/services/game-item-mongo-service.server';
+import { getAlmostUnlocked } from '#lib/services/homepage-service.server.ts';
+import type { PlayerSkillLevels } from '#lib/services/game-item-mongo-service.server.ts';
 
 /**
  * Profitable items the player is a few levels short of making.

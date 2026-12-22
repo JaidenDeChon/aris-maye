@@ -3,8 +3,8 @@
     import { toast } from 'svelte-sonner';
     import { Heart } from 'lucide-svelte';
     import { Button } from '../ui/button';
-    import { favoritesStore } from '$lib/stores/favorites-store';
-    import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+    import { favoritesStore } from '#lib/stores/favorites-store.ts';
+    import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     type FavoritableItem = Pick<IOsrsboxItemWithMeta, 'id' | 'name'>;
 

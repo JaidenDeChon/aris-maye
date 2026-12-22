@@ -1,11 +1,11 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '$lib/constants/guides';
-    import { skillIcon } from '$lib/helpers/homepage';
-    import { guidesHubSeo } from '$lib/seo/guide-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
+    import { guidesHubSeo } from '#lib/seo/guide-seo.ts';
 </script>
 
 <SeoHead seo={guidesHubSeo} />

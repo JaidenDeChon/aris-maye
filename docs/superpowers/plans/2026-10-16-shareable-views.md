@@ -610,7 +610,7 @@ import {
     SORT_OPTIONS as sortOptions,
     normalizeSort,
     parseItemsView,
-} from '$lib/helpers/items-view-url';
+} from '#lib/helpers/items-view-url.ts';
 ```
 
 Replace `normalizeSortSelection` (lines 365–372) with:
@@ -760,7 +760,7 @@ git commit -m "Let a shared link set the items view without touching saved setti
 Change `import { pushState } from '$app/navigation';` to `import { afterNavigate, pushState, replaceState } from '$app/navigation';`. Then add `itemsViewPath` and `type ItemsView` to the `items-view-url` import, and add:
 
 ```ts
-import { Button } from '$lib/components/ui/button';
+import { Button } from '#lib/components/ui/button/index.ts';
 import Link2 from '@lucide/svelte/icons/link-2';
 import { toast } from 'svelte-sonner';
 ```

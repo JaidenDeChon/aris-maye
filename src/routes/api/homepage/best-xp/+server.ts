@@ -1,6 +1,6 @@
 import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { getBestXp } from '$lib/services/homepage-service.server';
-import type { PlayerSkillLevels } from '$lib/services/game-item-mongo-service.server';
+import { getBestXp } from '#lib/services/homepage-service.server.ts';
+import type { PlayerSkillLevels } from '#lib/services/game-item-mongo-service.server.ts';
 
 /**
  * The most XP per action the player can get in each skill at their levels.

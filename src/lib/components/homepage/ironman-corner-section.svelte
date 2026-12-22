@@ -2,8 +2,8 @@
     import HomeBand from './home-band.svelte';
     import HomeItemRow from './home-item-row.svelte';
     import CheapXpRow from './cheap-xp-row.svelte';
-    import { formatGpShort } from '$lib/helpers/homepage';
-    import type { HomepageIronmanCorner } from '$lib/models/homepage';
+    import { formatGpShort } from '#lib/helpers/homepage.ts';
+    import type { HomepageIronmanCorner } from '#lib/models/homepage.ts';
     import type { Snippet } from 'svelte';
 
     /**

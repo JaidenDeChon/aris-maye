@@ -1,7 +1,7 @@
 // @migration-task 'src/params' contains entries that are not parameter matchers (xpSkill.test.ts) and was left in place - migrate them and delete the directory manually
 import { defineParams } from '@sveltejs/kit/params';
-import { skillTreeSlugs } from '$lib/constants/skill-tree-pages';
-import { findXpGuideSkill } from '$lib/constants/guides';
+import { skillTreeSlugs } from '#lib/constants/skill-tree-pages.ts';
+import { findXpGuideSkill } from '#lib/constants/guides.ts';
 
 function matchInteger(param: string): boolean {
     return /^\d+$/.test(param);

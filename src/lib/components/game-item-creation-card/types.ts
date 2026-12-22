@@ -1,4 +1,4 @@
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 export type IngredientNodeData = {
     item?: IOsrsboxItemWithMeta;

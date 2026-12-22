@@ -1,8 +1,8 @@
 <script lang="ts">
     import { SiKofi } from '@icons-pack/svelte-simple-icons';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import * as Tooltip from '$lib/components/ui/tooltip';
-    import { buttonVariants } from '$lib/components/ui/button';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
 
     /**
      * A "Leave a tip" button for the bottom of the sidenav that opens Ko-fi's tip form in a dialog.

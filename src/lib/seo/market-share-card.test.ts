@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { MarketItem, MarketReport } from '$lib/models/guides';
+import type { MarketItem, MarketReport } from '#lib/models/guides.ts';
 import { buildMarketShareCard, marketReportDate } from './market-share-card';
 import type { ShareCard } from './share-card';
 

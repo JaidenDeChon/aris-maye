@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'bun:test';
 import { fetchItemTree, readItemTreeCache, writeItemTreeCache } from './item-tree-cache';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 // The helper is browser-only by design — it reads `window` and `sessionStorage` — so the
 // test provides just enough of both to exercise it outside a browser.

@@ -1,6 +1,6 @@
 import { json, type RequestHandler } from '@sveltejs/kit';
-import { getGuideStatus } from '$lib/services/guide-service.server';
-import { getHomepageStatus } from '$lib/services/homepage-service.server';
+import { getGuideStatus } from '#lib/services/guide-service.server.ts';
+import { getHomepageStatus } from '#lib/services/homepage-service.server.ts';
 
 /**
  * Where the homepage's data stands: when prices last updated, how much trade history is stored,
