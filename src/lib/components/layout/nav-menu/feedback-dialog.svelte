@@ -1,16 +1,16 @@
 <script lang="ts">
     import { MessageSquareText } from 'lucide-svelte';
     import { toast } from 'svelte-sonner';
-    import { dev } from '$app/environment';
+    import { dev } from '$app/env';
     import { page } from '$app/state';
-    import { env } from '$env/dynamic/public';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import * as Tooltip from '$lib/components/ui/tooltip';
-    import * as ToggleGroup from '$lib/components/ui/toggle-group';
-    import { Button, buttonVariants } from '$lib/components/ui/button';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { FEEDBACK_LIMITS, type FeedbackKind } from '$lib/constants/feedback';
+    import { PUBLIC_TURNSTILE_SITE_KEY } from '$app/env/public';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+    import * as ToggleGroup from '#lib/components/ui/toggle-group/index.ts';
+    import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { FEEDBACK_LIMITS, type FeedbackKind } from '#lib/constants/feedback.ts';
     import TurnstileWidget from './turnstile-widget.svelte';
 
     /**
@@ -31,7 +31,7 @@
 
     // Cloudflare's always-pass test key in dev, like jaiden.dev. Without a key in production the
     // widget is left out, and the server answers that feedback isn't set up.
-    const turnstileSiteKey = env.PUBLIC_TURNSTILE_SITE_KEY || (dev ? '1x00000000000000000000AA' : '');
+    const turnstileSiteKey = PUBLIC_TURNSTILE_SITE_KEY || (dev ? '1x00000000000000000000AA' : '');
 
     let open = $state(false);
     let kind = $state<FeedbackKind>('bug');

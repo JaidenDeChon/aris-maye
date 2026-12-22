@@ -7,12 +7,15 @@
      * between pages.
      */
     const links = [
-        { title: 'Browse items', href: resolve('/items') },
-        { title: '3D outfit viewer', href: resolve('/transmog-dressing-room') },
-        { title: 'Guides', href: resolve('/guides') },
-        { title: 'Calculators', href: resolve('/calculators') },
-        { title: 'My characters', href: resolve('/my-character') },
-        { title: 'About', href: resolve('/about') },
+        { title: 'Browse items', href: resolve('items') },
+        {
+            title: '3D outfit viewer',
+            href: resolve('transmog-dressing-room'),
+        },
+        { title: 'Guides', href: resolve('guides') },
+        { title: 'Calculators', href: resolve('calculators') },
+        { title: 'My characters', href: resolve('my-character') },
+        { title: 'About', href: resolve('about') },
     ];
 </script>
 

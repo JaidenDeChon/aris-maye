@@ -1,6 +1,6 @@
 import { error } from '@sveltejs/kit';
-import { findXpGuideSkill } from '$lib/constants/guides';
-import { loadGuide } from '$lib/services/guide-service.server';
+import { findXpGuideSkill } from '#lib/constants/guides.ts';
+import { loadGuide } from '#lib/services/guide-service.server.ts';
 
 export async function load({ params, setHeaders }) {
     // The matcher already checked it, so this only narrows the type.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-import type { ItemUsedIn } from '$lib/models/item-used-in';
-import { EMPTY_USED_IN } from '$lib/models/item-used-in';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
+import { EMPTY_USED_IN } from '#lib/models/item-used-in.ts';
 import { buildItemSeo, isIndexableItem, itemPageSeo } from './item-seo';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX } from './fit-text';
 

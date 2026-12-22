@@ -38,7 +38,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
-import { EJSON } from 'bson';
+
+// The driver's own bson: a separate `bson` install can be another major, and bson refuses to
+// serialise values made by a different major (BSONVersionError).
+const { EJSON } = mongoose.mongo.BSON;
 
 const PHASES = ['backup', 'rescrape', 'stores', 'cycles', 'tree-skills', 'prod', 'prices'] as const;
 type Phase = (typeof PHASES)[number];

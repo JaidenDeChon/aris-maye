@@ -1,5 +1,5 @@
-import type { ShareCard, ShareCardSegment } from '$lib/seo/share-card';
-import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '$lib/seo/share-image';
+import type { ShareCard, ShareCardSegment } from '#lib/seo/share-card.ts';
+import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '#lib/seo/share-image.ts';
 import type { ScaledIcon } from './pixel-icon';
 
 /**

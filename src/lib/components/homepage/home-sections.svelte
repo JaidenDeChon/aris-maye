@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import * as Tabs from '$lib/components/ui/tabs';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
     import HomeStatStrip from './home-stat-strip.svelte';
     import ForYouSection from './for-you-section.svelte';
     import MakeNowSection from './make-now-section.svelte';
@@ -9,10 +9,10 @@
     import MarketPulseSection from './market-pulse-section.svelte';
     import IronmanCornerSection from './ironman-corner-section.svelte';
     import HomeSectionsSkeleton from './home-sections-skeleton.svelte';
-    import { activeIsIronman } from '$lib/stores/character-store.svelte';
-    import { timeSince } from '$lib/helpers/time-since';
-    import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '$lib/constants/homepage';
-    import type { HomepageMarketPulse, HomepageSnapshot } from '$lib/models/homepage';
+    import { activeIsIronman } from '#lib/stores/character-store.svelte.ts';
+    import { timeSince } from '#lib/helpers/time-since.ts';
+    import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '#lib/constants/homepage.ts';
+    import type { HomepageMarketPulse, HomepageSnapshot } from '#lib/models/homepage.ts';
 
     /**
      * Everything between the hero and the FAQ.

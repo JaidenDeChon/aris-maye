@@ -4,11 +4,11 @@
      * equipped. `grid` lays them out as in game; `strip` puts the visible slots in one scrolling row
      * for small screens.
      */
-    import WithTooltip from '$lib/components/transmog/with-tooltip.svelte';
-    import { itemIconPath } from '$lib/constants/calculators';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { slotSprite } from '$lib/transmog/data';
-    import { SLOTS, VISIBLE_SLOTS, type Outfit, type SlotInfo } from '$lib/transmog/outfit';
+    import WithTooltip from '#lib/components/transmog/with-tooltip.svelte';
+    import { itemIconPath } from '#lib/constants/calculators.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { slotSprite } from '#lib/transmog/data.ts';
+    import { SLOTS, VISIBLE_SLOTS, type Outfit, type SlotInfo } from '#lib/transmog/outfit.ts';
 
     interface Props {
         outfit: Outfit;

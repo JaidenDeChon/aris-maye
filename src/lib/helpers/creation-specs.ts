@@ -1,4 +1,4 @@
-import type { GameItemCreationSpecs, IOsrsboxItem, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { GameItemCreationSpecs, IOsrsboxItem, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 /**
  * Returns the first creation spec with ingredients, falling back to the first spec if none qualify.

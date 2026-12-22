@@ -2,8 +2,8 @@
  * Still pictures of an outfit, drawn once with the same renderer as the 3D viewer, for places
  * that show a character without the live preview (the My characters cards).
  */
-import { PlayerModel } from '$lib/osrs-model/player-model';
-import { createPalette, Rasterizer, type Camera } from '$lib/osrs-model/rasterizer';
+import { PlayerModel } from '#lib/osrs-model/player-model.ts';
+import { createPalette, Rasterizer, type Camera } from '#lib/osrs-model/rasterizer.ts';
 import { BRIGHTNESS, buildOutfitMesh, loadTransmogData, type TransmogData } from './data';
 import { idleFor, outfitParams, type Outfit } from './outfit';
 

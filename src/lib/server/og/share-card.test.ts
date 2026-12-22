@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
-import { buildItemShareCard } from '$lib/seo/share-card';
-import { EMPTY_USED_IN } from '$lib/models/item-used-in';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { buildItemShareCard } from '#lib/seo/share-card.ts';
+import { EMPTY_USED_IN } from '#lib/models/item-used-in.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { GLOW_PAD, scalePixelIcon } from './pixel-icon';
 import { renderShareCard, type ShareCardAssets } from './render-share-card';
 import { sentenceWords, titleFontSize } from './share-card-layout';

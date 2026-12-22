@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
 import { buildCostRows, totalCost, type CostRowKey } from './creation-cost-rows';
-import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 type Ingredient = { item: Partial<IOsrsboxItemWithMeta>; amount?: number; consumedDuringCreation?: boolean };
 

@@ -1,19 +1,19 @@
 <script lang="ts">
     import { get, writable } from 'svelte/store';
     import { Loader2Icon } from 'lucide-svelte';
-    import { Button } from '$lib/components/ui/button';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { Footer } from '$lib/components/ui/dialog';
-    import { buttonVariants } from '$lib/components/ui/button';
-    import SkillsGrid from '$lib/components/global/skills-grid.svelte';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Footer } from '#lib/components/ui/dialog/index.ts';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
+    import SkillsGrid from '#lib/components/global/skills-grid.svelte';
     import { toast } from 'svelte-sonner';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import AccountTypeSelect from '$lib/components/global/account-type-select.svelte';
-    import { CharacterProfile } from '$lib/models/player-stats';
-    import type { AccountType } from '$lib/models/account-type';
-    import { getStoreRoot, getCharacters } from '$lib/stores/character-store.svelte';
-    import { fetchCharacterDetailsFromWOM } from '$lib/services/wise-old-man-service';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import AccountTypeSelect from '#lib/components/global/account-type-select.svelte';
+    import { CharacterProfile } from '#lib/models/player-stats.ts';
+    import type { AccountType } from '#lib/models/account-type.ts';
+    import { getStoreRoot, getCharacters } from '#lib/stores/character-store.svelte.ts';
+    import { fetchCharacterDetailsFromWOM } from '#lib/services/wise-old-man-service.ts';
 
     let {
         trigger,

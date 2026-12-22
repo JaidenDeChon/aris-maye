@@ -1,16 +1,16 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideItemCell from '$lib/components/guides/guide-item-cell.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import GuideTable from '$lib/components/guides/guide-table.svelte';
-    import RelatedGuides from '$lib/components/guides/related-guides.svelte';
-    import * as Table from '$lib/components/ui/table';
-    import * as ToggleGroup from '$lib/components/ui/toggle-group';
-    import { alchPerLimit, sortAlchPicks, type AlchSort } from '$lib/helpers/guides';
-    import { formatGpShort } from '$lib/helpers/homepage';
-    import { highAlchSeo } from '$lib/seo/guide-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideItemCell from '#lib/components/guides/guide-item-cell.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import GuideTable from '#lib/components/guides/guide-table.svelte';
+    import RelatedGuides from '#lib/components/guides/related-guides.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import * as ToggleGroup from '#lib/components/ui/toggle-group/index.ts';
+    import { alchPerLimit, sortAlchPicks, type AlchSort } from '#lib/helpers/guides.ts';
+    import { formatGpShort } from '#lib/helpers/homepage.ts';
+    import { highAlchSeo } from '#lib/seo/guide-seo.ts';
 
     const { data } = $props();
     const guide = $derived(data.guide);

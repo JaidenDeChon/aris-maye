@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import {
     aboutSeo,
     addItemSeo,

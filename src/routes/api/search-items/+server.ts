@@ -1,5 +1,5 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { searchGameItems } from '$lib/services/game-item-mongo-service.server';
+import { searchGameItems } from '#lib/services/game-item-mongo-service.server.ts';
 
 export const GET: RequestHandler = async ({ url }) => {
     const q = url.searchParams.get('q') ?? '';

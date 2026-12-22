@@ -1,4 +1,4 @@
-import { shouldShowDevControls } from '$lib/helpers/should-show-dev-controls';
+import { shouldShowDevControls } from '#lib/helpers/should-show-dev-controls.ts';
 import type { LayoutServerLoad } from './$types';
 
 export const load: LayoutServerLoad = async ({ url, untrack }) => {

@@ -1,9 +1,9 @@
 import { timingSafeEqual } from 'node:crypto';
-import { env } from '$env/dynamic/private';
-import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { GUIDE_KEYS, type GuideKey } from '$lib/constants/guides';
-import { refreshCalculatorSnapshot, refreshGuideSnapshot } from '$lib/services/guide-service.server';
-import { refreshHomepageSnapshot } from '$lib/services/homepage-service.server';
+import { HOMEPAGE_REFRESH_TOKEN } from '$app/env/private';
+import { error, type RequestHandler } from '@sveltejs/kit';
+import { GUIDE_KEYS, type GuideKey } from '#lib/constants/guides.ts';
+import { refreshCalculatorSnapshot, refreshGuideSnapshot } from '#lib/services/guide-service.server.ts';
+import { refreshHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
 
 function tokenMatches(given: string | null, expected: string): boolean {
     if (!given) return false;
@@ -21,21 +21,21 @@ function tokenMatches(given: string | null, expected: string): boolean {
  * configured the endpoint doesn't exist.
  */
 export const POST: RequestHandler = async ({ request, url }) => {
-    const expected = env.HOMEPAGE_REFRESH_TOKEN;
+    const expected = HOMEPAGE_REFRESH_TOKEN;
     if (!expected) error(404, 'Not found');
     if (!tokenMatches(request.headers.get('x-refresh-token'), expected)) error(401, 'Unauthorized');
 
     const target = url.searchParams.get('target') ?? 'homepage';
     if (target === 'homepage') {
         const [ge, ironman] = await Promise.all([refreshHomepageSnapshot(false), refreshHomepageSnapshot(true)]);
-        return json({ ok: true, target, computedAt: { ge: ge.computedAt, ironman: ironman.computedAt } });
+        return Response.json({ ok: true, target, computedAt: { ge: ge.computedAt, ironman: ironman.computedAt } });
     }
     if (target === 'calculators') {
         const snapshot = await refreshCalculatorSnapshot();
-        return json({ ok: true, target, computedAt: snapshot.computedAt });
+        return Response.json({ ok: true, target, computedAt: snapshot.computedAt });
     }
     if (!GUIDE_KEYS.includes(target as GuideKey)) error(400, `Unknown refresh target "${target}".`);
 
     const snapshot = await refreshGuideSnapshot(target as GuideKey);
-    return json({ ok: true, target, computedAt: snapshot.computedAt });
+    return Response.json({ ok: true, target, computedAt: snapshot.computedAt });
 };

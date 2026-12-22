@@ -42,7 +42,7 @@ function extraPriceDatabases(): string[] {
 
 /**
  * What the site keeps cached from prices: the homepage sections, each guide page and the calculators. Written out
- * here rather than imported, because this function's bundler can't resolve `$lib`.
+ * here rather than imported, because this function's bundler can't resolve `#lib`.
  */
 const REFRESH_TARGETS = ['homepage', 'market', 'high-alch', 'cheapest-xp', 'ironman', 'calculators'];
 
@@ -51,7 +51,7 @@ const REFRESH_TARGETS = ['homepage', 'market', 'high-alch', 'cheapest-xp', 'iron
  * don't wait for it.
  *
  * This goes through the site rather than importing the services, because they use SvelteKit's
- * `$lib` imports, which this function's bundler can't resolve. Each target is its own request,
+ * `#lib` imports, which this function's bundler can't resolve. Each target is its own request,
  * all sent at once: each rebuild runs in its own function invocation with its own time limit, and
  * this run only waits as long as the slowest one. It needs `HOMEPAGE_REFRESH_TOKEN` set on the
  * site. Without it, or if a call fails, that page still rebuilds a stale snapshot itself on the

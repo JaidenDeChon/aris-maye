@@ -8,7 +8,7 @@ import {
     skillIcon,
     skillLabel,
 } from './homepage';
-import type { HomepageAlmostUnlocked, HomepageItem } from '$lib/models/homepage';
+import type { HomepageAlmostUnlocked, HomepageItem } from '#lib/models/homepage.ts';
 
 function item(id: number, creationProfit: number): HomepageItem {
     return {

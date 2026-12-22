@@ -1,12 +1,12 @@
 <script lang="ts">
     import HomeItemRow from './home-item-row.svelte';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import { activeIsIronman, getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { bankItemsStore, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { formatGpPerXp, formatGpShort, pickSkillToTrain, skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import { HOMEPAGE_ALMOST_UNLOCKED_LEVELS } from '$lib/constants/homepage';
-    import type { HomepageAlmostUnlocked, HomepageBestXp } from '$lib/models/homepage';
-    import type { IGameItem } from '$lib/models/game-item';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { bankItemsStore, getSuppliesForCharacter } from '#lib/stores/bank-items-store.ts';
+    import { formatGpPerXp, formatGpShort, pickSkillToTrain, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { HOMEPAGE_ALMOST_UNLOCKED_LEVELS } from '#lib/constants/homepage.ts';
+    import type { HomepageAlmostUnlocked, HomepageBestXp } from '#lib/models/homepage.ts';
+    import type { IGameItem } from '#lib/models/game-item.ts';
     import type { Snippet } from 'svelte';
 
     /**

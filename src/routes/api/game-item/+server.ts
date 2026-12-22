@@ -3,8 +3,8 @@ import {
     getGameItemById,
     getRecipesUsingItem,
     getSameNamePrimaryId,
-} from '$lib/services/game-item-mongo-service.server';
-import { loadGameItemPayload } from '$lib/helpers/game-item-payload';
+} from '#lib/services/game-item-mongo-service.server.ts';
+import { loadGameItemPayload } from '#lib/helpers/game-item-payload.ts';
 
 export const GET: RequestHandler = async ({ url }) => {
     const id = url.searchParams.get('id');

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { ModelFile } from '$lib/osrs-model/types';
+import type { ModelFile } from '#lib/osrs-model/types.ts';
 import { mainColour, toHex } from './colour';
 
 // A palette where each HSL value is its own "colour", so results can be read back directly.

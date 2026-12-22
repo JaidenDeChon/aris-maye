@@ -1,5 +1,5 @@
-import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '$lib/constants/guides';
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import { canonicalUrl } from './page-seo';
 import { SITE_URL } from './site-url';
 

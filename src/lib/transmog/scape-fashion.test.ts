@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { EquipmentSlot } from '$lib/osrs-model/compose';
-import type { WearableItem } from '$lib/osrs-model/types';
+import { EquipmentSlot } from '#lib/osrs-model/compose.ts';
+import type { WearableItem } from '#lib/osrs-model/types.ts';
 import { matchUrl, nameIndex, normaliseName, toMatches, type RemoteItem } from './scape-fashion';
 
 function item(id: number, name: string, slot: number, female = true): WearableItem {

@@ -1,4 +1,4 @@
-import { GE_TAX_EXEMPT_ITEM_IDS, geTax } from '$lib/constants/ge-tax';
+import { GE_TAX_EXEMPT_ITEM_IDS, geTax } from '#lib/constants/ge-tax.ts';
 
 /** The most coins one stack can hold, which bounds every price and quantity on the GE. */
 export const MAX_CASH = 2_147_483_647;

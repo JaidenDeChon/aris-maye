@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { CalculatorMethod } from '$lib/models/calculators';
+import type { CalculatorMethod } from '#lib/models/calculators.ts';
 import {
     DEFAULT_SKILL_GOAL,
     cheapestUsable,

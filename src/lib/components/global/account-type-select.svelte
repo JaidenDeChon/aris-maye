@@ -1,8 +1,8 @@
 <script lang="ts">
-    import * as Select from '$lib/components/ui/select';
-    import { Label } from '$lib/components/ui/label';
-    import { accountTypeOptions, getAccountTypeOption, normalizeAccountType } from '$lib/models/account-type';
-    import type { AccountType } from '$lib/models/account-type';
+    import * as Select from '#lib/components/ui/select/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { accountTypeOptions, getAccountTypeOption, normalizeAccountType } from '#lib/models/account-type.ts';
+    import type { AccountType } from '#lib/models/account-type.ts';
 
     const {
         value,

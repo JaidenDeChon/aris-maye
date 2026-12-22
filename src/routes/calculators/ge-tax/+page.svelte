@@ -1,17 +1,17 @@
 <script lang="ts">
     import { onMount, untrack } from 'svelte';
-    import { replaceState } from '$app/navigation';
+    import { goto } from '$app/navigation';
     import { page } from '$app/state';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import RelatedCalculators from '$lib/components/calculators/related-calculators.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
-    import { GE_TAX_CAP, GE_TAX_RATE } from '$lib/constants/ge-tax';
-    import { MAX_CASH, geTaxParams, geTaxResult, type GeTaxInput } from '$lib/helpers/ge-tax-calculator';
-    import { geTaxCalculatorSeo } from '$lib/seo/calculator-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import RelatedCalculators from '#lib/components/calculators/related-calculators.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
+    import { GE_TAX_CAP, GE_TAX_RATE } from '#lib/constants/ge-tax.ts';
+    import { MAX_CASH, geTaxParams, geTaxResult, type GeTaxInput } from '#lib/helpers/ge-tax-calculator.ts';
+    import { geTaxCalculatorSeo } from '#lib/seo/calculator-seo.ts';
 
     const { data } = $props();
 
@@ -43,7 +43,7 @@
             try {
                 // The path is the address bar's own, so it's already resolved.
                 // eslint-disable-next-line svelte/no-navigation-without-resolve
-                replaceState(path, { ...page.state });
+                goto(path, { shallow: true, replace: true, state: { ...page.state } });
             } catch {
                 // The router isn't ready yet; the next change writes it.
             }

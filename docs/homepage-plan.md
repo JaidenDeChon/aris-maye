@@ -230,7 +230,7 @@ single document.
 
 - **Refresh:** after updating prices, the hourly job calls `POST /api/homepage/refresh` with an
   `x-refresh-token` header. The job can't import the homepage service directly because its bundler
-  can't resolve `$lib` imports. The endpoint only exists when `HOMEPAGE_REFRESH_TOKEN` is set on the
+  can't resolve `#lib` imports. The endpoint only exists when `HOMEPAGE_REFRESH_TOKEN` is set on the
   site, and the job skips the call when it isn't.
 - **Fallback:** a snapshot older than 65 minutes (`HOMEPAGE_SNAPSHOT_MAX_AGE_MS`) is still served
   straight away. The browser sees its age and asks `/api/homepage?fresh=1`, which rebuilds it within

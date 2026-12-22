@@ -1,7 +1,7 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import { skillTreePages } from '$lib/constants/skill-tree-pages';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
     import {
         Home,
         Heart,
@@ -17,17 +17,17 @@
         Receipt,
         Shirt,
     } from 'lucide-svelte';
-    import { favoritesStore } from '$lib/stores/favorites-store';
-    import { hiddenStore } from '$lib/stores/hidden-store';
+    import { favoritesStore } from '#lib/stores/favorites-store.ts';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
     import { resolve } from '$app/paths';
-    import type { Pathname } from '$app/types';
-    import { resolvePathname } from '$lib/helpers/resolve-pathname';
-    import { XP_GUIDE_SKILLS, type GuidePath } from '$lib/constants/guides';
-    import { skillIcon } from '$lib/helpers/homepage';
+    import type { Path } from '$app/types';
+    import { resolvePathname } from '#lib/helpers/resolve-pathname.ts';
+    import { XP_GUIDE_SKILLS, type GuidePath } from '#lib/constants/guides.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
 
     interface Item {
         title: string;
-        url: Pathname;
+        url: Path;
         // Use if providing an icon with Lucide.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         icon?: any;
@@ -37,41 +37,33 @@
     }
 
     const primaryMenuItems: Item[] = [
-        {
-            title: 'Home',
-            url: '/',
-            icon: Home,
-        },
-        {
-            title: 'Browse items',
-            url: '/items',
-            icon: Sword,
-        },
+        { title: 'Home', url: '', icon: Home },
+        { title: 'Browse items', url: 'items', icon: Sword },
         {
             title: '3D Dressing room',
-            url: '/transmog-dressing-room',
+            url: 'transmog-dressing-room',
             icon: Shirt,
         },
         {
             title: 'My characters',
-            url: '/my-character',
+            url: 'my-character',
             icon: User,
         },
         {
             title: 'Favorites',
-            url: '/favorites',
+            url: 'favorites',
             icon: Heart,
         },
         {
             title: 'Hidden',
-            url: '/hidden',
+            url: 'hidden',
             icon: EyeOff,
         },
     ];
 
     const skills: Item[] = skillTreePages.map((skill) => ({
         title: skill.title,
-        url: `/items/${skill.slug}`,
+        url: `items/${skill.slug}`,
         iconString: skill.icon,
     }));
 
@@ -92,8 +84,19 @@
         iconString?: string;
         exact?: boolean;
     }[] = [
-        { title: 'All calculators', href: resolve('/calculators'), icon: Calculator, exact: true },
-        { title: 'GE tax', href: resolve('/calculators/ge-tax'), icon: Receipt },
+        {
+            title: 'All calculators',
+            href: resolve('calculators'),
+            icon: Calculator,
+            exact: true,
+        },
+
+        {
+            title: 'GE tax',
+            href: resolve('calculators/ge-tax'),
+            icon: Receipt,
+        },
+
         ...XP_GUIDE_SKILLS.map((skill) => ({
             title: skill.title,
             href: resolve('/calculators/[skill=xpSkill]', { skill: skill.slug }),
@@ -131,12 +134,12 @@
                             <a
                                 href={resolvePathname(item.url)}
                                 {...props}
-                                aria-current={isCurrent(item.url) ? 'page' : undefined}
+                                aria-current={isCurrent(`/${item.url}`) ? 'page' : undefined}
                             >
                                 <item.icon aria-hidden="true" />
                                 <span>{item.title}</span>
                                 <span class="ml-auto inline-flex items-center gap-2">
-                                    {#if isCurrent(item.url)}
+                                    {#if isCurrent(`/${item.url}`)}
                                         {@render activeRouteIndicator()}
                                     {/if}
                                     {#if item.title === 'Favorites' && favoritesCount > 0}
@@ -180,7 +183,7 @@
                             <a
                                 href={resolvePathname(skill.url)}
                                 {...props}
-                                aria-current={isCurrent(skill.url, false) ? 'page' : undefined}
+                                aria-current={isCurrent(`/${skill.url}`, false) ? 'page' : undefined}
                             >
                                 {#if skill.icon}
                                     <skill.icon aria-hidden="true" />
@@ -188,7 +191,7 @@
                                     <img src={skill.iconString} alt="" class="w-4 h-4" />
                                 {/if}
                                 <span>{skill.title}</span>
-                                {#if isCurrent(skill.url, false)}
+                                {#if isCurrent(`/${skill.url}`, false)}
                                     {@render activeRouteIndicator()}
                                 {/if}
                             </a>

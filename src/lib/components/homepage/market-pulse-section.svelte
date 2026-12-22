@@ -1,8 +1,8 @@
 <script lang="ts">
     import HomeBand from './home-band.svelte';
     import HomeItemRow from './home-item-row.svelte';
-    import { formatChange, formatGpShort } from '$lib/helpers/homepage';
-    import type { HomepageItem, HomepageMarketPulse } from '$lib/models/homepage';
+    import { formatChange, formatGpShort } from '#lib/helpers/homepage.ts';
+    import type { HomepageItem, HomepageMarketPulse } from '#lib/models/homepage.ts';
 
     /**
      * What's trading on the GE right now. The hourly price job keeps a day of trade history for

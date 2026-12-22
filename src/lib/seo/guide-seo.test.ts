@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { XP_GUIDE_SKILLS, findXpGuideSkill } from '$lib/constants/guides';
+import { XP_GUIDE_SKILLS, findXpGuideSkill } from '#lib/constants/guides.ts';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX } from './fit-text';
 import {
     buildCheapestXpSkillSeo,

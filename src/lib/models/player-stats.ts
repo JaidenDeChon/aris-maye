@@ -1,8 +1,8 @@
 import { v4 as uuidv4 } from 'uuid';
-import { SkillNames } from '$lib/constants/enums/skill-names';
-import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
-import { DEFAULT_ACCOUNT_TYPE, normalizeAccountType, type AccountType } from '$lib/models/account-type';
-import type { Outfit } from '$lib/transmog/outfit';
+import { SkillNames } from '#lib/constants/enums/skill-names.ts';
+import { defaultSkillLevels } from '#lib/constants/default-skill-levels.ts';
+import { DEFAULT_ACCOUNT_TYPE, normalizeAccountType, type AccountType } from '#lib/models/account-type.ts';
+import type { Outfit } from '#lib/transmog/outfit.ts';
 import type { UUID } from 'crypto';
 
 /**

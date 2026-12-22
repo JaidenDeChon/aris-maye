@@ -2,12 +2,12 @@
     import { onMount } from 'svelte';
     import { onNavigate } from '$app/navigation';
     import '../app.css';
-    import { markAppHydrated } from '$lib/helpers/deferred-page-data';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import { Toaster } from '$lib/components/ui/sonner';
-    import NavMenu from '$lib/components/layout/nav-menu/nav-menu.svelte';
-    import SiteHeader from '$lib/components/layout/site-header.svelte';
-    import SiteFooter from '$lib/components/layout/site-footer.svelte';
+    import { markAppHydrated } from '#lib/helpers/deferred-page-data.ts';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import { Toaster } from '#lib/components/ui/sonner/index.ts';
+    import NavMenu from '#lib/components/layout/nav-menu/nav-menu.svelte';
+    import SiteHeader from '#lib/components/layout/site-header.svelte';
+    import SiteFooter from '#lib/components/layout/site-footer.svelte';
     import { ModeWatcher } from 'mode-watcher';
 
     let { children, data } = $props();
@@ -17,6 +17,8 @@
     onMount(markAppHydrated);
 
     onNavigate((navigation) => {
+        if (navigation.shallow && navigation.type === 'goto') return;
+
         // Bail early if the browser doesn't support view transitions.
         if (!document.startViewTransition) return;
 

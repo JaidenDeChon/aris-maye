@@ -14,7 +14,10 @@
 import fs from 'node:fs';
 import readline from 'node:readline';
 import mongoose from 'mongoose';
-import { EJSON } from 'bson';
+
+// The driver's own bson: a separate `bson` install can be another major, and bson refuses to
+// serialise values made by a different major (BSONVersionError).
+const { EJSON } = mongoose.mongo.BSON;
 
 const args = process.argv.slice(2);
 
@@ -65,9 +68,9 @@ async function main() {
 
     for await (const line of reader) {
         if (!line.trim()) continue;
-        // Parsed relaxed so numbers come back as plain JS numbers; strict mode revives them
-        // as BSON wrappers from EJSON's own bson copy, which is not the one mongoose holds.
-        // ObjectIds are rebuilt through mongoose's constructor for the same reason.
+        // Parsed relaxed so numbers come back as plain JS numbers rather than BSON wrappers.
+        // ObjectIds are rebuilt through mongoose's constructor so a malformed reference is
+        // counted instead of written.
         const doc = EJSON.parse(line, { relaxed: true }) as Record<string, unknown> & {
             _id: unknown;
             creationSpecs?: { ingredients?: { item?: unknown }[] }[];

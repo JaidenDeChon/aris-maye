@@ -11,7 +11,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import mongoose from 'mongoose';
-import { MAX_ITEM_TREE_NODES } from '$lib/constants/item-tree';
+import { MAX_ITEM_TREE_NODES } from '#lib/constants/item-tree.ts';
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
 
@@ -33,7 +33,7 @@ if (!reachable) {
 }
 
 describeIfMongo('populateIngredientsTree', () => {
-    let OsrsboxItemModel: typeof import('$lib/models/mongo-schemas/osrsbox-db-item-schema').OsrsboxItemModel;
+    let OsrsboxItemModel: typeof import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts').OsrsboxItemModel;
     let populateIngredientsTree: typeof import('./game-item-mongo-service.server').populateIngredientsTree;
 
     const baseItem = {
@@ -73,7 +73,7 @@ describeIfMongo('populateIngredientsTree', () => {
     });
 
     beforeAll(async () => {
-        ({ OsrsboxItemModel } = await import('$lib/models/mongo-schemas/osrsbox-db-item-schema'));
+        ({ OsrsboxItemModel } = await import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts'));
         ({ populateIngredientsTree } = await import('./game-item-mongo-service.server'));
 
         await OsrsboxItemModel.deleteMany({});

@@ -1,18 +1,18 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideItemCell from '$lib/components/guides/guide-item-cell.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import GuideTable from '$lib/components/guides/guide-table.svelte';
-    import RelatedGuides from '$lib/components/guides/related-guides.svelte';
-    import XpCostCell from '$lib/components/guides/xp-cost-cell.svelte';
-    import XpPerXpCell from '$lib/components/guides/xp-per-xp-cell.svelte';
-    import * as Table from '$lib/components/ui/table';
-    import { XP_GUIDE_SKILLS } from '$lib/constants/guides';
-    import { findSkillTreePage } from '$lib/constants/skill-tree-pages';
-    import { skillIcon } from '$lib/helpers/homepage';
-    import { buildCheapestXpSkillSeo } from '$lib/seo/guide-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideItemCell from '#lib/components/guides/guide-item-cell.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import GuideTable from '#lib/components/guides/guide-table.svelte';
+    import RelatedGuides from '#lib/components/guides/related-guides.svelte';
+    import XpCostCell from '#lib/components/guides/xp-cost-cell.svelte';
+    import XpPerXpCell from '#lib/components/guides/xp-per-xp-cell.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+    import { findSkillTreePage } from '#lib/constants/skill-tree-pages.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
+    import { buildCheapestXpSkillSeo } from '#lib/seo/guide-seo.ts';
 
     const { data } = $props();
     const skill = $derived(data.skill);

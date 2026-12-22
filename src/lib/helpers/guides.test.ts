@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import type { HomepageAlchPick, HomepageItem } from '$lib/models/homepage';
-import type { CheapestXpGuide, XpMethod } from '$lib/models/guides';
+import type { HomepageAlchPick, HomepageItem } from '#lib/models/homepage.ts';
+import type { CheapestXpGuide, XpMethod } from '#lib/models/guides.ts';
 import {
     alchPerLimit,
     cheapestPerSkill,

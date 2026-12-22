@@ -5,7 +5,7 @@
  * Kept apart from the route so the checks and the email can be tested without a request.
  */
 
-import { FEEDBACK_KINDS, FEEDBACK_LIMITS, type FeedbackKind } from '$lib/constants/feedback';
+import { FEEDBACK_KINDS, FEEDBACK_LIMITS, type FeedbackKind } from '#lib/constants/feedback.ts';
 
 export interface FeedbackSubmission {
     kind: FeedbackKind;

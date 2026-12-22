@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { findXpGuideSkill } from '$lib/constants/guides';
-import { parseSkillGoal } from '$lib/helpers/skill-calculator';
-import { loadCalculatorMethods } from '$lib/services/guide-service.server';
+import { findXpGuideSkill } from '#lib/constants/guides.ts';
+import { parseSkillGoal } from '#lib/helpers/skill-calculator.ts';
+import { loadCalculatorMethods } from '#lib/services/guide-service.server.ts';
 
 export async function load({ params, url, setHeaders }) {
     // The matcher already checked it, so this only narrows the type.

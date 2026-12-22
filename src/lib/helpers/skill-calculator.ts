@@ -1,4 +1,4 @@
-import type { CalculatorMethod } from '$lib/models/calculators';
+import type { CalculatorMethod } from '#lib/models/calculators.ts';
 import { MAX_LEVEL, MAX_XP, levelForXp, xpForLevel } from './xp-table';
 
 /** One end of a goal, as the player entered it: a level, or an exact XP amount. */

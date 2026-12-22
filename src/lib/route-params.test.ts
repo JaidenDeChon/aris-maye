@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import { XP_GUIDE_SKILLS } from '$lib/constants/guides';
-import { match } from './xpSkill';
+import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+import { matchXpSkill as match } from './route-params.ts';
 
 describe('xpSkill matcher', () => {
     it.each(XP_GUIDE_SKILLS.map((skill) => skill.slug))('accepts %s', (slug) => {

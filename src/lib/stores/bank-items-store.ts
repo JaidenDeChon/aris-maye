@@ -1,7 +1,7 @@
 import { persisted } from 'svelte-persisted-store';
-import { LocalStorageStoreNames } from '$lib/constants/enums/local-storage-store-names';
-import type { IGameItem } from '$lib/models/game-item';
-import type { CharacterProfile } from '$lib/models/player-stats';
+import { LocalStorageStoreNames } from '#lib/constants/enums/local-storage-store-names.ts';
+import type { IGameItem } from '#lib/models/game-item.ts';
+import type { CharacterProfile } from '#lib/models/player-stats.ts';
 
 export interface BankItemEntry {
     id: IGameItem['id'];

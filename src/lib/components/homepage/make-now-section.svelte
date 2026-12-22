@@ -1,10 +1,10 @@
 <script lang="ts">
     import HomeBand from './home-band.svelte';
     import HomeItemRow from './home-item-row.svelte';
-    import * as ToggleGroup from '$lib/components/ui/toggle-group';
-    import { HOMEPAGE_MIN_ROI_PROFIT } from '$lib/constants/homepage';
-    import { formatGpShort, formatRoi } from '$lib/helpers/homepage';
-    import type { HomepageItem, HomepageSnapshot } from '$lib/models/homepage';
+    import * as ToggleGroup from '#lib/components/ui/toggle-group/index.ts';
+    import { HOMEPAGE_MIN_ROI_PROFIT } from '#lib/constants/homepage.ts';
+    import { formatGpShort, formatRoi } from '#lib/helpers/homepage.ts';
+    import type { HomepageItem, HomepageSnapshot } from '#lib/models/homepage.ts';
 
     /** The best things to make right now, ranked three ways. */
     const { snapshot, compact = false }: { snapshot: HomepageSnapshot; compact?: boolean } = $props();

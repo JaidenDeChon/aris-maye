@@ -1,9 +1,9 @@
-import { dev } from '$app/environment';
+import { dev } from '$app/env';
 import type { RequestHandler } from '@sveltejs/kit';
 import { Types } from 'mongoose';
-import { decodeIcon } from '$lib/helpers/icon-to-data-uri';
-import { safeWikiUrl } from '$lib/helpers/safe-wiki-url';
-import { OsrsboxItemModel } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
+import { decodeIcon } from '#lib/helpers/icon-to-data-uri.ts';
+import { safeWikiUrl } from '#lib/helpers/safe-wiki-url.ts';
+import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
 
 /** Bounds on one upload, so a single request can't write an unbounded document. */
 const MAX_CREATION_SPECS = 50;
@@ -110,7 +110,7 @@ export const GET: RequestHandler = async ({ url }) => {
 export const POST: RequestHandler = async ({ request }) => {
     if (!dev) return new Response('Not found', { status: 404 });
 
-    let raw: IncomingPayload | null = null;
+    let raw: IncomingPayload;
     try {
         raw = (await request.json()) as IncomingPayload;
     } catch {
@@ -121,7 +121,7 @@ export const POST: RequestHandler = async ({ request }) => {
         const payload = await normalizePayload(raw);
         const saved = await OsrsboxItemModel.findOneAndUpdate({ id: payload.id }, payload, {
             upsert: true,
-            new: true,
+            returnDocument: 'after',
             setDefaultsOnInsert: true,
         })
             .lean<{ _id: Types.ObjectId; id: number }>()
@@ -260,11 +260,13 @@ async function normalizeCreationSpecs(specs: IncomingSpec[]) {
             spec.experienceGranted
                 ?.map((row, rowIndex) => {
                     if (!row?.skillName?.trim()) return null;
+
                     const amount = toNumber(
                         row.experienceAmount,
                         `creationSpecs[${i}].experienceGranted[${rowIndex}]`,
                         true,
                     );
+
                     return amount === null ? null : { skillName: row.skillName.trim(), experienceAmount: amount };
                 })
                 .filter(Boolean) ?? [];

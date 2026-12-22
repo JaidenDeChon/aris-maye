@@ -1,9 +1,9 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import StatTile from '$lib/components/global/stat-tile.svelte';
-    import { formatChange, formatGpShort, formatRoi } from '$lib/helpers/homepage';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import type { HomepageItem, HomepageMarketPulse, HomepageSnapshot } from '$lib/models/homepage';
+    import StatTile from '#lib/components/global/stat-tile.svelte';
+    import { formatChange, formatGpShort, formatRoi } from '#lib/helpers/homepage.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import type { HomepageItem, HomepageMarketPulse, HomepageSnapshot } from '#lib/models/homepage.ts';
 
     /** The headline numbers across the top of the homepage, each linking to its item. */
     const { snapshot, pulse }: { snapshot: HomepageSnapshot; pulse: HomepageMarketPulse | null } = $props();
@@ -83,7 +83,7 @@
         {#each tiles as tile (tile.label)}
             <li class="flex min-w-[11rem] shrink-0 snap-start md:min-w-0">
                 <a
-                    href={resolve(`/items/${tile.item.id}`)}
+                    href={resolve(`items/${tile.item.id}`)}
                     class="min-w-0 flex-1 rounded-md transition-transform motion-safe:hover:-translate-y-0.5"
                 >
                     <StatTile

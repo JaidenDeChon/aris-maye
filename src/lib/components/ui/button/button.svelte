@@ -41,9 +41,9 @@
 
 <script lang="ts">
     /* eslint-disable svelte/no-navigation-without-resolve */
-    import { cn } from '$lib/utils.js';
-    import type { Pathname } from '$app/types';
-    import { resolvePathname } from '$lib/helpers/resolve-pathname';
+    import { cn } from '#lib/utils.js';
+    import type { Path } from '$app/types';
+    import { resolvePathname } from '#lib/helpers/resolve-pathname.ts';
 
     let {
         class: className,
@@ -63,13 +63,13 @@
     <a
         bind:this={ref}
         class={cn(buttonVariants({ variant, size }), className)}
-        href={typeof href === 'string' && !isExternalHref(href) ? resolvePathname(href as Pathname) : href}
+        href={typeof href === 'string' && !isExternalHref(href) ? resolvePathname(href as Path) : href}
         {...restProps}
     >
         {@render children?.()}
     </a>
 {:else}
-    <button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {type} {...restProps}>
-        {@render children?.()}
-    </button>
+    <button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {type} {...restProps}
+        >{@render children?.()}</button
+    >
 {/if}

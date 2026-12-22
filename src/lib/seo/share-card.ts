@@ -1,6 +1,6 @@
-import { skillLabel } from '$lib/helpers/homepage';
-import type { ItemUsedIn } from '$lib/models/item-used-in';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { skillLabel } from '#lib/helpers/homepage.ts';
+import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { hasRecipe, recipeFacts } from './item-facts';
 
 /** A run of text in the card's sentence. `strong` runs are drawn in gold, like "craft, smith" on the homepage card. */

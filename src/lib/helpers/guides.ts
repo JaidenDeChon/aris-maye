@@ -1,7 +1,7 @@
-import { XP_LEVEL_BANDS } from '$lib/constants/guides';
-import type { HomepageAlchPick } from '$lib/models/homepage';
-import type { CalculatorMethod } from '$lib/models/calculators';
-import type { CheapestXpGuide, MarketSummary, XpMethod } from '$lib/models/guides';
+import { XP_LEVEL_BANDS } from '#lib/constants/guides.ts';
+import type { HomepageAlchPick } from '#lib/models/homepage.ts';
+import type { CalculatorMethod } from '#lib/models/calculators.ts';
+import type { CheapestXpGuide, MarketSummary, XpMethod } from '#lib/models/guides.ts';
 
 /** The level range a method belongs to. A missing level counts as 1, and anything past 99 as 99. */
 export function levelBand(level: number | null | undefined): (typeof XP_LEVEL_BANDS)[number] {

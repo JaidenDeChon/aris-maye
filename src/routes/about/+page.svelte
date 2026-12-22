@@ -1,8 +1,8 @@
 <script lang="ts">
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import { aboutSeo } from '$lib/seo/static-page-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import { aboutSeo } from '#lib/seo/static-page-seo.ts';
     import { Pencil } from 'lucide-svelte';
 
     const credits = [

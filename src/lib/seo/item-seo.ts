@@ -1,5 +1,5 @@
-import { EMPTY_USED_IN, type ItemUsedIn } from '$lib/models/item-used-in';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { EMPTY_USED_IN, type ItemUsedIn } from '#lib/models/item-used-in.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { DESCRIPTION_MAX, TITLE_MAX, firstThatFits } from './fit-text';
 import { hasRecipe, recipeFacts } from './item-facts';
 import type { PageSeo } from './page-seo';

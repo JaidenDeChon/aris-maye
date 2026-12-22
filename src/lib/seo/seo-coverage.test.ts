@@ -15,14 +15,14 @@ describe('SEO coverage', () => {
     // provides one.
     it.each(pages)('%s renders SeoHead', (page) => {
         const source = readFileSync(join(routesDir, page), 'utf8');
-        expect(source).toContain("import SeoHead from '$lib/components/global/seo-head.svelte'");
+        expect(source).toContain("import SeoHead from '#lib/components/global/seo-head.svelte'");
         expect(source).toMatch(/<SeoHead\s/);
     });
 
     // Without it, a 404 has no <title> at all now that the layout doesn't set one.
     it('gives the error page a noindex SeoHead', () => {
         const source = readFileSync(join(routesDir, '+error.svelte'), 'utf8');
-        expect(source).toContain("import SeoHead from '$lib/components/global/seo-head.svelte'");
+        expect(source).toContain("import SeoHead from '#lib/components/global/seo-head.svelte'");
         expect(source).toMatch(/<SeoHead\s/);
         expect(source).toContain("robots: 'noindex'");
     });

@@ -1,6 +1,6 @@
 import { persisted } from 'svelte-persisted-store';
-import { LocalStorageStoreNames } from '$lib/constants/enums/local-storage-store-names';
-import type { Outfit } from '$lib/transmog/outfit';
+import { LocalStorageStoreNames } from '#lib/constants/enums/local-storage-store-names.ts';
+import type { Outfit } from '#lib/transmog/outfit.ts';
 
 export interface SavedOutfit {
     id: string;

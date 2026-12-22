@@ -1,9 +1,9 @@
 <script lang="ts">
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import * as ToggleGroup from '$lib/components/ui/toggle-group';
-    import { clampPoint, type GoalPoint } from '$lib/helpers/skill-calculator';
-    import { MAX_LEVEL, MAX_XP, levelForXp, xpForLevel } from '$lib/helpers/xp-table';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import * as ToggleGroup from '#lib/components/ui/toggle-group/index.ts';
+    import { clampPoint, type GoalPoint } from '#lib/helpers/skill-calculator.ts';
+    import { MAX_LEVEL, MAX_XP, levelForXp, xpForLevel } from '#lib/helpers/xp-table.ts';
 
     /** One end of a skill goal: a level or an exact XP amount, with a switch between the two. */
     interface GoalInputProps {

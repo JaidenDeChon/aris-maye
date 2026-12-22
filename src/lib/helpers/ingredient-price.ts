@@ -7,8 +7,8 @@
  * "Oak seedling (w)" carries `cost: 1`, and spending that made saplings look like a
  * 31,500% return.
  */
-import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '$lib/constants/alchemy';
-import type { IOsrsboxItem } from '$lib/models/osrsbox-db-item';
+import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '#lib/constants/alchemy.ts';
+import type { IOsrsboxItem } from '#lib/models/osrsbox-db-item.ts';
 
 /**
  * Items that *are* money, so their `cost` is a literal gp price rather than a valuation.

@@ -1,6 +1,6 @@
 import type { RequestHandler } from '@sveltejs/kit';
-import { decodeIcon } from '$lib/helpers/icon-to-data-uri';
-import { OsrsboxItemModel } from '$lib/models/mongo-schemas/osrsbox-db-item-schema';
+import { decodeIcon } from '#lib/helpers/icon-to-data-uri.ts';
+import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
 
 /**
  * An item's icon as an image file, for lists too long to inline every icon as a data URI (the
