@@ -37,33 +37,33 @@
     }
 
     const primaryMenuItems: Item[] = [
-        { title: 'Home', url: '/', icon: Home },
-        { title: 'Browse items', url: '/items', icon: Sword },
+        { title: 'Home', url: '', icon: Home },
+        { title: 'Browse items', url: 'items', icon: Sword },
         {
             title: '3D Dressing room',
-            url: '/transmog-dressing-room',
+            url: 'transmog-dressing-room',
             icon: Shirt,
         },
         {
             title: 'My characters',
-            url: '/my-character',
+            url: 'my-character',
             icon: User,
         },
         {
             title: 'Favorites',
-            url: '/favorites',
+            url: 'favorites',
             icon: Heart,
         },
         {
             title: 'Hidden',
-            url: '/hidden',
+            url: 'hidden',
             icon: EyeOff,
         },
     ];
 
     const skills: Item[] = skillTreePages.map((skill) => ({
         title: skill.title,
-        url: `/items/${skill.slug}`,
+        url: `items/${skill.slug}`,
         iconString: skill.icon,
     }));
 
@@ -134,12 +134,12 @@
                             <a
                                 href={resolvePathname(item.url)}
                                 {...props}
-                                aria-current={isCurrent(item.url) ? 'page' : undefined}
+                                aria-current={isCurrent(`/${item.url}`) ? 'page' : undefined}
                             >
                                 <item.icon aria-hidden="true" />
                                 <span>{item.title}</span>
                                 <span class="ml-auto inline-flex items-center gap-2">
-                                    {#if isCurrent(item.url)}
+                                    {#if isCurrent(`/${item.url}`)}
                                         {@render activeRouteIndicator()}
                                     {/if}
                                     {#if item.title === 'Favorites' && favoritesCount > 0}
@@ -183,7 +183,7 @@
                             <a
                                 href={resolvePathname(skill.url)}
                                 {...props}
-                                aria-current={isCurrent(skill.url, false) ? 'page' : undefined}
+                                aria-current={isCurrent(`/${skill.url}`, false) ? 'page' : undefined}
                             >
                                 {#if skill.icon}
                                     <skill.icon aria-hidden="true" />
@@ -191,7 +191,7 @@
                                     <img src={skill.iconString} alt="" class="w-4 h-4" />
                                 {/if}
                                 <span>{skill.title}</span>
-                                {#if isCurrent(skill.url, false)}
+                                {#if isCurrent(`/${skill.url}`, false)}
                                     {@render activeRouteIndicator()}
                                 {/if}
                             </a>

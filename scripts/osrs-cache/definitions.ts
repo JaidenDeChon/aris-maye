@@ -6,7 +6,7 @@
  * Each is a port of the matching RuneLite loader in net.runelite.cache.definitions.loaders, trimmed
  * to the fields a worn player model uses.
  */
-import { Buffer } from './buffer';
+import { Buffer } from './buffer.ts';
 
 export interface KitDefinition {
     id: number;

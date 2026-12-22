@@ -40,7 +40,10 @@ export function normalizeSort(value: string | null | undefined, profitEnabled: b
     return PROFIT_SORT_VALUES.includes(resolved) && profitEnabled ? resolved : 'desc';
 }
 
-export function parseItemsView(params: URLSearchParams): ItemsView | null {
+/** What these helpers read: `URLSearchParams`, or SvelteKit's read-only `page.url.searchParams`. */
+type ReadableSearchParams = Omit<URLSearchParams, 'append' | 'delete' | 'set' | 'sort'>;
+
+export function parseItemsView(params: ReadableSearchParams): ItemsView | null {
     if (!VIEW_KEYS.some((key) => params.has(key))) return null;
     const filter = params.get('filter');
     const profit = params.get('profit') === '1';
@@ -51,8 +54,8 @@ export function parseItemsView(params: URLSearchParams): ItemsView | null {
     };
 }
 
-export function applyItemsView(params: URLSearchParams, view: ItemsView): URLSearchParams {
-    const next = new URLSearchParams(params);
+export function applyItemsView(params: ReadableSearchParams, view: ItemsView): URLSearchParams {
+    const next = new URLSearchParams(params.toString());
     for (const key of VIEW_KEYS) next.delete(key);
     if (view.filter !== DEFAULT_ITEMS_VIEW.filter) next.append('filter', view.filter);
     if (view.sort !== DEFAULT_ITEMS_VIEW.sort) next.append('sort', view.sort);
@@ -60,7 +63,7 @@ export function applyItemsView(params: URLSearchParams, view: ItemsView): URLSea
     return next;
 }
 
-export function itemsViewPath(pathname: string, params: URLSearchParams, view: ItemsView): string {
+export function itemsViewPath(pathname: string, params: ReadableSearchParams, view: ItemsView): string {
     const query = applyItemsView(params, view).toString();
     return query ? `${pathname}?${query}` : pathname;
 }

@@ -10,8 +10,8 @@
  * output that already matches the newest cache, otherwise downloads that cache and regenerates,
  * and falls back to the last good output if OpenRS2 can't be reached.
  */
-import { closeGaps } from './close-gaps';
-import { TRANSMOG_STANCES } from './paths';
+import { closeGaps } from './close-gaps.ts';
+import { TRANSMOG_STANCES } from './paths.ts';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,8 +27,8 @@ import {
     type ModelFile,
     type PackedItem,
     type TransmogManifest,
-} from '../../src/lib/osrs-model/types';
-import { DiskCache, downloadDiskCache, latestOsrsCache, type CacheSource } from '../osrs-cache/cache';
+} from '../../src/lib/osrs-model/types.ts';
+import { DiskCache, downloadDiskCache, latestOsrsCache, type CacheSource } from '../osrs-cache/cache.ts';
 import {
     decodeFrame,
     decodeFramemap,
@@ -43,7 +43,7 @@ import {
     type ItemDefinition,
     type KitDefinition,
     type ModelDefinition,
-} from '../osrs-cache/definitions';
+} from '../osrs-cache/definitions.ts';
 
 const INDEX_FRAMES = 0;
 const INDEX_FRAMEMAPS = 1;

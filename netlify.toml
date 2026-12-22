@@ -2,7 +2,7 @@
   # Bun only, from bun.lock. `--frozen-lockfile` fails the deploy if package.json and bun.lock
   # disagree, so a deploy installs exactly what was reviewed. BUN_VERSION matches the Bun that
   # wrote the lockfile. See docs/security/security-standard.md §8.1.
-  environment = { NODE_VERSION = "20", BUN_VERSION = "1.4.5" }
+  environment = { NODE_VERSION = "22", BUN_VERSION = "1.4.5" }
   command = "bun install --frozen-lockfile && bun run build"
   publish = "build"
 

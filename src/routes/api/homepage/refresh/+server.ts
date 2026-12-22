@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { HOMEPAGE_REFRESH_TOKEN } from '$app/env/private';
-import { error, json, type RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
 import { GUIDE_KEYS, type GuideKey } from '#lib/constants/guides.ts';
 import { refreshCalculatorSnapshot, refreshGuideSnapshot } from '#lib/services/guide-service.server.ts';
 import { refreshHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
@@ -28,14 +28,14 @@ export const POST: RequestHandler = async ({ request, url }) => {
     const target = url.searchParams.get('target') ?? 'homepage';
     if (target === 'homepage') {
         const [ge, ironman] = await Promise.all([refreshHomepageSnapshot(false), refreshHomepageSnapshot(true)]);
-        return json({ ok: true, target, computedAt: { ge: ge.computedAt, ironman: ironman.computedAt } });
+        return Response.json({ ok: true, target, computedAt: { ge: ge.computedAt, ironman: ironman.computedAt } });
     }
     if (target === 'calculators') {
         const snapshot = await refreshCalculatorSnapshot();
-        return json({ ok: true, target, computedAt: snapshot.computedAt });
+        return Response.json({ ok: true, target, computedAt: snapshot.computedAt });
     }
     if (!GUIDE_KEYS.includes(target as GuideKey)) error(400, `Unknown refresh target "${target}".`);
 
     const snapshot = await refreshGuideSnapshot(target as GuideKey);
-    return json({ ok: true, target, computedAt: snapshot.computedAt });
+    return Response.json({ ok: true, target, computedAt: snapshot.computedAt });
 };

@@ -13,7 +13,7 @@ import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, re
 import { join } from 'node:path';
 import { gunzipSync, inflateRawSync } from 'node:zlib';
 import Bunzip from 'seek-bzip';
-import { Buffer } from './buffer';
+import { Buffer } from './buffer.ts';
 
 const ARCHIVE = 'https://archive.openrs2.org';
 

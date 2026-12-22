@@ -1,10 +1,10 @@
 import type { Handle } from '@sveltejs/kit/hooks';
-import { env } from '$env/dynamic/private';
-import { startMongo } from '$db/mongo.server';
+import * as env from '$app/env/private';
+import { startMongo } from '#db/mongo.server.ts';
 import { noindexHeaderFor } from '#lib/seo/robots.ts';
 import { withSecurityHeaders } from '#lib/server/security-headers.ts';
 
-// Establish MongoDB connection. `$env/dynamic/private` is read at run time, so the credentials
+// Establish MongoDB connection. `$app/env/private` is read at run time, so the credentials
 // are never compiled into a bundle.
 await startMongo(env).then(() => console.info('MongoDB connection established.'));
 

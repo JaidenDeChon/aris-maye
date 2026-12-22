@@ -1,4 +1,4 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
+import { type RequestHandler } from '@sveltejs/kit';
 import { getGuideStatus } from '#lib/services/guide-service.server.ts';
 import { getHomepageStatus } from '#lib/services/homepage-service.server.ts';
 
@@ -8,5 +8,5 @@ import { getHomepageStatus } from '#lib/services/homepage-service.server.ts';
  */
 export const GET: RequestHandler = async () => {
     const [homepage, guides] = await Promise.all([getHomepageStatus(), getGuideStatus()]);
-    return json({ ...homepage, guides });
+    return Response.json({ ...homepage, guides });
 };

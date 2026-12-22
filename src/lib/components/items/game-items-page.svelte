@@ -425,7 +425,12 @@
     // Runs only when the reader picks a page in the pagination widget, never when this component
     // resets currentPage itself, so only real pagination adds to the browser's history.
     function handlePaginationPageChange(nextPage: number) {
-        if (page.state.itemsPage !== nextPage) goto('', { shallow: true, state: { itemsPage: nextPage } });
+        if (page.state.itemsPage !== nextPage) {
+            // A new history entry for the same address (the address bar's own, so already resolved);
+            // only page.state changes.
+            // eslint-disable-next-line svelte/no-navigation-without-resolve
+            goto(addressBarUrl().href, { shallow: true, state: { itemsPage: nextPage } });
+        }
         window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
