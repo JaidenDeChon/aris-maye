@@ -451,7 +451,9 @@
             if (parsed && typeof parsed === 'object') return parsed as Record<string, unknown>;
             throw new Error('must be an object');
         } catch (error) {
-            throw new Error(`Invalid JSON for ${fieldName}${error instanceof Error ? `: ${error.message}` : ''}`);
+            throw new Error(`Invalid JSON for ${fieldName}${error instanceof Error ? `: ${error.message}` : ''}`, {
+                cause: error,
+            });
         }
     }
 

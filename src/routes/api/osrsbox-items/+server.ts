@@ -110,7 +110,7 @@ export const GET: RequestHandler = async ({ url }) => {
 export const POST: RequestHandler = async ({ request }) => {
     if (!dev) return new Response('Not found', { status: 404 });
 
-    let raw: IncomingPayload | null = null;
+    let raw: IncomingPayload;
     try {
         raw = (await request.json()) as IncomingPayload;
     } catch {
@@ -121,7 +121,7 @@ export const POST: RequestHandler = async ({ request }) => {
         const payload = await normalizePayload(raw);
         const saved = await OsrsboxItemModel.findOneAndUpdate({ id: payload.id }, payload, {
             upsert: true,
-            new: true,
+            returnDocument: 'after',
             setDefaultsOnInsert: true,
         })
             .lean<{ _id: Types.ObjectId; id: number }>()
