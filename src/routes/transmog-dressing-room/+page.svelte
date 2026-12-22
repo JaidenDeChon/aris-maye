@@ -1,5 +1,19 @@
 <script lang="ts">
-    import { Download, Hand, Link, Maximize2, Minimize2, Palette, RotateCcw, Search, Shirt } from 'lucide-svelte';
+    import {
+        ChevronLeft,
+        ChevronRight,
+        Download,
+        Hand,
+        Link,
+        Maximize2,
+        Minimize2,
+        Palette,
+        Pause,
+        Play,
+        RotateCcw,
+        Search,
+        Shirt,
+    } from 'lucide-svelte';
     import { onMount, untrack } from 'svelte';
     import { toast } from 'svelte-sonner';
     import { replaceState } from '$app/navigation';
@@ -29,6 +43,7 @@
         idleFor,
         isEmptyOutfit,
         outfitParams,
+        SLOTS,
         unequip,
         validateOutfit,
         type Outfit,
@@ -44,8 +59,11 @@
     let textures = $state.raw<Map<number, Texture>>(new Map());
     let selectedSlot = $state<number | null>(null);
     let viewer: TransmogViewer | undefined = $state();
+    /** Holds the idle animation still (WCAG 2.2.2). Starts still for people who ask for less motion. */
+    let paused = $state(false);
 
     onMount(() => {
+        paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         loadTransmogData()
             .then((loaded) => {
                 transmog = loaded;
@@ -150,11 +168,83 @@
     // The closing tag is split so it doesn't end this component's own <script> block.
     const structuredDataTag = `<script type="application/ld+json">${structuredData}</` + 'script>';
 
+    /** The outfit in words, for screen readers, since the 3D view is a picture (WCAG 1.1.1). */
+    const outfitDescription = $derived.by(() => {
+        if (!transmog) return '';
+        const items = transmog.items;
+        const worn = SLOTS.flatMap((slot) => {
+            const id = outfit.equipment[slot.id];
+            const item = id === undefined ? undefined : items.get(id);
+            return item ? [`${item.name} (${slot.label.toLowerCase()})`] : [];
+        });
+        const body = outfit.gender === 'female' ? 'Female' : 'Male';
+        return worn.length ? `${body} character wearing ${worn.join(', ')}.` : `${body} character wearing nothing.`;
+    });
+
+    /**
+     * Arrow keys, Home and End move the choice in a tab list or radio group and focus it, as the
+     * ARIA patterns expect. Each control's id is `${idPrefix}-${value}`.
+     */
+    function moveChoice<T extends string>(
+        event: KeyboardEvent,
+        values: readonly T[],
+        current: T,
+        idPrefix: string,
+        set: (value: T) => void,
+    ): void {
+        const index = values.indexOf(current);
+        const last = values.length - 1;
+        const next =
+            event.key === 'ArrowRight' || event.key === 'ArrowDown'
+                ? index === last
+                    ? 0
+                    : index + 1
+                : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+                  ? index === 0
+                      ? last
+                      : index - 1
+                  : event.key === 'Home'
+                    ? 0
+                    : event.key === 'End'
+                      ? last
+                      : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        set(values[next]);
+        document.getElementById(`${idPrefix}-${values[next]}`)?.focus();
+    }
+
+    /** Keeps Tab inside the enlarged view, since it covers the page behind it (WCAG 2.4.11). */
+    let expandedPanel: HTMLDivElement | undefined = $state();
+    function trapFocus(event: KeyboardEvent): void {
+        if (!expanded || event.key !== 'Tab' || !expandedPanel) return;
+        const focusable = [
+            ...expandedPanel.querySelectorAll<HTMLElement>(
+                'button:not([disabled]):not([tabindex="-1"]), [tabindex="0"], a[href]',
+            ),
+        ];
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
+
     const viewerActions = [
         { label: 'Reset view', icon: RotateCcw, run: () => viewer?.resetView() },
         { label: 'Download image', icon: Download, run: download },
         { label: 'Copy link', icon: Link, run: copyLink },
     ];
+
+    const turnControls = [
+        { label: 'Turn left', icon: ChevronLeft, direction: -1 },
+        { label: 'Turn right', icon: ChevronRight, direction: 1 },
+    ] as const;
 
     const finders = [
         { value: 'search', label: 'Search', icon: Search },
@@ -194,7 +284,12 @@
         disabled={isEmptyOutfit(outfit)}
         onclick={() => (outfit = { ...EMPTY_OUTFIT, gender: outfit.gender })}
     >
-        <img src={slotSprite('removeAll')} alt="" class="h-[22px] w-[29px] [image-rendering:pixelated]" />
+        <img
+            src={slotSprite('removeAll')}
+            alt=""
+            aria-hidden="true"
+            class="h-[22px] w-[29px] [image-rendering:pixelated]"
+        />
         Remove all
     </Button>
 {/snippet}
@@ -214,8 +309,10 @@
         answer="Try on any outfit in OSRS, in 3D, in the Django Dressing Room."
     />
 
+    <!-- Stays in the page, so screen readers hear the loading message change. -->
+    <p class="sr-only" role="status">{!loadError && !transmog ? 'Loading the outfit viewer…' : ''}</p>
     {#if loadError}
-        <div class="rounded-md border bg-muted/20 p-6 text-sm text-muted-foreground">
+        <div class="rounded-md border bg-muted/20 p-6 text-sm text-muted-foreground" role="alert">
             The outfit data isn't available right now. Please try again later.
         </div>
     {:else if !transmog}
@@ -247,10 +344,16 @@
                         onclick={() => (expanded = false)}
                     ></button>
                 {/if}
+                <!-- Enlarged, it covers the page like a dialog, so it acts like one. -->
                 <div
+                    bind:this={expandedPanel}
                     class={expanded
                         ? 'fixed inset-4 z-50 overflow-hidden rounded-lg border bg-background shadow-2xl md:inset-10'
                         : 'absolute inset-0'}
+                    role={expanded ? 'dialog' : undefined}
+                    aria-modal={expanded ? 'true' : undefined}
+                    aria-label={expanded ? 'Character view' : undefined}
+                    onkeydown={trapFocus}
                 >
                     <TransmogViewer
                         bind:this={viewer}
@@ -259,6 +362,8 @@
                         {textures}
                         idle={idleFor(outfit, transmog.manifest.stances)}
                         scale={expanded ? 1 : 0.8}
+                        {paused}
+                        description={outfitDescription}
                         class="h-full rounded-md bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.10),transparent_70%)]"
                     />
                     <div
@@ -271,10 +376,20 @@
                                 {#snippet children(props)}
                                     <button
                                         {...props}
+                                        id="body-{option.value}"
                                         type="button"
                                         role="radio"
                                         aria-checked={outfit.gender === option.value}
                                         aria-label={option.label}
+                                        tabindex={outfit.gender === option.value ? 0 : -1}
+                                        onkeydown={(event) =>
+                                            moveChoice(
+                                                event,
+                                                genders.map((g) => g.value),
+                                                outfit.gender,
+                                                'body',
+                                                setGender,
+                                            )}
                                         class="flex h-full w-7 items-center justify-center rounded-sm transition-colors {outfit.gender ===
                                         option.value
                                             ? 'bg-primary text-primary-foreground'
@@ -287,7 +402,7 @@
                             </WithTooltip>
                         {/each}
                     </div>
-                    <div class="absolute top-2 right-2 flex gap-1" role="toolbar" aria-label="Outfit actions">
+                    <div class="absolute top-2 right-2 flex gap-1" role="group" aria-label="Outfit actions">
                         {#each viewerActions as action (action.label)}
                             <WithTooltip label={action.label} side="bottom">
                                 {#snippet children(props)}
@@ -298,11 +413,28 @@
                                         aria-label={action.label}
                                         onclick={action.run}
                                     >
-                                        <action.icon class="size-4" />
+                                        <action.icon class="size-4" aria-hidden="true" />
                                     </Button>
                                 {/snippet}
                             </WithTooltip>
                         {/each}
+                        <WithTooltip label={paused ? 'Play animation' : 'Pause animation'} side="bottom">
+                            {#snippet children(props)}
+                                <Button
+                                    {...props}
+                                    variant="outline"
+                                    class="size-8 bg-background/80 p-0 backdrop-blur"
+                                    aria-label={paused ? 'Play animation' : 'Pause animation'}
+                                    onclick={() => (paused = !paused)}
+                                >
+                                    {#if paused}
+                                        <Play class="size-4" aria-hidden="true" />
+                                    {:else}
+                                        <Pause class="size-4" aria-hidden="true" />
+                                    {/if}
+                                </Button>
+                            {/snippet}
+                        </WithTooltip>
                         <WithTooltip label={expanded ? 'Shrink' : 'Enlarge'} side="bottom">
                             {#snippet children(props)}
                                 <Button
@@ -314,13 +446,35 @@
                                     onclick={() => (expanded = !expanded)}
                                 >
                                     {#if expanded}
-                                        <Minimize2 class="size-4" />
+                                        <Minimize2 class="size-4" aria-hidden="true" />
                                     {:else}
-                                        <Maximize2 class="size-4" />
+                                        <Maximize2 class="size-4" aria-hidden="true" />
                                     {/if}
                                 </Button>
                             {/snippet}
                         </WithTooltip>
+                    </div>
+                    <!-- Turning without a drag (WCAG 2.5.7), as the arrow keys do. -->
+                    <div
+                        class="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1"
+                        role="group"
+                        aria-label="Turn the character"
+                    >
+                        {#each turnControls as control (control.label)}
+                            <WithTooltip label={control.label}>
+                                {#snippet children(props)}
+                                    <Button
+                                        {...props}
+                                        variant="outline"
+                                        class="size-8 bg-background/80 p-0 backdrop-blur"
+                                        aria-label={control.label}
+                                        onclick={() => viewer?.turn(control.direction)}
+                                    >
+                                        <control.icon class="size-4" aria-hidden="true" />
+                                    </Button>
+                                {/snippet}
+                            </WithTooltip>
+                        {/each}
                     </div>
                 </div>
             </div>
@@ -337,22 +491,37 @@
                 >
                     {#each characterTabs as tab (tab.value)}
                         <button
+                            id="character-tab-{tab.value}"
                             type="button"
                             role="tab"
                             aria-selected={characterTab === tab.value}
                             aria-controls="character-panel"
-                            class="flex items-center justify-center gap-1.5 rounded px-3 text-sm transition-colors {characterTab ===
+                            tabindex={characterTab === tab.value ? 0 : -1}
+                            onkeydown={(event) =>
+                                moveChoice(
+                                    event,
+                                    characterTabs.map((t) => t.value),
+                                    characterTab,
+                                    'character-tab',
+                                    (value) => (characterTab = value),
+                                )}
+                            class="flex items-center justify-center gap-1.5 rounded-md px-3 text-sm transition-colors {characterTab ===
                             tab.value
                                 ? 'bg-primary text-primary-foreground'
                                 : 'text-muted-foreground hover:text-foreground'}"
                             onclick={() => (characterTab = tab.value)}
                         >
-                            <tab.icon class="size-4" />
+                            <tab.icon class="size-4" aria-hidden="true" />
                             {tab.label}
                         </button>
                     {/each}
                 </div>
-                <div id="character-panel" role="tabpanel" class="hidden flex-1 flex-col gap-3 md:flex">
+                <div
+                    id="character-panel"
+                    role="tabpanel"
+                    aria-labelledby="character-tab-{characterTab}"
+                    class="hidden flex-1 flex-col gap-3 md:flex"
+                >
                     {#if characterTab === 'equipment'}
                         <div class="flex flex-1 items-center justify-center">
                             <EquipmentSlots
@@ -374,7 +543,7 @@
                                             type="button"
                                             class="flex aspect-square items-center justify-center rounded-sm border bg-muted/30 hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
                                             aria-label={emote.label}
-                                            onclick={() => viewer?.playEmote(emote.key)}
+                                            onclick={() => viewer?.playEmote(emote.key, emote.label)}
                                         >
                                             <img
                                                 src={emoteIcon(emote.key)}
@@ -393,11 +562,12 @@
 
                 <div class="flex gap-2 md:hidden">
                     <select
-                        class="h-9 min-w-0 flex-1 rounded-md border bg-background px-3 text-sm"
+                        class="h-9 min-w-0 flex-1 rounded-md border border-input bg-background px-3 text-sm"
                         aria-label="Play an emote"
                         onchange={(event) => {
                             const key = event.currentTarget.value;
-                            if (key) viewer?.playEmote(key);
+                            const emote = EMOTES.find((e) => e.key === key);
+                            if (emote) viewer?.playEmote(emote.key, emote.label);
                             event.currentTarget.value = '';
                         }}
                     >
@@ -426,22 +596,32 @@
                 <div class="grid h-9 grid-cols-2 rounded-md border p-0.5" role="tablist" aria-label="Find items">
                     {#each finders as finder (finder.value)}
                         <button
+                            id="finder-tab-{finder.value}"
                             type="button"
                             role="tab"
                             aria-selected={finderMode === finder.value}
                             aria-controls="finder-panel"
-                            class="flex items-center justify-center gap-1.5 rounded px-3 text-sm transition-colors {finderMode ===
+                            tabindex={finderMode === finder.value ? 0 : -1}
+                            onkeydown={(event) =>
+                                moveChoice(
+                                    event,
+                                    finders.map((f) => f.value),
+                                    finderMode,
+                                    'finder-tab',
+                                    (value) => (finderMode = value),
+                                )}
+                            class="flex items-center justify-center gap-1.5 rounded-md px-3 text-sm transition-colors {finderMode ===
                             finder.value
                                 ? 'bg-primary text-primary-foreground'
                                 : 'text-muted-foreground hover:text-foreground'}"
                             onclick={() => (finderMode = finder.value)}
                         >
-                            <finder.icon class="size-4" />
+                            <finder.icon class="size-4" aria-hidden="true" />
                             {finder.label}
                         </button>
                     {/each}
                 </div>
-                <div id="finder-panel" role="tabpanel" class="min-h-0 flex-1">
+                <div id="finder-panel" role="tabpanel" aria-labelledby="finder-tab-{finderMode}" class="min-h-0 flex-1">
                     {#if finderMode === 'search'}
                         <ItemPicker
                             itemList={transmog.itemList}
@@ -486,9 +666,10 @@
             About the OSRS 3D outfit viewer
         </h2>
         <p>
-            The Django Dressing Room is a free 3D outfit viewer for Old School RuneScape. Pick any wearable item in
-            the game, from a bronze full helm to rare boss drops, and see it on your character straight away. Drag
-            the model, or use the arrow keys, to turn your character and check your fashionscape from every side.
+            The Django Dressing Room is a free 3D outfit viewer for Old School RuneScape. Pick any wearable item in the
+            game, from a bronze full helm to rare boss drops, and see it on your character straight away. Drag the
+            model, use the arrow keys or the turn buttons, to turn your character and check your fashionscape from every
+            side.
         </p>
         <p>
             Models, textures and emotes come from game files. Switch between body types, play emotes like Wave and
@@ -523,7 +704,7 @@
             </div>
             <div>
                 <dt class="font-medium text-foreground">Does it work on a phone?</dt>
-                <dd>Yes. Drag the model with your finger to turn it.</dd>
+                <dd>Yes. Drag the model with your finger, or tap the turn buttons, to turn it.</dd>
             </div>
         </dl>
     </section>
@@ -537,26 +718,26 @@
                 href="https://archive.openrs2.org"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">OpenRS2 Archive</a
+                target="_blank">OpenRS2 Archive<span class="sr-only"> (opens in a new tab)</span></a
             >. Colour matches come from
             <a
                 href="https://scape.fashion"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">scape.fashion</a
+                target="_blank">scape.fashion<span class="sr-only"> (opens in a new tab)</span></a
             >'s API. Weapon stances come from
             <a
                 href="https://github.com/geheur/weapon-animation-replacer"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">Weapon Animation Replacer</a
+                target="_blank">Weapon Animation Replacer<span class="sr-only"> (opens in a new tab)</span></a
             >
             and
             <a
                 href="https://github.com/AlterRSPS/Alter"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">Alter</a
+                target="_blank">Alter<span class="sr-only"> (opens in a new tab)</span></a
             >.
         </p>
         <p>

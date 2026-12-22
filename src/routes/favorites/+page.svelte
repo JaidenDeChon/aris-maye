@@ -33,8 +33,11 @@
 <div>
     <PageTitle class="mb-4">Favorites</PageTitle>
 
+    <!-- The skeleton cards say nothing on their own, so this announces the wait. -->
+    <p class="sr-only" role="status">{loading ? 'Loading favorites…' : ''}</p>
+
     {#if loading}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" aria-hidden="true">
             {#each Array.from({ length: 5 }, (_, i) => i) as index (index)}
                 <ItemCard {loading} />
             {/each}
@@ -44,10 +47,10 @@
             No favorites yet. Add items to your favorites to see them here.
         </div>
     {:else}
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <ul class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {#each completeFavorites as item (item.id)}
-                <ItemCard {item} linkToItemPage allowHide={false} allowFavorite={true} />
+                <li class="min-w-0"><ItemCard {item} linkToItemPage allowHide={false} allowFavorite={true} /></li>
             {/each}
-        </div>
+        </ul>
     {/if}
 </div>

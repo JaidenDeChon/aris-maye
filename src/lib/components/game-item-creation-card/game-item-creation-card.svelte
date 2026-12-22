@@ -59,13 +59,14 @@
 
 <Card.Root class={rootClass} aria-busy={loading || refreshing}>
     {#if loading}
+        <p class="sr-only">Loading recipe tree…</p>
         <Skeleton class="w-48 max-w-full h-5 ml-5 mt-8 mb-2" />
         <Skeleton class="w-60 max-w-full h-3 ml-5 mt-4 mb-2" />
         <Skeleton class="mx-5 mt-5 h-80" />
     {:else}
         <!-- Header -->
         <Card.Header>
-            <Card.Title class="text-xl">Recipe tree</Card.Title>
+            <Card.Title level={2} class="text-xl">Recipe tree</Card.Title>
             {#if refreshing}
                 <Card.Description>Updating…</Card.Description>
             {/if}

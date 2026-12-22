@@ -194,7 +194,7 @@
 
 <section class="flex flex-col gap-2">
     <div>
-        <h4 class="text-sm font-semibold">Skills and XP</h4>
+        <h3 class="text-sm font-semibold">Skills and XP</h3>
         <p class="text-xs text-muted-foreground">
             For making it from scratch, including any ingredients you make along the way.
         </p>
@@ -218,7 +218,7 @@
                             {row.level ? `Needs level ${row.level}` : 'No level needed'}
                         </p>
                     </div>
-                    <p class="text-sm font-semibold text-primary tabular-nums whitespace-nowrap">
+                    <p class="text-sm font-semibold text-brand tabular-nums whitespace-nowrap">
                         {formatXp(row.totalXp)} XP
                     </p>
                 </li>

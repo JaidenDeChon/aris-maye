@@ -267,6 +267,9 @@
         onCreated = () => {},
     }: { trigger?: TriggerSnippet; triggerClass?: string; onCreated?: () => void } = $props();
 
+    // Prefix for ids built per row, so labels in the repeated rows point at their own inputs.
+    const uid = $props.id();
+
     let open = $state(false);
     let isSubmitting = $state(false);
     let isLookupLoading = $state(false);
@@ -956,7 +959,7 @@
         })}
     {:else}
         <Dialog.Trigger class={triggerClass}>
-            <Upload class="size-4" />
+            <Upload class="size-4" aria-hidden="true" />
             <span class="ml-2">Add or update item</span>
         </Dialog.Trigger>
     {/if}
@@ -964,7 +967,7 @@
     <Dialog.Content class="max-w-5xl w-[95vw]">
         <Dialog.Header>
             <Dialog.Title class="flex items-center gap-2">
-                <Upload class="size-4" />
+                <Upload class="size-4" aria-hidden="true" />
                 Add or update item
             </Dialog.Title>
             <Dialog.Description>Provide the full OSRSBox schema fields so we can store the item.</Dialog.Description>
@@ -993,7 +996,7 @@
                                     disabled={isAnyLookupLoading}
                                     aria-label="Lookup by ID on OSRS Wiki"
                                 >
-                                    <Search class="size-4" />
+                                    <Search class="size-4" aria-hidden="true" />
                                 </Button>
                                 <Button
                                     type="button"
@@ -1003,7 +1006,7 @@
                                     disabled={isAnyLookupLoading}
                                     aria-label="Load by ID from database"
                                 >
-                                    <Database class="size-4" />
+                                    <Database class="size-4" aria-hidden="true" />
                                 </Button>
                             </div>
                         </div>
@@ -1019,7 +1022,7 @@
                                     disabled={isAnyLookupLoading}
                                     aria-label="Lookup by name on OSRS Wiki"
                                 >
-                                    <Search class="size-4" />
+                                    <Search class="size-4" aria-hidden="true" />
                                 </Button>
                                 <Button
                                     type="button"
@@ -1029,17 +1032,24 @@
                                     disabled={isAnyLookupLoading}
                                     aria-label="Load by name from database"
                                 >
-                                    <Database class="size-4" />
+                                    <Database class="size-4" aria-hidden="true" />
                                 </Button>
                             </div>
                         </div>
                         <div>
                             <Label for="last-updated">Last updated *</Label>
-                            <Input id="last-updated" type="text" bind:value={formData.last_updated} />
-                            <p class="text-[11px] text-muted-foreground mt-1">Defaults to now; keep ISO format.</p>
+                            <Input
+                                id="last-updated"
+                                type="text"
+                                aria-describedby="last-updated-hint"
+                                bind:value={formData.last_updated}
+                            />
+                            <p id="last-updated-hint" class="text-[11px] text-muted-foreground mt-1">
+                                Defaults to now; keep ISO format.
+                            </p>
                         </div>
                         <div>
-                            <Label for="release-date">Release date</Label>
+                            <Label for="release-date">Release date<span class="sr-only"> (YYYY-MM-DD)</span></Label>
                             <Input
                                 id="release-date"
                                 type="text"
@@ -1183,15 +1193,21 @@
 
                 <section class="space-y-4">
                     <div class="flex flex-wrap items-center gap-2">
-                        <Label class="text-base font-semibold">Icon *</Label>
+                        <Label for="{uid}-icon-file" class="text-base font-semibold">Icon *</Label>
                         {#if iconFileName}
                             <span class="text-xs text-muted-foreground">Loaded from {iconFileName}</span>
                         {/if}
                     </div>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-3 items-start">
                         <div class="space-y-2">
-                            <Input type="file" accept="image/*" onchange={handleIconFileSelect} />
-                            <p class="text-[11px] text-muted-foreground">
+                            <Input
+                                id="{uid}-icon-file"
+                                type="file"
+                                accept="image/*"
+                                aria-describedby="{uid}-icon-file-hint"
+                                onchange={handleIconFileSelect}
+                            />
+                            <p id="{uid}-icon-file-hint" class="text-[11px] text-muted-foreground">
                                 File will be converted to base64 for storage.
                             </p>
                         </div>
@@ -1211,7 +1227,7 @@
                                     <img
                                         src={`data:image/png;base64,${formData.icon.trim()}`}
                                         alt="Item icon preview"
-                                        class="h-12 w-12 object-contain border rounded bg-muted"
+                                        class="h-12 w-12 object-contain border rounded-md bg-muted"
                                     />
                                     <span class="text-xs text-muted-foreground break-all">Base64 applied</span>
                                 </div>
@@ -1226,9 +1242,9 @@
 
                 <section class="space-y-4">
                     <div class="flex items-center gap-2">
-                        <FileText class="size-4 text-muted-foreground" />
+                        <FileText class="size-4 text-muted-foreground" aria-hidden="true" />
                         <div>
-                            <p class="text-base font-semibold leading-tight">Equipment & weapon JSON</p>
+                            <h3 class="text-base font-semibold leading-tight">Equipment & weapon JSON</h3>
                             <p class="text-xs text-muted-foreground">
                                 Paste JSON blobs straight from the wiki or leave empty.
                             </p>
@@ -1263,13 +1279,13 @@
                 <section class="space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <div>
-                            <p class="text-base font-semibold">Creation specs</p>
+                            <h3 class="text-base font-semibold">Creation specs</h3>
                             <p class="text-xs text-muted-foreground">
                                 Add skill requirements, XP, and ingredient references (use OSRS item IDs or Mongo _ids).
                             </p>
                         </div>
                         <Button type="button" variant="outline" size="sm" onclick={addCreationSpec}>
-                            <Plus class="size-4" />
+                            <Plus class="size-4" aria-hidden="true" />
                             Add spec
                         </Button>
                     </div>
@@ -1281,6 +1297,7 @@
                                     type="button"
                                     size="sm"
                                     variant={tabIndex === selectedSpecIndex ? 'secondary' : 'ghost'}
+                                    aria-pressed={tabIndex === selectedSpecIndex}
                                     disabled={formData.creationSpecs.length === 1}
                                     onclick={() => (selectedSpecIndex = tabIndex)}
                                 >
@@ -1293,7 +1310,7 @@
                             {#if currentSpec}
                                 <div class="rounded-lg border bg-muted/40 p-4 space-y-4">
                                     <div class="flex items-center justify-between">
-                                        <p class="font-semibold text-sm">Spec {selectedSpecIndex + 1}</p>
+                                        <h4 class="font-semibold text-sm">Spec {selectedSpecIndex + 1}</h4>
                                         {#if formData.creationSpecs.length > 1}
                                             <Button
                                                 variant="ghost"
@@ -1301,8 +1318,8 @@
                                                 type="button"
                                                 onclick={() => removeCreationSpec(selectedSpecIndex)}
                                             >
-                                                <Trash2 class="size-4" />
-                                                <span class="sr-only">Remove spec</span>
+                                                <Trash2 class="size-4" aria-hidden="true" />
+                                                <span class="sr-only">Remove spec {selectedSpecIndex + 1}</span>
                                             </Button>
                                         {/if}
                                     </div>
@@ -1317,7 +1334,7 @@
                                                     type="button"
                                                     onclick={() => addExperience(selectedSpecIndex)}
                                                 >
-                                                    <Plus class="size-4" />
+                                                    <Plus class="size-4" aria-hidden="true" />
                                                     Add row
                                                 </Button>
                                             </div>
@@ -1330,12 +1347,14 @@
                                                         <Input
                                                             class="col-span-3"
                                                             placeholder="Skill"
+                                                            aria-label={`XP row ${expIndex + 1} skill`}
                                                             bind:value={expRow.skillName}
                                                         />
                                                         <Input
                                                             class="col-span-2"
                                                             type="number"
                                                             inputmode="decimal"
+                                                            aria-label={`XP row ${expIndex + 1} amount`}
                                                             bind:value={expRow.experienceAmount}
                                                         />
                                                         <Button
@@ -1346,8 +1365,8 @@
                                                             onclick={() =>
                                                                 removeExperience(selectedSpecIndex, expIndex)}
                                                         >
-                                                            <Trash2 class="size-4" />
-                                                            Remove
+                                                            <Trash2 class="size-4" aria-hidden="true" />
+                                                            Remove<span class="sr-only"> XP row {expIndex + 1}</span>
                                                         </Button>
                                                     </div>
                                                 {/each}
@@ -1363,7 +1382,7 @@
                                                     type="button"
                                                     onclick={() => addRequiredSkill(selectedSpecIndex)}
                                                 >
-                                                    <Plus class="size-4" />
+                                                    <Plus class="size-4" aria-hidden="true" />
                                                     Add row
                                                 </Button>
                                             </div>
@@ -1376,12 +1395,14 @@
                                                         <Input
                                                             class="col-span-3"
                                                             placeholder="Skill"
+                                                            aria-label={`Requirement ${reqIndex + 1} skill`}
                                                             bind:value={reqRow.skillName}
                                                         />
                                                         <Input
                                                             class="col-span-2"
                                                             type="number"
                                                             inputmode="numeric"
+                                                            aria-label={`Requirement ${reqIndex + 1} level`}
                                                             bind:value={reqRow.skillLevel}
                                                         />
                                                         <Button
@@ -1392,8 +1413,10 @@
                                                             onclick={() =>
                                                                 removeRequiredSkill(selectedSpecIndex, reqIndex)}
                                                         >
-                                                            <Trash2 class="size-4" />
-                                                            Remove
+                                                            <Trash2 class="size-4" aria-hidden="true" />
+                                                            Remove<span class="sr-only">
+                                                                requirement {reqIndex + 1}</span
+                                                            >
                                                         </Button>
                                                     </div>
                                                 {/each}
@@ -1410,7 +1433,7 @@
                                                 type="button"
                                                 onclick={() => addIngredient(selectedSpecIndex)}
                                             >
-                                                <Plus class="size-4" />
+                                                <Plus class="size-4" aria-hidden="true" />
                                                 Add ingredient
                                             </Button>
                                         </div>
@@ -1425,35 +1448,53 @@
                                                     class="grid gap-2 md:grid-cols-12 items-center rounded-md border bg-background/80 p-3"
                                                 >
                                                     <div class="md:col-span-5 space-y-1">
-                                                        <Label class="text-xs">Item ID or ObjectId</Label>
+                                                        <Label for="{uid}-ing-{ingIndex}-id" class="text-xs"
+                                                            >Item ID or ObjectId</Label
+                                                        >
                                                         <Input
+                                                            id="{uid}-ing-{ingIndex}-id"
                                                             placeholder="e.g., 946 or 64b9... "
+                                                            aria-describedby="{uid}-ing-{ingIndex}-resolved"
                                                             bind:value={ingRow.itemId}
                                                         />
                                                         {#if normalizeIngredientKey(ingRow.itemId)}
-                                                            <p class="text-[11px] text-muted-foreground">
+                                                            <p
+                                                                id="{uid}-ing-{ingIndex}-resolved"
+                                                                class="text-[11px] text-muted-foreground"
+                                                            >
                                                                 Resolved: {ingredientNameCache[
                                                                     normalizeIngredientKey(ingRow.itemId)
                                                                 ] ?? '…'}
                                                             </p>
                                                         {:else}
-                                                            <p class="text-[11px] text-muted-foreground">
+                                                            <p
+                                                                id="{uid}-ing-{ingIndex}-resolved"
+                                                                class="text-[11px] text-muted-foreground"
+                                                            >
                                                                 Enter an item id to resolve name
                                                             </p>
                                                         {/if}
                                                     </div>
                                                     <div class="md:col-span-3 space-y-1">
-                                                        <Label class="text-xs">Amount</Label>
+                                                        <Label for="{uid}-ing-{ingIndex}-amount" class="text-xs"
+                                                            >Amount</Label
+                                                        >
                                                         <Input
+                                                            id="{uid}-ing-{ingIndex}-amount"
                                                             type="number"
                                                             inputmode="numeric"
                                                             bind:value={ingRow.amount}
                                                         />
                                                     </div>
                                                     <div class="md:col-span-3 space-y-1">
-                                                        <Label class="text-xs">Consumed?</Label>
+                                                        <Label for="{uid}-ing-{ingIndex}-consumed" class="text-xs"
+                                                            >Consumed?</Label
+                                                        >
                                                         <div class="flex items-center gap-2">
-                                                            <Switch bind:checked={ingRow.consumedDuringCreation} />
+                                                            <Switch
+                                                                id="{uid}-ing-{ingIndex}-consumed"
+                                                                bind:checked={ingRow.consumedDuringCreation}
+                                                            />
                                                             <span class="text-xs text-muted-foreground">
                                                                 {ingRow.consumedDuringCreation
                                                                     ? 'Consumed'
@@ -1469,8 +1510,9 @@
                                                             onclick={() =>
                                                                 removeIngredient(selectedSpecIndex, ingIndex)}
                                                         >
-                                                            <Trash2 class="size-4" />
-                                                            <span class="sr-only">Remove ingredient</span>
+                                                            <Trash2 class="size-4" aria-hidden="true" />
+                                                            <span class="sr-only">Remove ingredient {ingIndex + 1}</span
+                                                            >
                                                         </Button>
                                                     </div>
                                                 </div>

@@ -29,26 +29,14 @@
             />
         </picture>
 
-        <h1 class="rs-font-with-shadow dark:rs-font text-5xl md:text-6xl text-primary">Django</h1>
+        <h1 class="rs-font-with-shadow text-5xl md:text-6xl text-brand">django.gg</h1>
 
         <div class="text-lg flex flex-col gap-1 z-20">
             <span>
                 Find the most profitable items to
-                <span
-                    class="text-primary font-extrabold inline-flex flex-col h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] md:h-[calc(theme(fontSize.base)*theme(lineHeight.tight))] overflow-hidden"
-                >
-                    <ul class="animate-text-slide-8 block text-left leading-tight [&_li]:block">
-                        <li>craft</li>
-                        <li>smith</li>
-                        <li>fletch</li>
-                        <li>steal</li>
-                        <li>mine</li>
-                        <li>farm</li>
-                        <li>cook</li>
-                        <li>brew</li>
-                        <li aria-hidden="true">craft</li>
-                    </ul>
-                </span>
+                <!-- A fixed list rather than cycling words, so nothing on the page moves on its own
+                     (WCAG 2.2.2). -->
+                <span class="text-brand font-extrabold">craft, smith, fletch, steal, mine, farm, cook or brew</span>
                 using your own skill levels
             </span>
 
@@ -60,13 +48,13 @@
             <div class="flex flex-col gap-3 md:flex-row">
                 <CharacterStatsDialogButton triggerClass={buttonVariants({ variant: 'default' })}>
                     {#snippet trigger()}
-                        <img src="/skill-images/skills.png" alt="OSRS skills icon" class="w-6 h-6" />
+                        <img src="/skill-images/skills.png" alt="" class="w-6 h-6" />
                         <span class="rs-font text-xl">Enter your skill levels</span>
                     {/snippet}
                 </CharacterStatsDialogButton>
 
                 <a href={resolve('/items')} class={buttonVariants({ variant: 'outline' })}>
-                    <img src="/other-images/inventory-backpack.png" alt="Inventory backpack" class="w-6 h-6" />
+                    <img src="/other-images/inventory-backpack.png" alt="" class="w-6 h-6" />
                     <span class="rs-font text-xl">Start browsing items</span>
                 </a>
             </div>

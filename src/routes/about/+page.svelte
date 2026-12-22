@@ -62,8 +62,8 @@
         calculators, and (what I believe is) the only 3D model-based OSRS dressing room in existence.
     </p>
     <!-- A note in the style of an Obsidian callout. -->
-    <aside class="flex flex-col gap-2 rounded-md border-l-4 border-blue-500 bg-blue-500/10 px-4 py-3" aria-label="Note">
-        <p class="flex items-center gap-2 font-semibold text-blue-600 dark:text-blue-400">
+    <aside class="flex flex-col gap-2 rounded-md border-l-4 border-border bg-muted/30 px-4 py-3" aria-label="Note">
+        <p class="flex items-center gap-2 font-semibold text-foreground">
             <Pencil class="size-4" aria-hidden="true" />
             Note
         </p>
@@ -73,8 +73,8 @@
                 <li>
                     <!-- External links, which resolve() doesn't apply to. -->
                     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-primary"
-                        >{tool.name}</a
+                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-brand"
+                        >{tool.name}<span class="sr-only"> (opens in a new tab)</span></a
                     >: {tool.purpose}
                 </li>
             {/each}
@@ -85,7 +85,7 @@
         supporting development, then thank you! There is a tip button in the website’s sidebar. Please let me know if
         you have any feedback or issues (also in the sidebar) and enjoy the site.
     </p>
-    <p class="rs-font text-lg text-yellow-600 dark:text-yellow-400">Jaiden</p>
+    <p class="rs-font text-lg text-brand">Jaiden</p>
 </section>
 
 <GuideSection
@@ -97,8 +97,8 @@
             <li>
                 <!-- External links, which resolve() doesn't apply to. -->
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-primary"
-                    >{credit.name}</a
+                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-brand"
+                    >{credit.name}<span class="sr-only"> (opens in a new tab)</span></a
                 >: {credit.purpose}
             </li>
         {/each}

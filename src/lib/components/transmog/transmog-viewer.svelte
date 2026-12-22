@@ -1,7 +1,8 @@
 <script lang="ts">
     /**
      * The 3D preview: draws the outfit with the game-style software renderer, loops the idle
-     * animation, plays emotes on request, and turns when dragged or with the arrow keys.
+     * animation, plays emotes on request, and turns when dragged, with the arrow keys, or with
+     * `turn` (for on-screen buttons, so turning never needs a drag: WCAG 2.5.7).
      */
     import { onMount } from 'svelte';
     import type { Mesh } from '$lib/osrs-model/compose';
@@ -19,10 +20,28 @@
         idle: string;
         /** How big to draw the player, where 1 fills about 80% of the height. */
         scale?: number;
+        /**
+         * Holds the idle loop and animated textures still (WCAG 2.2.2). Emotes still play, since
+         * they only start when asked. Left unset, it follows prefers-reduced-motion.
+         */
+        paused?: boolean;
+        /** What the character is wearing, in words, read out with the view (WCAG 1.1.1). */
+        description?: string;
         class?: string;
     }
 
-    const { manifest, mesh, textures, idle, scale = 1, class: className = '' }: Props = $props();
+    const {
+        manifest,
+        mesh,
+        textures,
+        idle,
+        scale = 1,
+        paused,
+        description = '',
+        class: className = '',
+    }: Props = $props();
+
+    const descriptionId = $props.id();
 
     /**
      * Vertices snap to a grid this many CSS pixels apart, so joints still pop between positions
@@ -37,6 +56,7 @@
 
     let canvas: HTMLCanvasElement | undefined = $state();
     let container: HTMLDivElement | undefined = $state();
+    /** The emote playing, as its label, for the screen-reader announcement. */
     let emoteName: string | null = $state(null);
 
     const palette = createPalette(BRIGHTNESS);
@@ -49,7 +69,9 @@
     const facing = $derived(Math.round(((2048 - yaw) % 2048) * (360 / 2048)));
     let cycle = 0;
     let dirty = true;
-    let reducedMotion = false;
+    let reducedMotion = $state(false);
+    /** Whether the idle loop and animated textures move. */
+    const still = $derived(paused ?? reducedMotion);
 
     $effect(() => {
         if (!mesh) return;
@@ -60,6 +82,7 @@
 
     $effect(() => {
         void scale;
+        void still;
         dirty = true;
     });
 
@@ -68,12 +91,18 @@
         dirty = true;
     });
 
-    /** Plays an emote once, then goes back to idling. */
-    export function playEmote(name: string): void {
+    /** Plays an emote once, then goes back to idling. `label` is its name for screen readers. */
+    export function playEmote(name: string, label = name): void {
         const animation = manifest.animations[name];
         if (!animation) return;
         emotePlayer = new SequencePlayer(animation);
-        emoteName = name;
+        emoteName = label;
+        dirty = true;
+    }
+
+    /** Turns the player one step, as the arrow keys do: -1 is left, 1 is right. */
+    export function turn(direction: -1 | 1): void {
+        yaw = (yaw - direction * KEY_STEP) & 2047;
         dirty = true;
     }
 
@@ -143,18 +172,18 @@
                 emoteName = null;
             }
             dirty = true;
-        } else if (idlePlayer && !reducedMotion) {
+        } else if (idlePlayer && !still) {
             idlePlayer.advance(1, true);
             dirty = true;
         }
         // Animated textures (the fire cape's lava) move every cycle.
-        if (!reducedMotion && rasterizer && rasterizer.textures.size > 0) dirty = true;
+        if (!still && rasterizer && rasterizer.textures.size > 0) dirty = true;
     }
 
     function render(ctx: CanvasRenderingContext2D): void {
         if (!rasterizer || !model || !idlePlayer) return;
         model.pose(emotePlayer ? emotePlayer.current : idlePlayer.current);
-        rasterizer.cycle = reducedMotion ? 0 : cycle;
+        rasterizer.cycle = still ? 0 : cycle;
         rasterizer.clear();
         rasterizer.draw(model, playerCamera(rasterizer.width, rasterizer.height, yaw, scale));
         ctx.putImageData(rasterizer.image, 0, 0);
@@ -180,11 +209,10 @@
         canvas?.releasePointerCapture(event.pointerId);
     }
     function onKeyDown(event: KeyboardEvent): void {
-        if (event.key === 'ArrowLeft') yaw = (yaw + KEY_STEP) & 2047;
-        else if (event.key === 'ArrowRight') yaw = (yaw - KEY_STEP) & 2047;
+        if (event.key === 'ArrowLeft') turn(-1);
+        else if (event.key === 'ArrowRight') turn(1);
         else return;
         event.preventDefault();
-        dirty = true;
     }
 
     onMount(() => {
@@ -231,7 +259,8 @@
     class="relative flex items-center justify-center overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-primary {className}"
     tabindex="0"
     role="slider"
-    aria-label="Your outfit in 3D. Drag, or use the left and right arrow keys, to turn the character."
+    aria-label="Your outfit in 3D. Drag, use the left and right arrow keys, or the turn buttons, to turn the character."
+    aria-describedby={description ? descriptionId : undefined}
     aria-valuemin={0}
     aria-valuemax={359}
     aria-valuenow={facing}
@@ -247,7 +276,12 @@
         onpointerup={onPointerUp}
         onpointercancel={onPointerUp}
     ></canvas>
-    {#if emoteName}
-        <span class="sr-only" aria-live="polite">Playing the {emoteName} emote</span>
-    {/if}
 </div>
+<!--
+    Outside the slider, whose children screen readers flatten. The live region stays in the page,
+    so a change to its text is announced rather than missed as it's inserted.
+-->
+{#if description}
+    <span id={descriptionId} class="sr-only">{description}</span>
+{/if}
+<span class="sr-only" aria-live="polite">{emoteName ? `Playing the ${emoteName} emote` : ''}</span>

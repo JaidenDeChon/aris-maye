@@ -38,11 +38,11 @@
             caption="Cheapest {skill.title} XP, levels {band.min} to {band.max}"
         >
             {#snippet head()}
-                <Table.Head>Make</Table.Head>
-                <Table.Head class="text-right">Level</Table.Head>
-                <Table.Head class="text-right">XP each</Table.Head>
-                <Table.Head class="text-right">Cost each</Table.Head>
-                <Table.Head class="text-right">GP per XP</Table.Head>
+                <Table.Head scope="col">Make</Table.Head>
+                <Table.Head scope="col" class="text-right">Level</Table.Head>
+                <Table.Head scope="col" class="text-right">XP each</Table.Head>
+                <Table.Head scope="col" class="text-right">Cost each</Table.Head>
+                <Table.Head scope="col" class="text-right">GP per XP</Table.Head>
             {/snippet}
             {#each band.rows as method (method.item.id)}
                 <Table.Row>
@@ -63,7 +63,7 @@
 
 <p class="text-sm text-muted-foreground">
     Training to a goal? The
-    <a href={resolve('/calculators/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-primary"
+    <a href={resolve('/calculators/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand"
         >{skill.title} calculator</a
     > works out how many of each you'd need and the total cost.
 </p>
@@ -71,7 +71,7 @@
 {#if moneyMakers}
     <p class="text-sm text-muted-foreground">
         Want gold rather than XP? See the
-        <a href={resolve('/items/[skill=skill]', { skill: moneyMakers.slug })} class="underline hover:text-primary"
+        <a href={resolve('/items/[skill=skill]', { skill: moneyMakers.slug })} class="underline hover:text-brand"
             >most profitable {skill.title} items</a
         >.
     </p>

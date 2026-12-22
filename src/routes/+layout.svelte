@@ -39,16 +39,28 @@
 
 <Toaster />
 
+<!-- The first thing a keyboard user reaches: jumps past the header and sidebar links. Hidden until
+     it has focus. See docs/development/accessibility.md, "Page structure". -->
+<a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground focus:shadow-md focus:outline-none focus:ring-2 focus:ring-ring"
+>
+    Skip to main content
+</a>
+
 <Sidebar.Provider>
     <NavMenu showDevControls={data.showDevControls} />
     <!-- min-w-0 lets the content column shrink to the screen. Without it, a wide table on a guide
          page widens the whole column and the page scrolls sideways on a phone. -->
     <Sidebar.Inset class="min-w-0">
-        <main class="w-full">
+        <div class="w-full">
             <SiteHeader />
-            {@render children?.()}
+            <!-- The page's one `main` landmark. tabindex="-1" lets the skip link move focus here. -->
+            <main id="main-content" class="outline-none" tabindex="-1">
+                {@render children?.()}
+            </main>
             <SiteFooter />
-        </main>
+        </div>
     </Sidebar.Inset>
 </Sidebar.Provider>
 

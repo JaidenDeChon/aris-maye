@@ -13,6 +13,7 @@
 {#if part === 'strip'}
     <div
         class="-mx-8 flex gap-3 overflow-hidden px-8 pt-1 pb-4 [contain:inline-size] md:mx-0 md:grid md:grid-cols-4 md:px-0 md:pb-1"
+        aria-hidden="true"
     >
         {#each { length: 4 }, index (index)}
             <div class="flex min-w-[11rem] shrink-0 flex-col gap-2 rounded-md border bg-muted/30 p-3 md:min-w-0">
@@ -22,7 +23,7 @@
             </div>
         {/each}
     </div>
-    <Skeleton class="h-3 w-24" />
+    <Skeleton class="h-3 w-24" aria-hidden="true" />
 {:else}
     {#snippet bandHeading()}
         <div class="flex flex-col gap-2">

@@ -2,6 +2,6 @@
     let { children } = $props();
 </script>
 
-<div class="content-sizing flex flex-col gap-10 py-6">
+<div class="content-sizing flex flex-col gap-10 pt-6 pb-10">
     {@render children()}
 </div>

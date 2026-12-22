@@ -23,11 +23,16 @@
         alt=""
         class="h-[18px] w-[18px] [image-rendering:pixelated] transition-opacity {ironman ? '' : 'opacity-50'}"
     />
-    <span class="hidden sm:inline">Ironman</span>
+    <span class="hidden sm:inline" aria-hidden="true">Ironman</span>
+    <!-- The title tooltip only reaches mouse users; this gives screen readers the same note. -->
+    <span id="ironman-mode-hint" class="sr-only"
+        >Prices from alching and shops only, nothing from the Grand Exchange.</span
+    >
     <Switch
         checked={ironman}
         onCheckedChange={(value) => setIronmanMode(value)}
         aria-label="Ironman mode"
+        aria-describedby="ironman-mode-hint"
         class="h-5 w-9 [&>span]:size-4 [&>span]:data-[state=checked]:translate-x-4"
     />
 </label>

@@ -35,14 +35,14 @@
         isHidden && 'text-muted-foreground',
     ]}
     onclick={handleToggleHidden}
-    aria-label={isHidden ? 'Unhide item' : 'Hide item'}
+    aria-label={`${isHidden ? 'Unhide' : 'Hide'} ${gameItem.name}`}
     title={isHidden ? 'Unhide item' : 'Hide item'}
 >
     {#if isHidden}
-        <EyeOff class="group-hover/item-toggle:hidden" />
-        <Eye class="hidden group-hover/item-toggle:inline" />
+        <EyeOff class="group-hover/item-toggle:hidden" aria-hidden="true" />
+        <Eye class="hidden group-hover/item-toggle:inline" aria-hidden="true" />
     {:else}
-        <Eye class="group-hover/item-toggle:hidden" />
-        <EyeOff class="hidden group-hover/item-toggle:inline" />
+        <Eye class="group-hover/item-toggle:hidden" aria-hidden="true" />
+        <EyeOff class="hidden group-hover/item-toggle:inline" aria-hidden="true" />
     {/if}
 </Button>

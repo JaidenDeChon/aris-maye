@@ -67,7 +67,7 @@
 
 <section class="flex flex-col gap-2">
     <div>
-        <h4 class="text-sm font-semibold">Profit per item made</h4>
+        <h3 class="text-sm font-semibold">Profit per item made</h3>
         <p class="text-xs text-muted-foreground">What's left of each sale once the ingredients are paid for.</p>
     </div>
     <div class="grid grid-cols-2 gap-3">
