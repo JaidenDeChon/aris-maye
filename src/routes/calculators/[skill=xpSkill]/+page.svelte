@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount, untrack } from 'svelte';
-    import { replaceState } from '$app/navigation';
+    import { goto } from '$app/navigation';
     import { resolve } from '$app/paths';
     import { page } from '$app/state';
     import SeoHead from '$lib/components/global/seo-head.svelte';
@@ -58,7 +58,7 @@
             try {
                 // The path is the address bar's own, so it's already resolved.
                 // eslint-disable-next-line svelte/no-navigation-without-resolve
-                replaceState(next, { ...page.state });
+                goto(next, { shallow: true, replace: true, state: { ...page.state } });
             } catch {
                 // The router isn't ready yet; the next change writes it.
             }

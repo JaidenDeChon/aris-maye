@@ -69,7 +69,9 @@
         debounceId = setTimeout(() => fetchSearch(value), 200);
     });
 
-    afterNavigate(() => {
+    afterNavigate(({ shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         searchDialogOpen = false;
     });
 

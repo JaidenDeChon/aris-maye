@@ -17,6 +17,8 @@
     onMount(markAppHydrated);
 
     onNavigate((navigation) => {
+        if (navigation.shallow && navigation.type === 'goto') return;
+
         // Bail early if the browser doesn't support view transitions.
         if (!document.startViewTransition) return;
 

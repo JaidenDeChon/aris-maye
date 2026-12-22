@@ -10,7 +10,8 @@
     const sidebar = Sidebar.useSidebar();
 
     // On phones the menu covers the page, so close it as soon as a link in the site is followed.
-    beforeNavigate(({ willUnload }) => {
+    beforeNavigate(({ willUnload, shallow, type }) => {
+        if (shallow && type === 'goto') return;
         if (sidebar.isMobile && !willUnload) sidebar.setOpenMobile(false);
     });
 </script>
@@ -26,8 +27,6 @@
         </Sidebar.Content>
 
         <!-- Footer -->
-        <Sidebar.Footer>
-            <NavFooter {showDevControls} />
-        </Sidebar.Footer>
+        <Sidebar.Footer><NavFooter {showDevControls} /></Sidebar.Footer>
     </Sidebar.Root>
 </nav>

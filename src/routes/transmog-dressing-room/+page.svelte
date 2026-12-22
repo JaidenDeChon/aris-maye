@@ -16,7 +16,7 @@
     } from 'lucide-svelte';
     import { onMount, untrack } from 'svelte';
     import { toast } from 'svelte-sonner';
-    import { replaceState } from '$app/navigation';
+    import { goto } from '$app/navigation';
     import { page } from '$app/state';
     import SeoHead from '$lib/components/global/seo-head.svelte';
     import GuideHeader from '$lib/components/guides/guide-header.svelte';
@@ -35,7 +35,9 @@
     import type { Gender, WearableItem } from '$lib/osrs-model/types';
     import { canonicalUrl } from '$lib/seo/page-seo';
     import { transmogSeo } from '$lib/seo/static-page-seo';
+
     import { buildOutfitMesh, emoteIcon, loadTransmogData, slotSprite, type TransmogData } from '$lib/transmog/data';
+
     import {
         EMOTES,
         EMPTY_OUTFIT,
@@ -106,7 +108,7 @@
             try {
                 // The path is the address bar's own, so it's already resolved.
                 // eslint-disable-next-line svelte/no-navigation-without-resolve
-                replaceState(path, { ...page.state });
+                goto(path, { shallow: true, replace: true, state: { ...page.state } });
             } catch {
                 // The router isn't ready yet; the next change writes it.
             }
@@ -730,8 +732,11 @@
                 href="https://github.com/geheur/weapon-animation-replacer"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">Weapon Animation Replacer<span class="sr-only"> (opens in a new tab)</span></a
+                target="_blank"
             >
+                Weapon Animation Replacer<span class="sr-only">(opens in a new tab)</span>
+            </a>
+
             and
             <a
                 href="https://github.com/AlterRSPS/Alter"

@@ -6,7 +6,7 @@
     import { Label } from '$lib/components/ui/label';
     import { Switch } from '$lib/components/ui/switch';
     import { onDestroy, untrack } from 'svelte';
-    import { afterNavigate, pushState, replaceState } from '$app/navigation';
+    import { afterNavigate, goto } from '$app/navigation';
     import { page } from '$app/state';
     import { browser } from '$app/env';
     import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
@@ -220,7 +220,10 @@
     // (page.state), since those can put a different URL in the address bar than what is shown.
     let addressBarReady = $state(false);
     let navigations = $state(0);
-    afterNavigate(() => {
+
+    afterNavigate(({ shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         setTimeout(() => {
             addressBarReady = true;
             navigations++;
@@ -237,7 +240,7 @@
             if (next === current.pathname + current.search) return;
             // The path is the address bar's own, so it's already resolved.
             // eslint-disable-next-line svelte/no-navigation-without-resolve
-            replaceState(next, { ...page.state });
+            goto(next, { shallow: true, replace: true, state: { ...page.state } });
         });
     });
 
@@ -418,7 +421,7 @@
     // Runs only when the reader picks a page in the pagination widget, never when this component
     // resets currentPage itself, so only real pagination adds to the browser's history.
     function handlePaginationPageChange(nextPage: number) {
-        if (page.state.itemsPage !== nextPage) pushState('', { itemsPage: nextPage });
+        if (page.state.itemsPage !== nextPage) goto('', { shallow: true, state: { itemsPage: nextPage } });
         window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
