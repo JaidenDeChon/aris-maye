@@ -40,6 +40,12 @@ jobs:
                   # Same Bun as netlify.toml's BUN_VERSION (security standard §8.1).
                   bun-version: 1.4.5
 
+            # The package scripts' tools (vite, eslint, svelte-check) run on Node. Same major as
+            # netlify.toml's NODE_VERSION; SvelteKit 3 needs 22.17 or later.
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+
             - name: Install (fails if bun.lock doesn't match package.json)
               run: bun install --frozen-lockfile
 
