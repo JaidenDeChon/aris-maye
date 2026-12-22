@@ -110,7 +110,7 @@ export const GET: RequestHandler = async ({ url }) => {
 export const POST: RequestHandler = async ({ request }) => {
     if (!dev) return new Response('Not found', { status: 404 });
 
-    let raw: IncomingPayload | null = null;
+    let raw: IncomingPayload;
     try {
         raw = (await request.json()) as IncomingPayload;
     } catch {

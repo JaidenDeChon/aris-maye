@@ -725,7 +725,7 @@ async function main() {
         }
 
         // 2. Find id from osrsreboxed summary first
-        let baseItem: OsrsboxItemInput | null = null;
+        let baseItem: OsrsboxItemInput;
         const reboxedId = reboxedIndex.get(lookupKey);
 
         try {
