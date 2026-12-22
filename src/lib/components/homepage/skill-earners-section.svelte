@@ -15,7 +15,7 @@
             {#each snapshot.skillEarners as earner (earner.skill)}
                 <li class="min-w-0">
                     <a
-                        href={resolve(`/items/${earner.item.id}`)}
+                        href={resolve(`items/${earner.item.id}`)}
                         class="group flex h-full min-w-0 flex-col gap-2 rounded-md border bg-muted/30 p-3 transition-colors [contain:inline-size] hover:border-primary/60 hover:bg-muted/60"
                     >
                         <span class="flex items-center gap-2 text-xs font-medium text-muted-foreground">

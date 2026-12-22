@@ -40,7 +40,7 @@
         {#each visible as recipe (recipe.id)}
             <li>
                 <a
-                    href={resolve(`/items/${recipe.id}`)}
+                    href={resolve(`items/${recipe.id}`)}
                     class="group flex min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors hover:border-primary/60 hover:bg-muted/60"
                 >
                     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background/60">

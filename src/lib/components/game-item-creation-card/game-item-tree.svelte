@@ -197,6 +197,7 @@
     ): IngredientTreeNode {
         const rawItem = ingredient.item as unknown;
         const { item: resolvedItem, itemId: resolvedItemId } = extractItemDescriptor(rawItem);
+
         const ingredientItem =
             resolvedItemId !== null && resolvedItemId !== undefined
                 ? (expandedItemCache[String(resolvedItemId)] ?? resolvedItem)
@@ -392,7 +393,9 @@
         const mutedFill = colors.muted || DEFAULT_THEME_COLORS.muted;
         const transparentMuted = withAlpha(mutedFill, 0.83);
         const borderStroke = colors.border || DEFAULT_THEME_COLORS.border;
+
         const amountDisplay = amount && amount > 1 ? (amount > 999 ? '999+' : `${Math.round(amount)}`) : null;
+
         const badge = amountDisplay
             ? `
                 <g>
@@ -641,7 +644,7 @@
      */
     function openItemPage(itemId: string | number) {
         prefetchItemTree(itemId);
-        goto(resolve(`/items/${itemId}`));
+        goto(resolve(`items/${itemId}`));
     }
 </script>
 

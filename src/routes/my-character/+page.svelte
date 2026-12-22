@@ -63,7 +63,7 @@
     /** Opens the dressing room in the character's outfit, set to save back to them. */
     function dressingRoomLink(character: ICharacterProfile): string {
         const outfit = character.outfit ? `${outfitParams(character.outfit)}&` : '';
-        return `${resolve('/transmog-dressing-room')}?${outfit}character=${encodeURIComponent(character.id)}`;
+        return `${resolve('transmog-dressing-room')}?${outfit}character=${encodeURIComponent(character.id)}`;
     }
 </script>
 
@@ -172,10 +172,8 @@
                                     class="size-9 rounded-full text-muted-foreground"
                                     aria-label="Edit character {character.name}"
                                     data-edit-character={character.id}
-                                    onclick={() => (editingId = character.id)}
+                                    onclick={() => (editingId = character.id)}><Pencil aria-hidden="true" /></Button
                                 >
-                                    <Pencil aria-hidden="true" />
-                                </Button>
                             {/snippet}
                         </WithTooltip>
                         <WithTooltip label="Delete character">

@@ -58,7 +58,7 @@
                         {#snippet child({ props })}
                             <a
                                 {...props}
-                                href={resolve('/about')}
+                                href={resolve('about')}
                                 class={[
                                     'w-full min-h-10 min-w-10 max-h-10',
                                     buttonVariants({ variant: 'toolbar', class: 'p-0' }),

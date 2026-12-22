@@ -37,7 +37,7 @@
 <GuideSection title="Grand Exchange">
     <ul class="grid gap-3 sm:grid-cols-2">
         <li>
-            <a href={resolve('/calculators/ge-tax')} class="{cardClass} flex-col items-start gap-1">
+            <a href={resolve('calculators/ge-tax')} class="{cardClass} flex-col items-start gap-1">
                 <span class="font-semibold">GE tax calculator</span>
                 <span class="text-sm text-muted-foreground">Calculate profits after GE tax.</span>
             </a>

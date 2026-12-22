@@ -83,7 +83,7 @@
         {#each tiles as tile (tile.label)}
             <li class="flex min-w-[11rem] shrink-0 snap-start md:min-w-0">
                 <a
-                    href={resolve(`/items/${tile.item.id}`)}
+                    href={resolve(`items/${tile.item.id}`)}
                     class="min-w-0 flex-1 rounded-md transition-transform motion-safe:hover:-translate-y-0.5"
                 >
                     <StatTile

@@ -214,9 +214,11 @@
         <p class="text-sm text-muted-foreground">
             Saved outfits stay in this browser.
             {#if characters.length === 0}
-                <a href={resolve('/my-character')} class="underline underline-offset-2 hover:text-foreground"
+                <a href={resolve('my-character')} class="underline underline-offset-2 hover:text-foreground"
                     >Add a character</a
-                > to save outfits to them too.
+                >
+
+                to save outfits to them too.
             {/if}
         </p>
     {:else}

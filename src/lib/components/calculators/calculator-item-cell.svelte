@@ -11,7 +11,7 @@
     let failed = $state(false);
 </script>
 
-<a href={resolve(`/items/${item.id}`)} class="group flex min-w-44 items-center gap-2">
+<a href={resolve(`items/${item.id}`)} class="group flex min-w-44 items-center gap-2">
     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted/40">
         {#if !failed}
             <img

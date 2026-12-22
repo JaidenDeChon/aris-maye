@@ -86,6 +86,7 @@
         // An Ironman cannot realise a Grand Exchange price, so showing one as the headline number
         // states a value they can never get. The server sends what they can actually clear.
         const price = ironman ? item.ironmanExitValue : (item.highPrice ?? item.lowPrice ?? null);
+
         if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return null;
         return price;
     }
@@ -151,7 +152,7 @@
             <Skeleton class="rounded-full size-12" />
         {:else if linkToItemPage}
             <a
-                href={resolve(`/items/${item.id}`)}
+                href={resolve(`items/${item.id}`)}
                 class="flex justify-between gap-6 w-full items-start"
                 data-sveltekit-preload-data="hover"
             >

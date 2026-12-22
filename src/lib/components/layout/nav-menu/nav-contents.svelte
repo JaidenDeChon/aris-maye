@@ -20,14 +20,14 @@
     import { favoritesStore } from '$lib/stores/favorites-store';
     import { hiddenStore } from '$lib/stores/hidden-store';
     import { resolve } from '$app/paths';
-    import type { Pathname } from '$app/types';
+    import type { Path } from '$app/types';
     import { resolvePathname } from '$lib/helpers/resolve-pathname';
     import { XP_GUIDE_SKILLS, type GuidePath } from '$lib/constants/guides';
     import { skillIcon } from '$lib/helpers/homepage';
 
     interface Item {
         title: string;
-        url: Pathname;
+        url: Path;
         // Use if providing an icon with Lucide.
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         icon?: any;
@@ -37,16 +37,8 @@
     }
 
     const primaryMenuItems: Item[] = [
-        {
-            title: 'Home',
-            url: '/',
-            icon: Home,
-        },
-        {
-            title: 'Browse items',
-            url: '/items',
-            icon: Sword,
-        },
+        { title: 'Home', url: '/', icon: Home },
+        { title: 'Browse items', url: '/items', icon: Sword },
         {
             title: '3D Dressing room',
             url: '/transmog-dressing-room',
@@ -92,8 +84,19 @@
         iconString?: string;
         exact?: boolean;
     }[] = [
-        { title: 'All calculators', href: resolve('/calculators'), icon: Calculator, exact: true },
-        { title: 'GE tax', href: resolve('/calculators/ge-tax'), icon: Receipt },
+        {
+            title: 'All calculators',
+            href: resolve('calculators'),
+            icon: Calculator,
+            exact: true,
+        },
+
+        {
+            title: 'GE tax',
+            href: resolve('calculators/ge-tax'),
+            icon: Receipt,
+        },
+
         ...XP_GUIDE_SKILLS.map((skill) => ({
             title: skill.title,
             href: resolve('/calculators/[skill=xpSkill]', { skill: skill.slug }),

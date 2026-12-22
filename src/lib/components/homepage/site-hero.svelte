@@ -53,13 +53,14 @@
                     {/snippet}
                 </CharacterStatsDialogButton>
 
-                <a href={resolve('/items')} class={buttonVariants({ variant: 'outline' })}>
+                <a href={resolve('items')} class={buttonVariants({ variant: 'outline' })}>
                     <img src="/other-images/inventory-backpack.png" alt="" class="w-6 h-6" />
+
                     <span class="rs-font text-xl">Start browsing items</span>
                 </a>
             </div>
 
-            <a href={resolve('/transmog-dressing-room')} class="{buttonVariants({ variant: 'outline' })} md:self-start">
+            <a href={resolve('transmog-dressing-room')} class="{buttonVariants({ variant: 'outline' })} md:self-start">
                 <Shirt class="size-6" aria-hidden="true" />
                 <span class="rs-font text-xl">Try on outfits in 3D</span>
             </a>

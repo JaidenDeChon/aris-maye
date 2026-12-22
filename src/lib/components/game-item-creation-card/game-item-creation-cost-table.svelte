@@ -152,7 +152,7 @@
                                     {#if row.item.id}
                                         <a
                                             class="hover:underline {owned ? 'text-muted-foreground' : 'text-brand'}"
-                                            href={resolve(`/items/${row.item.id}`)}
+                                            href={resolve(`items/${row.item.id}`)}
                                             data-sveltekit-preload-data="hover"
                                         >
                                             {rowLabel(row)}
@@ -194,9 +194,11 @@
                                     {/if}
                                 </div>
                             </Table.Cell>
+
                             <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap"
                                 >{formatNumber(row.amount)}</Table.Cell
                             >
+
                             <Table.Cell
                                 class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap hidden sm:table-cell"
                             >
@@ -228,8 +230,9 @@
                 <Table.Footer>
                     <Table.Row>
                         <Table.Cell colspan={2} class="px-2 sm:px-4 font-semibold">Total cost</Table.Cell>
-                        <Table.Cell class="hidden sm:table-cell"></Table.Cell>
-                        <Table.Cell></Table.Cell>
+                        <Table.Cell class="hidden sm:table-cell" />
+                        <Table.Cell />
+
                         <Table.Cell class="px-2 sm:px-4 text-end font-semibold tabular-nums whitespace-nowrap">
                             {selectedTotal === null ? 'Unknown' : formatGp(selectedTotal)}
                         </Table.Cell>

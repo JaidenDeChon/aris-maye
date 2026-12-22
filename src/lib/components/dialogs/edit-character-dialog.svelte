@@ -184,6 +184,7 @@
             const resp = await fetch(`/api/search-items?q=${encodeURIComponent(trimmed)}&limit=150`, {
                 signal: controller.signal,
             });
+
             searchResults = (await resp.json()) as IGameItem[];
         } catch (error) {
             if ((error as Error).name !== 'AbortError') console.error('Search failed', error);
@@ -471,7 +472,7 @@
                                 {#each bankItemDetails as item (item.id)}
                                     <li class="flex items-center gap-3 p-2">
                                         <a
-                                            href={resolve(`/items/${item.id}`)}
+                                            href={resolve(`items/${item.id}`)}
                                             class="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                                             data-sveltekit-preload-data="hover"
                                         >
