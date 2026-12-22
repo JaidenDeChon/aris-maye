@@ -36,11 +36,16 @@
                 : { mode: 'level', value: levelForXp(clamped.value) },
         );
     }
+
+    // The box's spoken name says whether it holds a level or XP, since the switch beside it isn't
+    // part of the label, and the hint gives the range it's clamped to.
+    const hintId = $derived(`${id}-hint`);
+    const hint = $derived(point.mode === 'level' ? `1 to ${MAX_LEVEL}` : `0 to ${MAX_XP.toLocaleString('en-US')}`);
 </script>
 
 <div class="flex min-w-0 flex-col gap-2">
     <div class="flex items-center justify-between gap-2">
-        <Label for={id}>{label}</Label>
+        <Label for={id}>{label}<span class="sr-only"> ({point.mode === 'level' ? 'level' : 'XP'})</span></Label>
         <ToggleGroup.Root
             type="single"
             value={point.mode}
@@ -61,6 +66,8 @@
         value={text}
         oninput={handleInput}
         onblur={() => (text = String(clampPoint(point).value))}
+        aria-describedby={hintId}
         class="tabular-nums"
     />
+    <span id={hintId} class="sr-only">{hint}</span>
 </div>

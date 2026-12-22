@@ -17,7 +17,10 @@
         /** Where "See all" goes, and what it says. Defaults to the browse page. */
         seeAllHref?: '/items' | GuidePath;
         seeAllLabel?: string;
-        /** Drops the heading, for when a tab label already names the section. */
+        /**
+         * Hides the heading visually, for when a tab label already names the section. It stays for
+         * screen readers so the section's subheadings don't skip a level.
+         */
         compact?: boolean;
     }
 
@@ -34,11 +37,14 @@
 </script>
 
 <section class="flex flex-col gap-4">
+    {#if compact}
+        <h2 class="sr-only">{title}</h2>
+    {/if}
     {#if !compact || actions}
         <div class="flex flex-wrap items-end justify-between gap-3">
             {#if !compact}
                 <div class="flex flex-col gap-1">
-                    <h2 class="rs-font-with-shadow dark:rs-font text-2xl md:text-3xl text-primary">{title}</h2>
+                    <h2 class="rs-font-with-shadow text-2xl md:text-3xl text-brand">{title}</h2>
                     {#if blurb}
                         <p class="text-sm text-muted-foreground">{blurb}</p>
                     {/if}
@@ -57,9 +63,9 @@
     {#if showSeeAll}
         <a
             href={resolve(seeAllHref)}
-            class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+            class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-brand hover:underline"
         >
-            {seeAllLabel} →
+            {seeAllLabel} <span aria-hidden="true">→</span>
         </a>
     {/if}
 </section>

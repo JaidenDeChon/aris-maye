@@ -42,6 +42,9 @@
         return groups.flatMap((g) => matching.filter((o) => o.kind === g.kind));
     });
 
+    /** The list is only drawn when it has options, so it only counts as open then. */
+    const expanded = $derived(open && shown.length > 0);
+
     function show(narrow: boolean): void {
         if (disabled) return;
         filtering = narrow;
@@ -88,9 +91,9 @@
         autocomplete="off"
         aria-label={label}
         aria-autocomplete="list"
-        aria-expanded={open}
+        aria-expanded={expanded}
         aria-controls={listId}
-        aria-activedescendant={open && highlighted >= 0 ? `${listId}-${highlighted}` : undefined}
+        aria-activedescendant={expanded && highlighted >= 0 ? `${listId}-${highlighted}` : undefined}
         maxlength={60}
         {placeholder}
         {disabled}
@@ -104,7 +107,7 @@
         type="button"
         tabindex="-1"
         class="absolute inset-y-0 right-0 flex w-9 items-center justify-center text-muted-foreground hover:text-foreground disabled:pointer-events-none disabled:opacity-50"
-        aria-label={open ? 'Hide the list' : 'Show the list'}
+        aria-label={expanded ? 'Hide the list' : 'Show the list'}
         {disabled}
         onclick={() => {
             if (open) open = false;
@@ -112,11 +115,12 @@
             input?.focus();
         }}
     >
-        <ChevronDown class="size-4 transition-transform {open ? 'rotate-180' : ''}" />
+        <ChevronDown class="size-4 transition-transform {open ? 'rotate-180' : ''}" aria-hidden="true" />
     </button>
 
-    {#if open && shown.length > 0}
-        <ul
+    {#if expanded}
+        <!-- Grouped as in the ARIA listbox pattern: each group is named by its heading. -->
+        <div
             id={listId}
             role="listbox"
             aria-label={label}
@@ -125,36 +129,42 @@
             {#each groups as group (group.kind)}
                 {@const start = shown.findIndex((o) => o.kind === group.kind)}
                 {#if start >= 0}
-                    <li role="presentation" class="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground">
-                        {group.heading}
-                    </li>
-                    {#each shown as option, index (option.kind + option.name)}
-                        {#if option.kind === group.kind}
-                            {@const selected = option.name.toLowerCase() === value.trim().toLowerCase()}
-                            <!-- The keyboard drives the options from the text field (aria-activedescendant), so they only need the mouse. -->
-                            <!-- svelte-ignore a11y_click_events_have_key_events -->
-                            <li
-                                id="{listId}-{index}"
-                                role="option"
-                                aria-selected={selected}
-                                class="flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm {index ===
-                                highlighted
-                                    ? 'bg-accent text-accent-foreground'
-                                    : ''}"
-                                onmousedown={(event) => event.preventDefault()}
-                                onmousemove={() => (highlighted = index)}
-                                onclick={() => choose(option)}
-                            >
-                                <group.icon class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                                <span class="min-w-0 flex-1 truncate">{option.name}</span>
-                                {#if selected}
-                                    <Check class="size-3.5 shrink-0" aria-hidden="true" />
-                                {/if}
-                            </li>
-                        {/if}
-                    {/each}
+                    <ul role="group" aria-labelledby="{listId}-{group.kind}">
+                        <li
+                            id="{listId}-{group.kind}"
+                            role="presentation"
+                            class="px-2 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
+                        >
+                            {group.heading}
+                        </li>
+                        {#each shown as option, index (option.kind + option.name)}
+                            {#if option.kind === group.kind}
+                                {@const selected = option.name.toLowerCase() === value.trim().toLowerCase()}
+                                <!-- The keyboard drives the options from the text field (aria-activedescendant), so they only need the mouse. -->
+                                <!-- svelte-ignore a11y_click_events_have_key_events -->
+                                <li
+                                    id="{listId}-{index}"
+                                    role="option"
+                                    aria-selected={selected}
+                                    class="flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm {index ===
+                                    highlighted
+                                        ? 'bg-accent text-accent-foreground'
+                                        : ''}"
+                                    onmousedown={(event) => event.preventDefault()}
+                                    onmousemove={() => (highlighted = index)}
+                                    onclick={() => choose(option)}
+                                >
+                                    <group.icon class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                    <span class="min-w-0 flex-1 truncate">{option.name}</span>
+                                    {#if selected}
+                                        <Check class="size-3.5 shrink-0" aria-hidden="true" />
+                                    {/if}
+                                </li>
+                            {/if}
+                        {/each}
+                    </ul>
                 {/if}
             {/each}
-        </ul>
+        </div>
     {/if}
 </div>

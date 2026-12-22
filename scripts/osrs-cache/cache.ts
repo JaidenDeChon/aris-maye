@@ -101,7 +101,7 @@ export function unzip(zip: Uint8Array, dir: string): void {
         let localOffset = view.getUint32(p + 42, true);
         const name = new TextDecoder().decode(zip.subarray(p + 46, p + 46 + nameLength));
         // Zip64 extra field: the 64-bit values appear in this order, only for the fields maxed out above.
-        for (let e = p + 46 + nameLength; e < p + 46 + nameLength + extraLength; ) {
+        for (let e = p + 46 + nameLength; e < p + 46 + nameLength + extraLength;) {
             const id = view.getUint16(e, true);
             const length = view.getUint16(e + 2, true);
             if (id === 0x0001) {

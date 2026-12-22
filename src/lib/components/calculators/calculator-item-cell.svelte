@@ -12,7 +12,7 @@
 </script>
 
 <a href={resolve(`/items/${item.id}`)} class="group flex min-w-44 items-center gap-2">
-    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-muted/40">
+    <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted/40">
         {#if !failed}
             <img
                 src={itemIconPath(item.id)}
@@ -25,5 +25,5 @@
             />
         {/if}
     </span>
-    <span class="font-medium group-hover:text-primary group-hover:underline">{item.name}</span>
+    <span class="font-medium group-hover:text-brand group-hover:underline">{item.name}</span>
 </a>

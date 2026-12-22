@@ -75,23 +75,31 @@
     content instead of snapping to the screen edge.
 -->
 {#if tiles.length}
-    <div
+    <ul
         class="-mx-8 flex snap-x scroll-px-8 gap-3 overflow-x-auto px-8 pt-1 pb-4 [contain:inline-size] md:mx-0 md:grid md:scroll-px-0 md:overflow-visible md:px-0 md:pb-1"
         style:grid-template-columns={`repeat(${columns}, minmax(0, 1fr))`}
+        aria-label="Today's headline numbers"
     >
         {#each tiles as tile (tile.label)}
-            <a
-                href={resolve(`/items/${tile.item.id}`)}
-                class="min-w-[11rem] shrink-0 snap-start rounded-md transition-transform hover:-translate-y-0.5 md:min-w-0"
-            >
-                <StatTile label={tile.label} value={tile.value} hint={tile.item.name} tone={tile.tone ?? 'positive'}>
-                    {#snippet icon()}
-                        {#if tile.item.icon}
-                            <img src={iconToDataUri(tile.item.icon)} alt="" class="max-h-5 max-w-5 drop-shadow" />
-                        {/if}
-                    {/snippet}
-                </StatTile>
-            </a>
+            <li class="flex min-w-[11rem] shrink-0 snap-start md:min-w-0">
+                <a
+                    href={resolve(`/items/${tile.item.id}`)}
+                    class="min-w-0 flex-1 rounded-md transition-transform motion-safe:hover:-translate-y-0.5"
+                >
+                    <StatTile
+                        label={tile.label}
+                        value={tile.value}
+                        hint={tile.item.name}
+                        tone={tile.tone ?? 'positive'}
+                    >
+                        {#snippet icon()}
+                            {#if tile.item.icon}
+                                <img src={iconToDataUri(tile.item.icon)} alt="" class="max-h-5 max-w-5 drop-shadow" />
+                            {/if}
+                        {/snippet}
+                    </StatTile>
+                </a>
+            </li>
         {/each}
-    </div>
+    </ul>
 {/if}

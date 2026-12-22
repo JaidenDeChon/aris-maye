@@ -17,29 +17,36 @@
 
     const { start, count, total, hasNext, onprev, onnext }: Props = $props();
 
+    /**
+     * aria-disabled rather than disabled, so a button that runs out of pages keeps focus instead of
+     * dropping it to the top of the page (WCAG 2.4.3). It looks the same as before.
+     */
+    const pagerButton =
+        'flex size-8 items-center justify-center rounded-md border hover:bg-muted/60 hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-40';
+
     const range = $derived(count === 0 ? '' : `${formatWithCommas(start + 1)}–${formatWithCommas(start + count)}`);
 </script>
 
 <div class="flex items-center justify-between gap-2 text-xs text-muted-foreground">
     <button
         type="button"
-        class="flex size-8 items-center justify-center rounded-md border hover:bg-muted/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+        class={pagerButton}
         aria-label="Previous page"
-        disabled={start === 0}
-        onclick={onprev}
+        aria-disabled={start === 0}
+        onclick={() => start !== 0 && onprev()}
     >
-        <ChevronLeft class="size-4" />
+        <ChevronLeft class="size-4" aria-hidden="true" />
     </button>
     <span class="tabular-nums" aria-live="polite">
         {range}{#if total !== null && count > 0}{` of ${formatWithCommas(total)}`}{/if}
     </span>
     <button
         type="button"
-        class="flex size-8 items-center justify-center rounded-md border hover:bg-muted/60 hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+        class={pagerButton}
         aria-label="Next page"
-        disabled={!hasNext}
-        onclick={onnext}
+        aria-disabled={!hasNext}
+        onclick={() => hasNext && onnext()}
     >
-        <ChevronRight class="size-4" />
+        <ChevronRight class="size-4" aria-hidden="true" />
     </button>
 </div>

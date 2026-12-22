@@ -48,7 +48,7 @@
                 <button
                     {...props}
                     type="button"
-                    class="relative size-12 shrink-0 rounded-sm bg-cover outline-none transition [image-rendering:pixelated] focus-visible:ring-2 focus-visible:ring-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50
+                    class="relative size-12 shrink-0 rounded-sm bg-cover outline-none transition [image-rendering:pixelated] focus-visible:ring-2 focus-visible:ring-ring dark:focus-visible:ring-primary aria-disabled:cursor-not-allowed aria-disabled:opacity-50
                         {selected === slot.id ? 'ring-2 ring-primary' : 'hover:brightness-125'}"
                     style:grid-row={layout === 'grid' ? slot.row : undefined}
                     style:grid-column={layout === 'grid' ? slot.column : undefined}
