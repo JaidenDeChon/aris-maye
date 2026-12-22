@@ -12,7 +12,7 @@ import { getGameItemById, getRecipesUsingItem } from '#lib/services/game-item-mo
  * one for a week, shared across regions (`durable`). A deploy clears it, and the `?v=` the page
  * links with changes whenever the design does.
  */
-export const GET: RequestHandler = async ({ params }) => {
+export const GET: RequestHandler = async ({ params, url }) => {
     const item = await getGameItemById(params.id!);
     if (!item) return new Response('Item not found.', { status: 404 });
 
@@ -21,7 +21,7 @@ export const GET: RequestHandler = async ({ params }) => {
         const png = await renderShareCard(
             buildItemShareCard(item, usedIn),
             scalePixelIcon(item.icon),
-            await shareCardAssets(),
+            await shareCardAssets(url.origin),
         );
 
         return new Response(png as Uint8Array<ArrayBuffer>, {

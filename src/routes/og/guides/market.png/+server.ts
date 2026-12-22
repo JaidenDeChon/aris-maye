@@ -11,13 +11,17 @@ import { getGuideSnapshot } from '#lib/services/guide-service.server.ts';
  * every hour, so the CDN keeps it for an hour rather than the item cards' week; the page links it
  * with the hour in the URL, so a link preview never shows an old day's movers.
  */
-export const GET: RequestHandler = async () => {
+export const GET: RequestHandler = async ({ url }) => {
     try {
         const report = await getGuideSnapshot('market');
         const card = buildMarketShareCard(report);
         if (!card) return fallback();
 
-        const png = await renderShareCard(card, scalePixelIcon(report.risers[0]?.icon), await shareCardAssets());
+        const png = await renderShareCard(
+            card,
+            scalePixelIcon(report.risers[0]?.icon),
+            await shareCardAssets(url.origin),
+        );
         return new Response(png as Uint8Array<ArrayBuffer>, {
             headers: {
                 'Content-Type': 'image/png',
