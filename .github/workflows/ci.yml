@@ -49,6 +49,9 @@ jobs:
             - name: Lint and format
               run: bun run lint
 
+            - name: Install xmllint (the sitemap tests validate against the official schema)
+              run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libxml2-utils
+
             - name: Unit tests
               run: bun test
 
