@@ -8,7 +8,7 @@
     import { onDestroy, untrack } from 'svelte';
     import { afterNavigate, pushState, replaceState } from '$app/navigation';
     import { page } from '$app/state';
-    import { browser } from '$app/environment';
+    import { browser } from '$app/env';
     import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
     import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
     import { findXpGuideSkill } from '$lib/constants/guides';
@@ -186,6 +186,7 @@
             // While profit mode comes from the link, judge the sort against what is on screen, not
             // the saved setting, or an ROI sort picked under the link's profit mode would flip back.
             const profitEnabled = profitFromLink ? profitModeChecked : ($itemsPagePreferences.profitMode ?? false);
+
             const normalizedOrder = normalizeSortSelection(prefOrder, profitEnabled);
             if (normalizedOrder !== sortOrderSelected) {
                 sortOrderSelected = normalizedOrder;
@@ -724,6 +725,7 @@
                                       const lastVal = last && last.type !== 'ellipsis' ? last.value : undefined;
                                       if (p.type === 'ellipsis') return false;
                                       const val = p.value;
+
                                       return val === 1 || val === currentPage || (lastVal !== undefined && val === lastVal) || val === currentPage - 1 || val === currentPage + 1;
                                   }) : pages as page (page.key)}
                                 {#if page.type === 'ellipsis'}
