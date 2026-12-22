@@ -6,8 +6,8 @@
         canonicalUrl,
         robotsContent,
         type PageSeo,
-    } from '$lib/seo/page-seo';
-    import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '$lib/seo/share-image';
+    } from '#lib/seo/page-seo.ts';
+    import { SHARE_CARD_HEIGHT, SHARE_CARD_WIDTH } from '#lib/seo/share-image.ts';
 
     /**
      * The tags a page uses to describe itself to search engines and link previews. Each page

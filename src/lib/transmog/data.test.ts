@@ -11,7 +11,7 @@ import {
     type ModelFile,
     type PackedItem,
     type TransmogManifest,
-} from '$lib/osrs-model/types';
+} from '#lib/osrs-model/types.ts';
 import { EMOTES } from './outfit';
 
 const DIR = join(import.meta.dir, '..', '..', '..', 'static', 'transmog');

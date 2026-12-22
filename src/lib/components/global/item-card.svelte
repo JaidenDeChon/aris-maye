@@ -1,12 +1,12 @@
 <script lang="ts">
     import FavoriteButton from './favorite-button.svelte';
     import HideButton from './hide-button.svelte';
-    import * as Avatar from '$lib/components/ui/avatar';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import { timeSince } from '$lib/helpers/time-since';
-    import { formatWithCommas } from '$lib/helpers/format-number';
-    import type { IGameItem } from '$lib/models/game-item';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import * as Avatar from '#lib/components/ui/avatar/index.ts';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import { timeSince } from '#lib/helpers/time-since.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { resolve } from '$app/paths';
 
     const headerTextDivClasses = 'flex-1 flex flex-col mb-2 text-sm';
@@ -86,6 +86,7 @@
         // An Ironman cannot realise a Grand Exchange price, so showing one as the headline number
         // states a value they can never get. The server sends what they can actually clear.
         const price = ironman ? item.ironmanExitValue : (item.highPrice ?? item.lowPrice ?? null);
+
         if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) return null;
         return price;
     }
@@ -151,7 +152,7 @@
             <Skeleton class="rounded-full size-12" />
         {:else if linkToItemPage}
             <a
-                href={resolve(`/items/${item.id}`)}
+                href={resolve(`items/${item.id}`)}
                 class="flex justify-between gap-6 w-full items-start"
                 data-sveltekit-preload-data="hover"
             >

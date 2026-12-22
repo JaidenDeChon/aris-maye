@@ -1,4 +1,4 @@
-import type { ICharacterProfile } from '$lib/models/player-stats';
+import type { ICharacterProfile } from '#lib/models/player-stats.ts';
 
 export const defaultSkillLevels: ICharacterProfile['skillLevels'] = {
     agility: 1,

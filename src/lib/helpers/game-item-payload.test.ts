@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { loadGameItemPayload, pickIndexableNamesakes, type GameItemPayloadDeps } from './game-item-payload';
 
 const recipe = [{ requiredSkills: [], experienceGranted: [], ingredients: [] }];

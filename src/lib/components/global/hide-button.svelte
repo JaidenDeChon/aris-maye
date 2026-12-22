@@ -3,8 +3,8 @@
     import { toast } from 'svelte-sonner';
     import { EyeOff, Eye } from 'lucide-svelte';
     import { Button } from '../ui/button';
-    import { hiddenStore } from '$lib/stores/hidden-store';
-    import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
+    import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     type HideableItem = Pick<IOsrsboxItemWithMeta, 'id' | 'name'>;
 

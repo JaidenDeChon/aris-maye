@@ -3,7 +3,7 @@
  *
  * Each run adds the last hour's trade count and average price, drops anything older than a day,
  * and works out the day's totals from what's left. Relative imports only: the price job's bundler
- * can't resolve `$lib`.
+ * can't resolve `#lib`.
  */
 import { MOVERS_PRICE_HOURS, PRICE_CHANGE_MIN_HOURS, VOLUME_HISTORY_HOURS } from '../constants/market';
 

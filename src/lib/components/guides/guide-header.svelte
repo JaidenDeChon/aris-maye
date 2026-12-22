@@ -1,5 +1,5 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
+    import PageTitle from '#lib/components/global/page-title.svelte';
     import UpdatedTime from './updated-time.svelte';
 
     /** The top of a guide: what it is, the one-line answer, and how fresh the numbers are. */

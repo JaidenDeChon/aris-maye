@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { SkillNames } from '$lib/constants/enums/skill-names';
-    import type { ICharacterProfile } from '$lib/models/player-stats';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { SkillNames } from '#lib/constants/enums/skill-names.ts';
+    import type { ICharacterProfile } from '#lib/models/player-stats.ts';
 
     type SkillKey = keyof ICharacterProfile['skillLevels'];
 

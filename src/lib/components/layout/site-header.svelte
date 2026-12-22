@@ -1,14 +1,14 @@
 <script lang="ts">
-    import * as Command from '$lib/components/ui/command';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import { buttonVariants } from '$lib/components/ui/button';
+    import * as Command from '#lib/components/ui/command/index.ts';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
     import { Search } from 'lucide-svelte';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { afterNavigate } from '$app/navigation';
     import { resolve } from '$app/paths';
-    import type { IGameItem } from '$lib/models/game-item';
-    import { addRecentSearch, recentSearchesStore, type RecentSearchEntry } from '$lib/stores/recent-searches-store';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import { addRecentSearch, recentSearchesStore, type RecentSearchEntry } from '#lib/stores/recent-searches-store.ts';
     import IronmanModeToggle from './ironman-mode-toggle.svelte';
     import ThemeToggle from './theme-toggle.svelte';
 
@@ -69,7 +69,9 @@
         debounceId = setTimeout(() => fetchSearch(value), 200);
     });
 
-    afterNavigate(() => {
+    afterNavigate(({ shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         searchDialogOpen = false;
     });
 

@@ -4,12 +4,12 @@
      * scape.fashion's colour matching, and puts them on with a click.
      */
     import { untrack } from 'svelte';
-    import ListPager from '$lib/components/transmog/list-pager.svelte';
-    import WithTooltip from '$lib/components/transmog/with-tooltip.svelte';
-    import { itemIconPath } from '$lib/constants/calculators';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { itemMainColour, slotSprite } from '$lib/transmog/data';
-    import { SLOTS, VISIBLE_SLOTS, type Outfit } from '$lib/transmog/outfit';
+    import ListPager from '#lib/components/transmog/list-pager.svelte';
+    import WithTooltip from '#lib/components/transmog/with-tooltip.svelte';
+    import { itemIconPath } from '#lib/constants/calculators.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { itemMainColour, slotSprite } from '#lib/transmog/data.ts';
+    import { SLOTS, VISIBLE_SLOTS, type Outfit } from '#lib/transmog/outfit.ts';
     import {
         fetchItemColours,
         fetchMatches,
@@ -17,7 +17,7 @@
         toMatches,
         type Match,
         type MatchSource,
-    } from '$lib/transmog/scape-fashion';
+    } from '#lib/transmog/scape-fashion.ts';
 
     interface Props {
         itemList: WearableItem[];

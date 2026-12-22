@@ -3,12 +3,12 @@
      * Searches the wearable items, limited to the selected slot when there is one. Picking an item
      * puts it on.
      */
-    import ListPager from '$lib/components/transmog/list-pager.svelte';
-    import { Input } from '$lib/components/ui/input';
-    import { itemIconPath } from '$lib/constants/calculators';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { slotSprite } from '$lib/transmog/data';
-    import { SLOTS, type Outfit } from '$lib/transmog/outfit';
+    import ListPager from '#lib/components/transmog/list-pager.svelte';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { itemIconPath } from '#lib/constants/calculators.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { slotSprite } from '#lib/transmog/data.ts';
+    import { SLOTS, type Outfit } from '#lib/transmog/outfit.ts';
 
     interface Props {
         itemList: WearableItem[];

@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { buttonVariants } from '$lib/components/ui/button';
+    import { buttonVariants } from '#lib/components/ui/button/index.ts';
     import CharacterStatsDialogButton from '../dialogs/character-stats-dialog.svelte';
     import { resolve } from '$app/paths';
     import { Shirt } from 'lucide-svelte';
     // Django ships as an AVIF inlined into the page itself, so he paints in the same frame as the
     // heading instead of arriving a moment later. The WebP file is only for browsers without AVIF.
     // Both are encoded from static/npc-images/django.png (AVIF quality 80, WebP quality 90).
-    import djangoAvif from '$lib/assets/django.avif?inline';
-    import djangoWebp from '$lib/assets/django.webp';
+    import djangoAvif from '#lib/assets/django.avif?inline';
+    import djangoWebp from '#lib/assets/django.webp';
 </script>
 
 <div class="py-32 relative overflow-hidden">
@@ -53,13 +53,14 @@
                     {/snippet}
                 </CharacterStatsDialogButton>
 
-                <a href={resolve('/items')} class={buttonVariants({ variant: 'outline' })}>
+                <a href={resolve('items')} class={buttonVariants({ variant: 'outline' })}>
                     <img src="/other-images/inventory-backpack.png" alt="" class="w-6 h-6" />
+
                     <span class="rs-font text-xl">Start browsing items</span>
                 </a>
             </div>
 
-            <a href={resolve('/transmog-dressing-room')} class="{buttonVariants({ variant: 'outline' })} md:self-start">
+            <a href={resolve('transmog-dressing-room')} class="{buttonVariants({ variant: 'outline' })} md:self-start">
                 <Shirt class="size-6" aria-hidden="true" />
                 <span class="rs-font text-xl">Try on outfits in 3D</span>
             </a>

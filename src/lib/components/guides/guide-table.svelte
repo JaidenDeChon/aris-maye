@@ -1,6 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
-    import * as Table from '$lib/components/ui/table';
+    import * as Table from '#lib/components/ui/table/index.ts';
 
     /**
      * A guide's table, scrolling sideways inside its own box so a phone never scrolls the whole page.

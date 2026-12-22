@@ -1,14 +1,14 @@
 // src/lib/stores/character-store.svelte.ts
-import { LocalStorageStoreNames } from '$lib/constants/enums/local-storage-store-names';
-import type { CharacterProfile } from '$lib/models/player-stats';
+import { LocalStorageStoreNames } from '#lib/constants/enums/local-storage-store-names.ts';
+import type { CharacterProfile } from '#lib/models/player-stats.ts';
 import {
     DEFAULT_ACCOUNT_TYPE,
     canUseGrandExchange,
     normalizeAccountType,
     type AccountType,
-} from '$lib/models/account-type';
-import { LocalStorage } from '$lib/services/persisted-store.svelte';
-import type { Outfit } from '$lib/transmog/outfit';
+} from '#lib/models/account-type.ts';
+import { LocalStorage } from '#lib/services/persisted-store.svelte.ts';
+import type { Outfit } from '#lib/transmog/outfit.ts';
 
 /**
  * Ironman mode switched by hand, for the character it was switched for. Selecting a different

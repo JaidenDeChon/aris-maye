@@ -1,9 +1,9 @@
 <script lang="ts">
     /** What the outfit costs on the Grand Exchange, slot by slot, from the site's hourly prices. */
     import { resolve } from '$app/paths';
-    import { formatWithCommas } from '$lib/helpers/format-number';
-    import type { WearableItem } from '$lib/osrs-model/types';
-    import { SLOTS, type Outfit } from '$lib/transmog/outfit';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import type { WearableItem } from '#lib/osrs-model/types.ts';
+    import { SLOTS, type Outfit } from '#lib/transmog/outfit.ts';
 
     interface Props {
         outfit: Outfit;
@@ -29,19 +29,28 @@
         if (wanted.length === 0) return;
         const params = new URLSearchParams(wanted.map((id) => ['id', String(id)]));
         let cancelled = false;
+
         fetch(`/api/game-items?${params}`)
             .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
-            .then((found: { id: number; highPrice?: number | null; lowPrice?: number | null }[]) => {
-                if (cancelled) return;
-                const next = { ...prices };
-                for (const id of wanted) next[id] = null;
-                for (const item of found) {
-                    const price = item.highPrice ?? item.lowPrice ?? null;
-                    next[item.id] = typeof price === 'number' && price > 0 ? price : null;
-                }
-                prices = next;
-                failed = false;
-            })
+            .then(
+                (
+                    found: {
+                        id: number;
+                        highPrice?: number | null;
+                        lowPrice?: number | null;
+                    }[],
+                ) => {
+                    if (cancelled) return;
+                    const next = { ...prices };
+                    for (const id of wanted) next[id] = null;
+                    for (const item of found) {
+                        const price = item.highPrice ?? item.lowPrice ?? null;
+                        next[item.id] = typeof price === 'number' && price > 0 ? price : null;
+                    }
+                    prices = next;
+                    failed = false;
+                },
+            )
             .catch(() => {
                 if (!cancelled) failed = true;
             });
@@ -74,7 +83,7 @@
                         <th scope="row" class="py-1.5 pr-3 text-left font-normal text-muted-foreground">{slot}</th>
                         <td class="py-1.5 pr-3">
                             {#if item.geTradeable}
-                                <a href={resolve(`/items/${item.id}`)} class="hover:underline">{item.name}</a>
+                                <a href={resolve(`items/${item.id}`)} class="hover:underline">{item.name}</a>
                             {:else}
                                 {item.name}
                             {/if}

@@ -1,6 +1,6 @@
-import { PRICE_CHANGE_MIN_HOURS } from '$lib/constants/market';
-import { formatChange } from '$lib/helpers/homepage';
-import type { MarketReport } from '$lib/models/guides';
+import { PRICE_CHANGE_MIN_HOURS } from '#lib/constants/market.ts';
+import { formatChange } from '#lib/helpers/homepage.ts';
+import type { MarketReport } from '#lib/models/guides.ts';
 import type { ShareCard, ShareCardSegment } from './share-card';
 
 /** The report's day, as the card and its alt text show it: "17 Oct 2026", in UTC. */

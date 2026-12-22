@@ -2,7 +2,7 @@
  * Tunable numbers behind the homepage's Market pulse. See "Movers floor" in
  * `docs/homepage-plan.md` for why they are what they are and what to look at when changing them.
  *
- * No imports here: the hourly price job reads this file, and its bundler can't resolve `$lib`.
+ * No imports here: the hourly price job reads this file, and its bundler can't resolve `#lib`.
  */
 
 /**

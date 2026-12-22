@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import type { IGameItem } from '$lib/models/game-item';
+import type { IGameItem } from '#lib/models/game-item.ts';
 
 /**
  * Mongoose schema derived from the IGameItem interface.

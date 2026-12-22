@@ -1,23 +1,27 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
-    import ItemCard from '$lib/components/global/item-card.svelte';
-    import * as Pagination from '$lib/components/ui/pagination';
-    import * as Select from '$lib/components/ui/select';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
+    import PageTitle from '#lib/components/global/page-title.svelte';
+    import ItemCard from '#lib/components/global/item-card.svelte';
+    import * as Pagination from '#lib/components/ui/pagination/index.ts';
+    import * as Select from '#lib/components/ui/select/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
     import { onDestroy, untrack } from 'svelte';
-    import { afterNavigate, pushState, replaceState } from '$app/navigation';
+    import { afterNavigate, goto } from '$app/navigation';
     import { page } from '$app/state';
-    import { browser } from '$app/environment';
-    import { defaultSkillLevels } from '$lib/constants/default-skill-levels';
-    import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
-    import { findXpGuideSkill } from '$lib/constants/guides';
+    import { browser } from '$app/env';
+    import { defaultSkillLevels } from '#lib/constants/default-skill-levels.ts';
+    import type { SkillTreePage } from '#lib/constants/skill-tree-pages.ts';
+    import { findXpGuideSkill } from '#lib/constants/guides.ts';
     import { resolve } from '$app/paths';
-    import { activeIsIronman, getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { getAccountTypeOption } from '$lib/models/account-type';
-    import { bankItemsStore, ensureSuppliesForCharacter, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { filterItemsStore } from '$lib/stores/filter-items-by-player-levels';
-    import { itemsPagePreferences } from '$lib/stores/items-page-preferences';
+    import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { getAccountTypeOption } from '#lib/models/account-type.ts';
+    import {
+        bankItemsStore,
+        ensureSuppliesForCharacter,
+        getSuppliesForCharacter,
+    } from '#lib/stores/bank-items-store.ts';
+    import { filterItemsStore } from '#lib/stores/filter-items-by-player-levels.ts';
+    import { itemsPagePreferences } from '#lib/stores/items-page-preferences.ts';
     import {
         FILTER_OPTIONS as filterOptions,
         PROFIT_SORT_VALUES as profitSortValues,
@@ -26,12 +30,12 @@
         normalizeSort,
         parseItemsView,
         type ItemsView,
-    } from '$lib/helpers/items-view-url';
-    import { Button } from '$lib/components/ui/button';
+    } from '#lib/helpers/items-view-url.ts';
+    import { Button } from '#lib/components/ui/button/index.ts';
     import Link2 from '@lucide/svelte/icons/link-2';
     import { toast } from 'svelte-sonner';
-    import type { IGameItem } from '$lib/models/game-item';
-    import type { CharacterProfile } from '$lib/models/player-stats';
+    import type { IGameItem } from '#lib/models/game-item.ts';
+    import type { CharacterProfile } from '#lib/models/player-stats.ts';
 
     const perPageOptions = [12, 24, 48, 96, 192];
 
@@ -80,7 +84,7 @@
 
     let loading = $state(true);
     let fetchedItems = $state([] as IGameItem[]);
-    import { hiddenStore } from '$lib/stores/hidden-store';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
     const hiddenIds = $derived($hiddenStore.hidden ?? []);
     $effect(() => {
         ensureSuppliesForCharacter(activeCharacter?.id ?? null);
@@ -186,6 +190,7 @@
             // While profit mode comes from the link, judge the sort against what is on screen, not
             // the saved setting, or an ROI sort picked under the link's profit mode would flip back.
             const profitEnabled = profitFromLink ? profitModeChecked : ($itemsPagePreferences.profitMode ?? false);
+
             const normalizedOrder = normalizeSortSelection(prefOrder, profitEnabled);
             if (normalizedOrder !== sortOrderSelected) {
                 sortOrderSelected = normalizedOrder;
@@ -219,7 +224,10 @@
     // (page.state), since those can put a different URL in the address bar than what is shown.
     let addressBarReady = $state(false);
     let navigations = $state(0);
-    afterNavigate(() => {
+
+    afterNavigate(({ shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
         setTimeout(() => {
             addressBarReady = true;
             navigations++;
@@ -236,7 +244,7 @@
             if (next === current.pathname + current.search) return;
             // The path is the address bar's own, so it's already resolved.
             // eslint-disable-next-line svelte/no-navigation-without-resolve
-            replaceState(next, { ...page.state });
+            goto(next, { shallow: true, replace: true, state: { ...page.state } });
         });
     });
 
@@ -417,7 +425,12 @@
     // Runs only when the reader picks a page in the pagination widget, never when this component
     // resets currentPage itself, so only real pagination adds to the browser's history.
     function handlePaginationPageChange(nextPage: number) {
-        if (page.state.itemsPage !== nextPage) pushState('', { itemsPage: nextPage });
+        if (page.state.itemsPage !== nextPage) {
+            // A new history entry for the same address (the address bar's own, so already resolved);
+            // only page.state changes.
+            // eslint-disable-next-line svelte/no-navigation-without-resolve
+            goto(addressBarUrl().href, { shallow: true, state: { itemsPage: nextPage } });
+        }
         window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
@@ -724,6 +737,7 @@
                                       const lastVal = last && last.type !== 'ellipsis' ? last.value : undefined;
                                       if (p.type === 'ellipsis') return false;
                                       const val = p.value;
+
                                       return val === 1 || val === currentPage || (lastVal !== undefined && val === lastVal) || val === currentPage - 1 || val === currentPage + 1;
                                   }) : pages as page (page.key)}
                                 {#if page.type === 'ellipsis'}

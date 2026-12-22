@@ -1,7 +1,7 @@
 <script lang="ts">
     import HomeItemRow from './home-item-row.svelte';
-    import { formatGpPerXp, skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import type { HomepageCheapXp } from '$lib/models/homepage';
+    import { formatGpPerXp, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import type { HomepageCheapXp } from '#lib/models/homepage.ts';
 
     /**
      * One skill's cheapest XP: what each XP costs, or what it earns when making the item turns a

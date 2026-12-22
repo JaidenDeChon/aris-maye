@@ -3,8 +3,8 @@
  * Set TRANSMOG_DATA=skip to leave whatever is there alone (e.g. offline).
  */
 import type { Plugin } from 'vite';
-import { ensureTransmogData } from './extract';
-import { TRANSMOG_OUT_DIR, TRANSMOG_PERSIST_DIR } from './paths';
+import { ensureTransmogData } from './extract.ts';
+import { TRANSMOG_OUT_DIR, TRANSMOG_PERSIST_DIR } from './paths.ts';
 
 export function transmogData(): Plugin {
     let done: Promise<void> | null = null;

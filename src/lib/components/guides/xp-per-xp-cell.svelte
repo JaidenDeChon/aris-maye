@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { formatGpPerXp } from '$lib/helpers/homepage';
-    import { netCostPerXp } from '$lib/helpers/guides';
-    import type { XpMethod } from '$lib/models/guides';
+    import { formatGpPerXp } from '#lib/helpers/homepage.ts';
+    import { netCostPerXp } from '#lib/helpers/guides.ts';
+    import type { XpMethod } from '#lib/models/guides.ts';
 
     /** What each XP costs, or what it earns (in green) when making the item turns a profit. */
     const { method }: { method: XpMethod } = $props();

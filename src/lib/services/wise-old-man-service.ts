@@ -1,6 +1,6 @@
-import { SkillNames } from '$lib/constants/enums/skill-names';
-import { CharacterProfile } from '$lib/models/player-stats';
-import { browser } from '$app/environment';
+import { SkillNames } from '#lib/constants/enums/skill-names.ts';
+import { CharacterProfile } from '#lib/models/player-stats.ts';
+import { browser } from '$app/env';
 
 /**
  * Safe environment detection for both browser and SSR/Netlify.

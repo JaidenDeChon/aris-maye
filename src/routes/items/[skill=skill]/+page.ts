@@ -1,4 +1,4 @@
-import { findSkillTreePage } from '$lib/constants/skill-tree-pages';
+import { findSkillTreePage } from '#lib/constants/skill-tree-pages.ts';
 import { error } from '@sveltejs/kit';
 import type { PageLoad } from './$types';
 

@@ -1,7 +1,7 @@
-import { NATURE_RUNE_ITEM_ID } from '$lib/constants/alchemy';
-import { canDeferPageData } from '$lib/helpers/deferred-page-data';
-import { ITEM_LOAD_DEPENDENCY, type GameItemLoadResult } from '$lib/models/game-item-load';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { NATURE_RUNE_ITEM_ID } from '#lib/constants/alchemy.ts';
+import { canDeferPageData } from '#lib/helpers/deferred-page-data.ts';
+import { ITEM_LOAD_DEPENDENCY, type GameItemLoadResult } from '#lib/models/game-item-load.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import type { PageLoad } from './$types';
 
 type LoadFetch = typeof globalThis.fetch;

@@ -1,9 +1,9 @@
 <script lang="ts">
     import { SiGithub } from '@icons-pack/svelte-simple-icons';
-    import * as Sidebar from '$lib/components/ui/sidebar';
-    import * as Tooltip from '$lib/components/ui/tooltip';
-    import OsrsboxItemUploadDialog from '$lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
-    import { Button, buttonVariants } from '$lib/components/ui/button';
+    import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
+    import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
+    import OsrsboxItemUploadDialog from '#lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
+    import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
     import { Info } from 'lucide-svelte';
     import { resolve } from '$app/paths';
     import FeedbackDialog from './feedback-dialog.svelte';
@@ -58,7 +58,7 @@
                         {#snippet child({ props })}
                             <a
                                 {...props}
-                                href={resolve('/about')}
+                                href={resolve('about')}
                                 class={[
                                     'w-full min-h-10 min-w-10 max-h-10',
                                     buttonVariants({ variant: 'toolbar', class: 'p-0' }),

@@ -1,7 +1,7 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
     import type { Snippet } from 'svelte';
-    import type { GuidePath } from '$lib/constants/guides';
+    import type { GuidePath } from '#lib/constants/guides.ts';
 
     /**
      * A full-width homepage section: a heading, one line on what it shows, and a link to see

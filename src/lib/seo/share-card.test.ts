@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-import { EMPTY_USED_IN, type ItemUsedIn } from '$lib/models/item-used-in';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+import { EMPTY_USED_IN, type ItemUsedIn } from '#lib/models/item-used-in.ts';
 import { buildItemShareCard, type ShareCard } from './share-card';
 
 function makeItem(overrides: Partial<IOsrsboxItemWithMeta> = {}): IOsrsboxItemWithMeta {

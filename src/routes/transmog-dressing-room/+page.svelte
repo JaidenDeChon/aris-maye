@@ -16,26 +16,28 @@
     } from 'lucide-svelte';
     import { onMount, untrack } from 'svelte';
     import { toast } from 'svelte-sonner';
-    import { replaceState } from '$app/navigation';
+    import { goto } from '$app/navigation';
     import { page } from '$app/state';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import ColourMatch from '$lib/components/transmog/colour-match.svelte';
-    import WithTooltip from '$lib/components/transmog/with-tooltip.svelte';
-    import EquipmentSlots from '$lib/components/transmog/equipment-slots.svelte';
-    import GenderIcon from '$lib/components/transmog/gender-icon.svelte';
-    import ItemPicker from '$lib/components/transmog/item-picker.svelte';
-    import OutfitCost from '$lib/components/transmog/outfit-cost.svelte';
-    import SavedOutfits from '$lib/components/transmog/saved-outfits.svelte';
-    import TransmogViewer from '$lib/components/transmog/transmog-viewer.svelte';
-    import { Button } from '$lib/components/ui/button';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import type { Mesh } from '$lib/osrs-model/compose';
-    import type { Texture } from '$lib/osrs-model/rasterizer';
-    import type { Gender, WearableItem } from '$lib/osrs-model/types';
-    import { canonicalUrl } from '$lib/seo/page-seo';
-    import { transmogSeo } from '$lib/seo/static-page-seo';
-    import { buildOutfitMesh, emoteIcon, loadTransmogData, slotSprite, type TransmogData } from '$lib/transmog/data';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import ColourMatch from '#lib/components/transmog/colour-match.svelte';
+    import WithTooltip from '#lib/components/transmog/with-tooltip.svelte';
+    import EquipmentSlots from '#lib/components/transmog/equipment-slots.svelte';
+    import GenderIcon from '#lib/components/transmog/gender-icon.svelte';
+    import ItemPicker from '#lib/components/transmog/item-picker.svelte';
+    import OutfitCost from '#lib/components/transmog/outfit-cost.svelte';
+    import SavedOutfits from '#lib/components/transmog/saved-outfits.svelte';
+    import TransmogViewer from '#lib/components/transmog/transmog-viewer.svelte';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import type { Mesh } from '#lib/osrs-model/compose.ts';
+    import type { Texture } from '#lib/osrs-model/rasterizer.ts';
+    import type { Gender, WearableItem } from '#lib/osrs-model/types.ts';
+    import { canonicalUrl } from '#lib/seo/page-seo.ts';
+    import { transmogSeo } from '#lib/seo/static-page-seo.ts';
+
+    import { buildOutfitMesh, emoteIcon, loadTransmogData, slotSprite, type TransmogData } from '#lib/transmog/data.ts';
+
     import {
         EMOTES,
         EMPTY_OUTFIT,
@@ -47,7 +49,7 @@
         unequip,
         validateOutfit,
         type Outfit,
-    } from '$lib/transmog/outfit';
+    } from '#lib/transmog/outfit.ts';
 
     const { data } = $props();
 
@@ -106,7 +108,7 @@
             try {
                 // The path is the address bar's own, so it's already resolved.
                 // eslint-disable-next-line svelte/no-navigation-without-resolve
-                replaceState(path, { ...page.state });
+                goto(path, { shallow: true, replace: true, state: { ...page.state } });
             } catch {
                 // The router isn't ready yet; the next change writes it.
             }
@@ -730,8 +732,11 @@
                 href="https://github.com/geheur/weapon-animation-replacer"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">Weapon Animation Replacer<span class="sr-only"> (opens in a new tab)</span></a
+                target="_blank"
             >
+                Weapon Animation Replacer<span class="sr-only">(opens in a new tab)</span>
+            </a>
+
             and
             <a
                 href="https://github.com/AlterRSPS/Alter"

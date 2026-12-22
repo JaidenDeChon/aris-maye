@@ -1,5 +1,5 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
+    import PageTitle from '#lib/components/global/page-title.svelte';
     import {
         Star,
         StarOff,
@@ -11,39 +11,39 @@
         ArrowLeftRight,
         Ban,
     } from 'lucide-svelte';
-    import { Skeleton } from '$lib/components/ui/skeleton';
-    import * as Avatar from '$lib/components/ui/avatar';
-    import * as Breadcrumb from '$lib/components/ui/breadcrumb';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import IconBadge from '$lib/components/global/icon-badge.svelte';
-    import StatTile from '$lib/components/global/stat-tile.svelte';
-    import FavoriteButton from '$lib/components/global/favorite-button.svelte';
-    import GameItemTreeCard from '$lib/components/game-item-creation-card/game-item-creation-card.svelte';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import { formatWithCommas } from '$lib/helpers/format-number';
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import { fetchItemTree, readItemTreeCache } from '$lib/helpers/item-tree-cache';
-    import { isPending, type Deferred } from '$lib/helpers/deferred-page-data';
-    import { ITEM_LOAD_DEPENDENCY, type GameItemLoadResult } from '$lib/models/game-item-load';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
+    import * as Avatar from '#lib/components/ui/avatar/index.ts';
+    import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.ts';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import IconBadge from '#lib/components/global/icon-badge.svelte';
+    import StatTile from '#lib/components/global/stat-tile.svelte';
+    import FavoriteButton from '#lib/components/global/favorite-button.svelte';
+    import GameItemTreeCard from '#lib/components/game-item-creation-card/game-item-creation-card.svelte';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import { fetchItemTree, readItemTreeCache } from '#lib/helpers/item-tree-cache.ts';
+    import { isPending, type Deferred } from '#lib/helpers/deferred-page-data.ts';
+    import { ITEM_LOAD_DEPENDENCY, type GameItemLoadResult } from '#lib/models/game-item-load.ts';
     import { invalidate } from '$app/navigation';
-    import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-    import Button from '$lib/components/ui/button/button.svelte';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import OsrsboxItemUploadDialog from '$lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
-    import { safeWikiUrl } from '$lib/helpers/safe-wiki-url';
+    import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+    import Button from '#lib/components/ui/button/button.svelte';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import OsrsboxItemUploadDialog from '#lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
+    import { safeWikiUrl } from '#lib/helpers/safe-wiki-url.ts';
     import {
         bankItemsStore,
         ensureSuppliesForCharacter,
         getSuppliesForCharacter,
         updateSuppliesForCharacter,
-    } from '$lib/stores/bank-items-store';
-    import { activeCanUseGrandExchange, getStoreRoot } from '$lib/stores/character-store.svelte';
-    import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '$lib/constants/alchemy';
+    } from '#lib/stores/bank-items-store.ts';
+    import { activeCanUseGrandExchange, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '#lib/constants/alchemy.ts';
     import { toast } from 'svelte-sonner';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import ItemUsedIn from '$lib/components/items/item-used-in.svelte';
-    import { itemPageSeo } from '$lib/seo/item-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import ItemUsedIn from '#lib/components/items/item-used-in.svelte';
+    import { itemPageSeo } from '#lib/seo/item-seo.ts';
 
     const {
         data,

@@ -1,6 +1,6 @@
 <script lang="ts">
     /** The male and female symbols, drawn like the lucide icons (this lucide version doesn't have them). */
-    import type { Gender } from '$lib/osrs-model/types';
+    import type { Gender } from '#lib/osrs-model/types.ts';
 
     interface Props {
         gender: Gender;

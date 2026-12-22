@@ -1,7 +1,7 @@
-import { loadUsedInSafely } from '$lib/helpers/item-used-in';
-import type { ItemUsedIn } from '$lib/models/item-used-in';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-import { hasRecipe, isItemCopy } from '$lib/seo/item-seo';
+import { loadUsedInSafely } from '#lib/helpers/item-used-in.ts';
+import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+import { hasRecipe, isItemCopy } from '#lib/seo/item-seo.ts';
 
 type StoredItem<Id> = IOsrsboxItemWithMeta & { _id: Id };
 

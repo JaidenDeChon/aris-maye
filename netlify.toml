@@ -2,7 +2,7 @@
   # Bun only, from bun.lock. `--frozen-lockfile` fails the deploy if package.json and bun.lock
   # disagree, so a deploy installs exactly what was reviewed. BUN_VERSION matches the Bun that
   # wrote the lockfile. See docs/security/security-standard.md §8.1.
-  environment = { NODE_VERSION = "20", BUN_VERSION = "1.4.5" }
+  environment = { NODE_VERSION = "22", BUN_VERSION = "1.4.5" }
   command = "bun install --frozen-lockfile && bun run build"
   publish = "build"
 
@@ -11,12 +11,6 @@
 
 [functions."*"]
   format = "esm"
-
-# `read()` from `$app/server` loads files from .netlify/server/ on disk at runtime. The bundler
-# only packs files it can trace through imports, so the share image's fonts and resvg's
-# WebAssembly would be left out and every render would fail.
-[functions."sveltekit-render"]
-  included_files = [".netlify/server/_app/immutable/assets/**"]
 
 [functions."update-item-prices"]
   schedule = "@hourly"

@@ -1,6 +1,5 @@
-import { json } from '@sveltejs/kit';
-import { timeseries } from '$lib/services/grand-exchange-api-service';
-import { TimeSeriesOptionTimestep } from '$lib/models/grand-exchange-protocols';
+import { timeseries } from '#lib/services/grand-exchange-api-service.ts';
+import { TimeSeriesOptionTimestep } from '#lib/models/grand-exchange-protocols.ts';
 import type { RequestHandler } from '@sveltejs/kit';
 
 const TIMESTEPS = Object.values(TimeSeriesOptionTimestep) as string[];
@@ -15,10 +14,10 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
     const timestep = url.searchParams.get('timestep') ?? TimeSeriesOptionTimestep.SIX_HOURS;
 
     if (!/^\d{1,7}$/.test(id)) {
-        return json({ error: 'id must be an item id' }, { status: 400 });
+        return Response.json({ error: 'id must be an item id' }, { status: 400 });
     }
     if (!TIMESTEPS.includes(timestep)) {
-        return json({ error: `timestep must be one of ${TIMESTEPS.join(', ')}` }, { status: 400 });
+        return Response.json({ error: `timestep must be one of ${TIMESTEPS.join(', ')}` }, { status: 400 });
     }
 
     try {
@@ -27,9 +26,9 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
             'Cache-Control': 'public, max-age=60',
             'Netlify-CDN-Cache-Control': 'public, max-age=300, stale-while-revalidate=300',
         });
-        return json(data);
+        return Response.json(data);
     } catch (error) {
         console.error('Failed to fetch timeseries', error);
-        return json({ error: 'Failed to fetch timeseries' }, { status: 500 });
+        return Response.json({ error: 'Failed to fetch timeseries' }, { status: 500 });
     }
 };

@@ -255,7 +255,7 @@ The requirement fields are `skillName` and `skillLevel` (`SkillLevelDesignation`
 
 - [ ] **Step 7: The refresh endpoint.** It reads `url.searchParams.get('target') ?? 'homepage'`. `homepage` keeps today's body. A `GuideKey` calls `refreshGuideSnapshot` and returns `{ ok: true, target, computedAt }`. Anything else is a 400.
 
-- [ ] **Step 8: The hourly job.** `refreshHomepageSnapshots` becomes `refreshSnapshots`. It runs `Promise.allSettled` over `['homepage', 'market', 'high-alch', 'cheapest-xp', 'ironman']`, each a POST to `/api/homepage/refresh?target=…`, and logs each result on its own line. Write the target list out in the file: the job's bundler can't import `$lib`, and the constants file imports nothing from `$lib`, but there's no need to couple them.
+- [ ] **Step 8: The hourly job.** `refreshHomepageSnapshots` becomes `refreshSnapshots`. It runs `Promise.allSettled` over `['homepage', 'market', 'high-alch', 'cheapest-xp', 'ironman']`, each a POST to `/api/homepage/refresh?target=…`, and logs each result on its own line. Write the target list out in the file: the job's bundler can't import `#lib`, and the constants file imports nothing from `#lib`, but there's no need to couple them.
 
 - [ ] **Step 9: Commit** "Build and cache the guide snapshots, and refresh them hourly".
 
@@ -329,7 +329,7 @@ The requirement fields are `skillName` and `skillLevel` (`SkillLevelDesignation`
 
 ```ts
 import { error } from '@sveltejs/kit';
-import { getGuideSnapshot } from '$lib/services/guide-service.server';
+import { getGuideSnapshot } from '#lib/services/guide-service.server.ts';
 
 export async function load({ setHeaders }) {
     try {
@@ -347,7 +347,7 @@ export async function load({ setHeaders }) {
 - [ ] **Step 2: Pages.** Each `+page.svelte` renders `<SeoHead>` (the coverage test enforces this), `GuideHeader`, the tables from the spec, a "How we work this out" section and `RelatedGuides`.
     - **`/guides`**: no server load. It renders the `GUIDE_PAGES` cards and a row of skill links.
     - **`/guides/market`**:
-        - the summary strip (four `$lib/components/global/stat-tile.svelte` tiles)
+        - the summary strip (four `#lib/components/global/stat-tile.svelte` tiles)
         - the risers and fallers tables
         - Most traded in `ui/tabs`, with "By GP traded" first
         - when `historyHours < PRICE_CHANGE_MIN_HOURS`, the risers and fallers are replaced with one line
@@ -362,7 +362,7 @@ export async function load({ setHeaders }) {
         - a profitable row shows "Pays {formatGpShort(profit)}" in green in the cost column
         - a link to `/items/{slug}` when `findSkillTreePage(slug)` exists
     - **`/guides/ironman-money-making`**: four tables, one per corner list. Column choices follow `ironman-corner-section.svelte`.
-    - Formatting uses `formatGpShort`, `formatGpPerXp`, `formatChange` and `skillLabel` from `$lib/helpers/homepage`.
+    - Formatting uses `formatGpShort`, `formatGpPerXp`, `formatChange` and `skillLabel` from `#lib/helpers/homepage.ts`.
 
 - [ ] **Step 3: Link back from the skill browse page.** `/items/[skill]` gets a small "Cheapest {Skill} XP →" link when the skill is in `XP_GUIDE_SKILLS`. Put it in `game-items-page.svelte`'s header area if there's one. Otherwise it goes above `<GameItemsPage>` in `src/routes/items/[skill=skill]/+page.svelte`.
 

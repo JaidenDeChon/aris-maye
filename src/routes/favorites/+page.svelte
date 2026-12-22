@@ -1,11 +1,11 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { favoritesSeo } from '$lib/seo/static-page-seo';
+    import PageTitle from '#lib/components/global/page-title.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { favoritesSeo } from '#lib/seo/static-page-seo.ts';
     import { onMount } from 'svelte';
-    import { favoritesStore } from '$lib/stores/favorites-store';
-    import ItemCard from '$lib/components/global/item-card.svelte';
-    import type { IGameItem } from '$lib/models/game-item';
+    import { favoritesStore } from '#lib/stores/favorites-store.ts';
+    import ItemCard from '#lib/components/global/item-card.svelte';
+    import type { IGameItem } from '#lib/models/game-item.ts';
 
     let loading = $state(true);
 

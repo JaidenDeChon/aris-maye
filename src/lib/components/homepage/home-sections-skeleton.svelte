@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { Skeleton } from '$lib/components/ui/skeleton';
+    import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
 
     /**
      * Placeholders shaped like the homepage sections, shown while their data loads so the page

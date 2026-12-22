@@ -1,6 +1,6 @@
-import { error, json, type RequestHandler } from '@sveltejs/kit';
-import { getAlmostUnlocked } from '$lib/services/homepage-service.server';
-import type { PlayerSkillLevels } from '$lib/services/game-item-mongo-service.server';
+import { error, type RequestHandler } from '@sveltejs/kit';
+import { getAlmostUnlocked } from '#lib/services/homepage-service.server.ts';
+import type { PlayerSkillLevels } from '#lib/services/game-item-mongo-service.server.ts';
 
 /**
  * Profitable items the player is a few levels short of making.
@@ -17,5 +17,5 @@ export const GET: RequestHandler = async ({ url }) => {
         error(400, 'skillLevels must be a JSON object of skill levels');
 
     const ironman = url.searchParams.get('ironman') === '1';
-    return json(await getAlmostUnlocked(skillLevels, ironman));
+    return Response.json(await getAlmostUnlocked(skillLevels, ironman));
 };

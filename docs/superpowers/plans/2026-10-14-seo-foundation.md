@@ -352,9 +352,9 @@ In `src/lib/models/osrsbox-db-item.ts`, add `import type { ItemUsedIn } from './
 
 ```ts
 import { describe, expect, it } from 'bun:test';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-import type { ItemUsedIn } from '$lib/models/item-used-in';
-import { EMPTY_USED_IN } from '$lib/models/item-used-in';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
+import { EMPTY_USED_IN } from '#lib/models/item-used-in.ts';
 import { buildItemSeo, isIndexableItem, itemPageSeo } from './item-seo';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX } from './fit-text';
 
@@ -485,7 +485,7 @@ describe('itemPageSeo', () => {
 
 ```ts
 import { describe, expect, it } from 'bun:test';
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import {
     addItemSeo,
     buildSkillSeo,
@@ -542,10 +542,10 @@ Expected: FAIL with "Cannot find module './item-seo'" and "./static-page-seo".
 `src/lib/seo/item-seo.ts`:
 
 ```ts
-import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-import { skillLabel } from '$lib/helpers/homepage';
-import { EMPTY_USED_IN, type ItemUsedIn } from '$lib/models/item-used-in';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+import { skillLabel } from '#lib/helpers/homepage.ts';
+import { EMPTY_USED_IN, type ItemUsedIn } from '#lib/models/item-used-in.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { DESCRIPTION_MAX, TITLE_MAX, firstThatFits } from './fit-text';
 import type { PageSeo } from './page-seo';
 
@@ -693,7 +693,7 @@ export function itemPageSeo({ itemId, gameItem, loadProblem }: ItemPageState): P
 `src/lib/seo/static-page-seo.ts`:
 
 ```ts
-import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
+import type { SkillTreePage } from '#lib/constants/skill-tree-pages.ts';
 import type { PageSeo } from './page-seo';
 
 export const homeSeo: PageSeo = {
@@ -869,7 +869,7 @@ Expected: FAIL with "Cannot find module './item-used-in'".
 `src/lib/helpers/item-used-in.ts`:
 
 ```ts
-import { EMPTY_USED_IN, USED_IN_LIMIT, type ItemUsedIn, type UsedInRecipe } from '$lib/models/item-used-in';
+import { EMPTY_USED_IN, USED_IN_LIMIT, type ItemUsedIn, type UsedInRecipe } from '#lib/models/item-used-in.ts';
 
 /** The slice of an item document the "Used in" query reads. */
 export type RecipeDoc = {
@@ -951,8 +951,8 @@ In `src/lib/services/game-item-mongo-service.server.ts`:
 
 1. Add imports at the top with the others:
     ```ts
-    import { buildUsedIn, type RecipeDoc } from '$lib/helpers/item-used-in';
-    import type { ItemUsedIn } from '$lib/models/item-used-in';
+    import { buildUsedIn, type RecipeDoc } from '#lib/helpers/item-used-in.ts';
+    import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
     ```
 2. In `getGameItemById`'s `.select({...})`, add after `wiki_page_title: 1,`:
     ```ts
@@ -1019,8 +1019,8 @@ Replace `src/routes/api/game-item/+server.ts` with:
 
 ```ts
 import type { RequestHandler } from '@sveltejs/kit';
-import { getGameItemById, getRecipesUsingItem } from '$lib/services/game-item-mongo-service.server';
-import { loadUsedInSafely } from '$lib/helpers/item-used-in';
+import { getGameItemById, getRecipesUsingItem } from '#lib/services/game-item-mongo-service.server.ts';
+import { loadUsedInSafely } from '#lib/helpers/item-used-in.ts';
 
 export const GET: RequestHandler = async ({ url }) => {
     const id = url.searchParams.get('id');
@@ -1100,7 +1100,7 @@ describe('SEO coverage', () => {
     // provides one.
     it.each(pages)('%s renders SeoHead', (page) => {
         const source = readFileSync(join(routesDir, page), 'utf8');
-        expect(source).toContain("import SeoHead from '$lib/components/global/seo-head.svelte'");
+        expect(source).toContain("import SeoHead from '#lib/components/global/seo-head.svelte'");
         expect(source).toMatch(/<SeoHead\s/);
     });
 
@@ -1138,8 +1138,8 @@ Expected: FAIL on every page and on the layout.
         canonicalUrl,
         robotsContent,
         type PageSeo,
-    } from '$lib/seo/page-seo';
-    import { SITE_URL } from '$lib/seo/site-url';
+    } from '#lib/seo/page-seo.ts';
+    import { SITE_URL } from '#lib/seo/site-url.ts';
 
     /**
      * The tags a page uses to describe itself to search engines and link previews. Each page
@@ -1191,7 +1191,7 @@ Keep `src/routes/+layout.server.ts` as it is (`baseUrl` there is now unused but 
 `src/routes/+page.svelte`: add the imports in the script and the tag above `<SiteHero>`:
 
 ```svelte
-import SeoHead from '$lib/components/global/seo-head.svelte'; import {homeSeo} from '$lib/seo/static-page-seo';
+import SeoHead from '#lib/components/global/seo-head.svelte'; import {homeSeo} from '#lib/seo/static-page-seo.ts';
 ```
 
 ```svelte
@@ -1202,9 +1202,9 @@ import SeoHead from '$lib/components/global/seo-head.svelte'; import {homeSeo} f
 
 ```svelte
 <script lang="ts">
-    import GameItemsPage from '$lib/components/items/game-items-page.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { itemsSeo } from '$lib/seo/static-page-seo';
+    import GameItemsPage from '#lib/components/items/game-items-page.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { itemsSeo } from '#lib/seo/static-page-seo.ts';
 </script>
 
 <SeoHead seo={itemsSeo} />
@@ -1216,9 +1216,9 @@ import SeoHead from '$lib/components/global/seo-head.svelte'; import {homeSeo} f
 
 ```svelte
 <script lang="ts">
-    import GameItemsPage from '$lib/components/items/game-items-page.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { buildSkillSeo } from '$lib/seo/static-page-seo';
+    import GameItemsPage from '#lib/components/items/game-items-page.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { buildSkillSeo } from '#lib/seo/static-page-seo.ts';
 
     const { data } = $props();
     const skill = $derived(data.skill);
@@ -1235,7 +1235,7 @@ import SeoHead from '$lib/components/global/seo-head.svelte'; import {homeSeo} f
 `src/routes/favorites/+page.svelte`: add to the script block's imports
 
 ```svelte
-import SeoHead from '$lib/components/global/seo-head.svelte'; import {favoritesSeo} from '$lib/seo/static-page-seo';
+import SeoHead from '#lib/components/global/seo-head.svelte'; import {favoritesSeo} from '#lib/seo/static-page-seo.ts';
 ```
 
 and right after `</script>`:
@@ -1247,7 +1247,7 @@ and right after `</script>`:
 `src/routes/hidden/+page.svelte`: add to the script block's imports
 
 ```svelte
-import SeoHead from '$lib/components/global/seo-head.svelte'; import {hiddenSeo} from '$lib/seo/static-page-seo';
+import SeoHead from '#lib/components/global/seo-head.svelte'; import {hiddenSeo} from '#lib/seo/static-page-seo.ts';
 ```
 
 and right after `</script>`:
@@ -1259,7 +1259,7 @@ and right after `</script>`:
 `src/routes/my-character/+page.svelte`: add to the script block's imports
 
 ```svelte
-import SeoHead from '$lib/components/global/seo-head.svelte'; import {myCharacterSeo} from '$lib/seo/static-page-seo';
+import SeoHead from '#lib/components/global/seo-head.svelte'; import {myCharacterSeo} from '#lib/seo/static-page-seo.ts';
 ```
 
 and right after `</script>` (line 353):
@@ -1272,8 +1272,8 @@ and right after `</script>` (line 353):
 
 ```svelte
 <script lang="ts">
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { addItemSeo } from '$lib/seo/static-page-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { addItemSeo } from '#lib/seo/static-page-seo.ts';
 </script>
 
 <SeoHead seo={addItemSeo} />
@@ -1311,7 +1311,7 @@ Claude-Session: https://claude.ai/code/session_01RCTnxqNQX2y2D4aiXpnamf"
 
 **Interfaces:**
 
-- Consumes: `itemPageSeo` (Task 2), `SeoHead` (Task 4), `ItemUsedIn` (Task 2), `gameItem.usedIn` from the endpoint (Task 3), `skillIcon`/`skillLabel` (`$lib/helpers/homepage`), `iconToDataUri`
+- Consumes: `itemPageSeo` (Task 2), `SeoHead` (Task 4), `ItemUsedIn` (Task 2), `gameItem.usedIn` from the endpoint (Task 3), `skillIcon`/`skillLabel` (`#lib/helpers/homepage.ts`), `iconToDataUri`
 - Produces: `<ItemUsedIn usedIn={ItemUsedIn} />`, which renders a `<section data-seo-used-in>` (the audit in Task 9 looks for this attribute)
 
 - [ ] **Step 1: Create the card**
@@ -1321,10 +1321,10 @@ Claude-Session: https://claude.ai/code/session_01RCTnxqNQX2y2D4aiXpnamf"
 ```svelte
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { Button } from '$lib/components/ui/button';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
-    import { skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import type { ItemUsedIn } from '$lib/models/item-used-in';
+    import { Button } from '#lib/components/ui/button/index.ts';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
+    import { skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
 
     /**
      * The recipes this item goes into. For an ingredient like an ore this is the main thing its
@@ -1397,9 +1397,9 @@ In `src/routes/items/[id=integer]/+page.svelte`:
 
 1. Add to the imports:
     ```ts
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import ItemUsedIn from '$lib/components/items/item-used-in.svelte';
-    import { itemPageSeo } from '$lib/seo/item-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import ItemUsedIn from '#lib/components/items/item-used-in.svelte';
+    import { itemPageSeo } from '#lib/seo/item-seo.ts';
     ```
 2. Under the `let loadProblem = $state(...)` declaration, add:
     ```ts
@@ -1501,7 +1501,7 @@ Expected: an XML schema header (`<?xml ...` / `<xsd:schema`), not an HTML error 
 ```ts
 import { describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import {
     SITEMAP_MAX_URLS,
     buildSitemap,
@@ -1601,7 +1601,7 @@ Expected: FAIL with "Cannot find module './sitemap'".
 `src/lib/seo/sitemap.ts`:
 
 ```ts
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import { canonicalUrl } from './page-seo';
 import { SITE_URL } from './site-url';
 
@@ -1687,8 +1687,8 @@ export async function renderSitemapResponse(
 
 ```ts
 import type { RequestHandler } from '@sveltejs/kit';
-import { renderSitemapResponse } from '$lib/seo/sitemap';
-import { getIndexableItemIds } from '$lib/services/game-item-mongo-service.server';
+import { renderSitemapResponse } from '#lib/seo/sitemap.ts';
+import { getIndexableItemIds } from '#lib/services/game-item-mongo-service.server.ts';
 
 export const GET: RequestHandler = () => renderSitemapResponse(getIndexableItemIds, null);
 ```
@@ -1697,8 +1697,8 @@ export const GET: RequestHandler = () => renderSitemapResponse(getIndexableItemI
 
 ```ts
 import type { RequestHandler } from '@sveltejs/kit';
-import { renderSitemapResponse } from '$lib/seo/sitemap';
-import { getIndexableItemIds } from '$lib/services/game-item-mongo-service.server';
+import { renderSitemapResponse } from '#lib/seo/sitemap.ts';
+import { getIndexableItemIds } from '#lib/services/game-item-mongo-service.server.ts';
 
 // Only used if the site ever passes 50,000 indexable pages; until then `/sitemap.xml` is the
 // whole list and every numbered part is a 404.
@@ -1818,7 +1818,7 @@ export function noindexHeaderFor(host: string): string | null {
 
 ```ts
 import type { RequestHandler } from '@sveltejs/kit';
-import { buildRobots } from '$lib/seo/robots';
+import { buildRobots } from '#lib/seo/robots.ts';
 
 export const GET: RequestHandler = ({ url }) =>
     new Response(buildRobots(url.host), {
@@ -1847,7 +1847,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 };
 ```
 
-and add `import { noindexHeaderFor } from '$lib/seo/robots';` to its imports.
+and add `import { noindexHeaderFor } from '#lib/seo/robots.ts';` to its imports.
 
 - [ ] **Step 4: Run the tests, the checks, and a smoke test**
 

@@ -2,7 +2,7 @@
  * An item's main colour, worked out from its model: the colour covering the most surface. Used
  * to colour-match items scape.fashion doesn't know by name.
  */
-import type { ModelFile } from '$lib/osrs-model/types';
+import type { ModelFile } from '#lib/osrs-model/types.ts';
 
 /**
  * The most common colour across the models' faces, weighted by face area, as a 0xRRGGBB value

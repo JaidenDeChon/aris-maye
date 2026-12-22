@@ -1,13 +1,13 @@
 <script lang="ts">
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import GuideHeader from '$lib/components/guides/guide-header.svelte';
-    import GuideItemCell from '$lib/components/guides/guide-item-cell.svelte';
-    import GuideSection from '$lib/components/guides/guide-section.svelte';
-    import GuideTable from '$lib/components/guides/guide-table.svelte';
-    import RelatedGuides from '$lib/components/guides/related-guides.svelte';
-    import * as Table from '$lib/components/ui/table';
-    import { formatGpPerXp, formatGpShort, skillIcon, skillLabel } from '$lib/helpers/homepage';
-    import { ironmanSeo } from '$lib/seo/guide-seo';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import GuideHeader from '#lib/components/guides/guide-header.svelte';
+    import GuideItemCell from '#lib/components/guides/guide-item-cell.svelte';
+    import GuideSection from '#lib/components/guides/guide-section.svelte';
+    import GuideTable from '#lib/components/guides/guide-table.svelte';
+    import RelatedGuides from '#lib/components/guides/related-guides.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import { formatGpPerXp, formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { ironmanSeo } from '#lib/seo/guide-seo.ts';
 
     const { data } = $props();
     const guide = $derived(data.guide);

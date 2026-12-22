@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { Switch } from '$lib/components/ui/switch';
-    import { activeIsIronman, setIronmanMode } from '$lib/stores/character-store.svelte';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
+    import { activeIsIronman, setIronmanMode } from '#lib/stores/character-store.svelte.ts';
 
     /**
      * A shortcut to Ironman mode from the top bar. It flips the same switch every price on the site

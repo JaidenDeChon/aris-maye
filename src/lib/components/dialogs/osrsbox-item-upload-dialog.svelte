@@ -2,12 +2,12 @@
     /* eslint-disable @typescript-eslint/no-explicit-any */
     import { toast } from 'svelte-sonner';
     import { Upload, Plus, Trash2, FileText, Search, Database } from 'lucide-svelte';
-    import * as Dialog from '$lib/components/ui/dialog';
-    import { Button, buttonVariants } from '$lib/components/ui/button';
-    import { Input } from '$lib/components/ui/input';
-    import { Label } from '$lib/components/ui/label';
-    import { Switch } from '$lib/components/ui/switch';
-    import { Separator } from '$lib/components/ui/separator';
+    import * as Dialog from '#lib/components/ui/dialog/index.ts';
+    import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
+    import { Switch } from '#lib/components/ui/switch/index.ts';
+    import { Separator } from '#lib/components/ui/separator/index.ts';
     import type { Snippet } from 'svelte';
 
     const OSRS_WIKI_API = 'https://oldschool.runescape.wiki/api.php';

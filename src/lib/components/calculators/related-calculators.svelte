@@ -1,7 +1,7 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { XP_GUIDE_SKILLS } from '$lib/constants/guides';
-    import { skillIcon } from '$lib/helpers/homepage';
+    import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+    import { skillIcon } from '#lib/helpers/homepage.ts';
 
     /** Links to the other calculators, at the foot of each one. `current` is a skill slug or `ge-tax`. */
     const { current }: { current?: string } = $props();
@@ -23,11 +23,13 @@
             </li>
         {/each}
         {#if current !== 'ge-tax'}
-            <li><a href={resolve('/calculators/ge-tax')} class={linkClass}>GE tax</a></li>
+            <li>
+                <a href={resolve('calculators/ge-tax')} class={linkClass}>GE tax</a>
+            </li>
         {/if}
     </ul>
     <a
-        href={resolve('/calculators')}
+        href={resolve('calculators')}
         class="self-start text-sm font-medium underline-offset-4 hover:text-brand hover:underline"
     >
         All calculators <span aria-hidden="true">→</span>

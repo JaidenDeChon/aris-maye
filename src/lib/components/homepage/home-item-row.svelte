@@ -1,6 +1,6 @@
 <script lang="ts">
     import { resolve } from '$app/paths';
-    import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+    import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import type { Snippet } from 'svelte';
 
     /**
@@ -29,7 +29,7 @@
 </script>
 
 <a
-    href={resolve(`/items/${item.id}`)}
+    href={resolve(`items/${item.id}`)}
     class="group flex h-full min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors [contain:inline-size] hover:border-primary/60 hover:bg-muted/60"
 >
     {#if rank !== undefined}

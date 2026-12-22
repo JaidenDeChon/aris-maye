@@ -1,4 +1,4 @@
-import type { SkillTreePage } from '$lib/constants/skill-tree-pages';
+import type { SkillTreePage } from '#lib/constants/skill-tree-pages.ts';
 import type { PageSeo } from './page-seo';
 
 export const homeSeo: PageSeo = {

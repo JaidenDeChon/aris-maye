@@ -1,5 +1,5 @@
 import { PNG } from 'pngjs';
-import { iconToDataUri } from '$lib/helpers/icon-to-data-uri';
+import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
 
 export type ScaledIcon = { uri: string; width: number; height: number };
 

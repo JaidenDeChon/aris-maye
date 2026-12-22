@@ -1,4 +1,4 @@
-/** Shared by the feedback dialog and `/api/feedback`, which can't import from `$lib/server`. */
+/** Shared by the feedback dialog and `/api/feedback`, which can't import from `#lib/server`. */
 export const FEEDBACK_KINDS = ['bug', 'change'] as const;
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number];
 

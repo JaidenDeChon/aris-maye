@@ -1,5 +1,5 @@
-import { json, type RequestHandler } from '@sveltejs/kit';
-import { getFreshHomepageSnapshot, getHomepageSnapshot } from '$lib/services/homepage-service.server';
+import { type RequestHandler } from '@sveltejs/kit';
+import { getFreshHomepageSnapshot, getHomepageSnapshot } from '#lib/services/homepage-service.server.ts';
 
 /**
  * The global homepage sections. `?ironman=1` values them the Ironman way. `?fresh=1` rebuilds a
@@ -8,5 +8,5 @@ import { getFreshHomepageSnapshot, getHomepageSnapshot } from '$lib/services/hom
 export const GET: RequestHandler = async ({ url }) => {
     const ironman = url.searchParams.get('ironman') === '1';
     const fresh = url.searchParams.get('fresh') === '1';
-    return json(await (fresh ? getFreshHomepageSnapshot(ironman) : getHomepageSnapshot(ironman)));
+    return Response.json(await (fresh ? getFreshHomepageSnapshot(ironman) : getHomepageSnapshot(ironman)));
 };

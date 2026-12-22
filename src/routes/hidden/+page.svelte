@@ -1,11 +1,11 @@
 <script lang="ts">
-    import PageTitle from '$lib/components/global/page-title.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { hiddenSeo } from '$lib/seo/static-page-seo';
+    import PageTitle from '#lib/components/global/page-title.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { hiddenSeo } from '#lib/seo/static-page-seo.ts';
     import { onMount } from 'svelte';
-    import { hiddenStore } from '$lib/stores/hidden-store';
-    import ItemCard from '$lib/components/global/item-card.svelte';
-    import type { IGameItem } from '$lib/models/game-item';
+    import { hiddenStore } from '#lib/stores/hidden-store.ts';
+    import ItemCard from '#lib/components/global/item-card.svelte';
+    import type { IGameItem } from '#lib/models/game-item.ts';
 
     let loading = $state(true);
 

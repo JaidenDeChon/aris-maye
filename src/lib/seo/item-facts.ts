@@ -1,6 +1,6 @@
-import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-import { skillLabel } from '$lib/helpers/homepage';
-import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
+import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+import { skillLabel } from '#lib/helpers/homepage.ts';
+import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 export function hasRecipe(item: Pick<IOsrsboxItemWithMeta, 'creationSpecs'>): boolean {
     return (item.creationSpecs?.length ?? 0) > 0;

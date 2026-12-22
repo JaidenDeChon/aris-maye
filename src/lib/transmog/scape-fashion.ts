@@ -2,8 +2,8 @@
  * Colour matching from scape.fashion's public API (https://scape.fashion). It knows items by their
  * wiki names, so its results are matched back to our items by name.
  */
-import { EquipmentSlot } from '$lib/osrs-model/compose';
-import type { Gender, WearableItem } from '$lib/osrs-model/types';
+import { EquipmentSlot } from '#lib/osrs-model/compose.ts';
+import type { Gender, WearableItem } from '#lib/osrs-model/types.ts';
 
 const API = 'https://api.scape.fashion';
 

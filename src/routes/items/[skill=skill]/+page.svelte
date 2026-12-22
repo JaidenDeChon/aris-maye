@@ -1,8 +1,8 @@
 <script lang="ts">
     import { page } from '$app/state';
-    import GameItemsPage from '$lib/components/items/game-items-page.svelte';
-    import SeoHead from '$lib/components/global/seo-head.svelte';
-    import { buildSkillSeo } from '$lib/seo/static-page-seo';
+    import GameItemsPage from '#lib/components/items/game-items-page.svelte';
+    import SeoHead from '#lib/components/global/seo-head.svelte';
+    import { buildSkillSeo } from '#lib/seo/static-page-seo.ts';
 
     const { data } = $props();
     const skill = $derived(data.skill);

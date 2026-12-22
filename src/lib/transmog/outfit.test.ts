@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import type { WearableItem } from '$lib/osrs-model/types';
-import { EquipmentSlot } from '$lib/osrs-model/compose';
+import type { WearableItem } from '#lib/osrs-model/types.ts';
+import { EquipmentSlot } from '#lib/osrs-model/compose.ts';
 import { equip, idleFor, outfitParams, parseOutfitParams, unequip, validateOutfit, type Outfit } from './outfit';
 
 function item(id: number, slot: number, hides: number[] = []): WearableItem {

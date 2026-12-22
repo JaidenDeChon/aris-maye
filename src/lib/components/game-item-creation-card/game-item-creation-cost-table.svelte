@@ -1,10 +1,14 @@
 <script lang="ts">
-    import * as Table from '$lib/components/ui/table';
-    import { getPrimaryCreationSpec } from '$lib/helpers/creation-specs';
-    import { buildCostRows, totalCost, type CostRow, type CostRowKey } from '$lib/helpers/creation-cost-rows';
-    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
-    import { bankItemsStore, ensureSuppliesForCharacter, getSuppliesForCharacter } from '$lib/stores/bank-items-store';
-    import { activeIsIronman, getStoreRoot } from '$lib/stores/character-store.svelte';
+    import * as Table from '#lib/components/ui/table/index.ts';
+    import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import { buildCostRows, totalCost, type CostRow, type CostRowKey } from '#lib/helpers/creation-cost-rows.ts';
+    import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
+    import {
+        bankItemsStore,
+        ensureSuppliesForCharacter,
+        getSuppliesForCharacter,
+    } from '#lib/stores/bank-items-store.ts';
+    import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
     import { SvelteMap, SvelteSet } from 'svelte/reactivity';
     import { resolve } from '$app/paths';
 
@@ -152,7 +156,7 @@
                                     {#if row.item.id}
                                         <a
                                             class="hover:underline {owned ? 'text-muted-foreground' : 'text-brand'}"
-                                            href={resolve(`/items/${row.item.id}`)}
+                                            href={resolve(`items/${row.item.id}`)}
                                             data-sveltekit-preload-data="hover"
                                         >
                                             {rowLabel(row)}
@@ -194,9 +198,11 @@
                                     {/if}
                                 </div>
                             </Table.Cell>
+
                             <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap"
                                 >{formatNumber(row.amount)}</Table.Cell
                             >
+
                             <Table.Cell
                                 class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap hidden sm:table-cell"
                             >
@@ -228,8 +234,9 @@
                 <Table.Footer>
                     <Table.Row>
                         <Table.Cell colspan={2} class="px-2 sm:px-4 font-semibold">Total cost</Table.Cell>
-                        <Table.Cell class="hidden sm:table-cell"></Table.Cell>
-                        <Table.Cell></Table.Cell>
+                        <Table.Cell class="hidden sm:table-cell" />
+                        <Table.Cell />
+
                         <Table.Cell class="px-2 sm:px-4 text-end font-semibold tabular-nums whitespace-nowrap">
                             {selectedTotal === null ? 'Unknown' : formatGp(selectedTotal)}
                         </Table.Cell>

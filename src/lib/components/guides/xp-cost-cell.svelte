@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { formatGpShort } from '$lib/helpers/homepage';
-    import type { XpMethod } from '$lib/models/guides';
+    import { formatGpShort } from '#lib/helpers/homepage.ts';
+    import type { XpMethod } from '#lib/models/guides.ts';
 
     /** What making one costs, or what it pays when it turns a profit. */
     const { method }: { method: XpMethod } = $props();

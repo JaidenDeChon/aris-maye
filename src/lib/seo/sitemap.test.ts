@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import { join } from 'node:path';
-import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '$lib/constants/guides';
-import { skillTreePages } from '$lib/constants/skill-tree-pages';
+import { GUIDE_PAGES, XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
+import { skillTreePages } from '#lib/constants/skill-tree-pages.ts';
 import {
     SITEMAP_MAX_URLS,
     buildSitemap,

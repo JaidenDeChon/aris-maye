@@ -32,7 +32,7 @@ if (!reachable) {
 }
 
 describeIfMongo('creation cost for untradeable ingredients', () => {
-    let OsrsboxItemModel: typeof import('$lib/models/mongo-schemas/osrsbox-db-item-schema').OsrsboxItemModel;
+    let OsrsboxItemModel: typeof import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts').OsrsboxItemModel;
     let getPaginatedGameItems: typeof import('./game-item-mongo-service.server').getPaginatedGameItems;
 
     // Minimal item shape satisfying the schema's required fields.
@@ -61,7 +61,7 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
     const coinsObjectId = new mongoose.Types.ObjectId();
 
     beforeAll(async () => {
-        ({ OsrsboxItemModel } = await import('$lib/models/mongo-schemas/osrsbox-db-item-schema'));
+        ({ OsrsboxItemModel } = await import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts'));
         ({ getPaginatedGameItems } = await import('./game-item-mongo-service.server'));
 
         await OsrsboxItemModel.deleteMany({});

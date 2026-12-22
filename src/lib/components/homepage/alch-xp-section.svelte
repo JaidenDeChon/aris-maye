@@ -3,9 +3,9 @@
     import HomeItemRow from './home-item-row.svelte';
     import CheapXpRow from './cheap-xp-row.svelte';
     import { resolve } from '$app/paths';
-    import { formatGpShort } from '$lib/helpers/homepage';
-    import type { GuidePath } from '$lib/constants/guides';
-    import type { HomepageSnapshot } from '$lib/models/homepage';
+    import { formatGpShort } from '#lib/helpers/homepage.ts';
+    import type { GuidePath } from '#lib/constants/guides.ts';
+    import type { HomepageSnapshot } from '#lib/models/homepage.ts';
 
     /** Things worth buying to alch, and the cheapest XP each skill can buy. */
     const { snapshot, compact = false }: { snapshot: HomepageSnapshot; compact?: boolean } = $props();
