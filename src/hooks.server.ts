@@ -1,6 +1,6 @@
+import type { Handle } from '@sveltejs/kit/hooks';
 import { env } from '$env/dynamic/private';
 import { startMongo } from '$db/mongo.server';
-import type { Handle } from '@sveltejs/kit';
 import { noindexHeaderFor } from '$lib/seo/robots';
 import { withSecurityHeaders } from '$lib/server/security-headers';
 
