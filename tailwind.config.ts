@@ -46,6 +46,9 @@ const config: Config = {
                     DEFAULT: 'hsl(var(--accent) / <alpha-value>)',
                     foreground: 'hsl(var(--accent-foreground) / <alpha-value>)',
                 },
+                brand: 'hsl(var(--brand) / <alpha-value>)',
+                positive: 'hsl(var(--positive) / <alpha-value>)',
+                negative: 'hsl(var(--negative) / <alpha-value>)',
                 popover: {
                     DEFAULT: 'hsl(var(--popover) / <alpha-value>)',
                     foreground: 'hsl(var(--popover-foreground) / <alpha-value>)',
@@ -69,6 +72,7 @@ const config: Config = {
                 xl: 'calc(var(--radius) + 4px)',
                 lg: 'var(--radius)',
                 md: 'calc(var(--radius) - 2px)',
+                DEFAULT: 'calc(var(--radius) - 2px)',
                 sm: 'calc(var(--radius) - 4px)',
             },
             fontFamily: {

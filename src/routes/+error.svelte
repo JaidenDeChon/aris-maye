@@ -22,5 +22,5 @@
     <p class="text-muted-foreground mb-6">
         {page.status === 404 ? "We couldn't find that page." : (page.error?.message ?? 'Something went wrong.')}
     </p>
-    <a href={resolve('/items')} class="text-primary underline underline-offset-4">Browse items</a>
+    <a href={resolve('/items')} class="text-brand underline underline-offset-4">Browse items</a>
 </div>

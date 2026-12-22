@@ -59,11 +59,19 @@
     {#if rows.length === 0}
         <p class="text-sm text-muted-foreground">Put something on to see what it costs on the Grand Exchange.</p>
     {:else}
-        <table class="w-full text-sm">
+        <table class="w-full text-sm" aria-labelledby="outfit-cost-heading">
+            <!-- Column headers for screen readers; the columns speak for themselves on screen. -->
+            <thead class="sr-only">
+                <tr>
+                    <th scope="col">Slot</th>
+                    <th scope="col">Item</th>
+                    <th scope="col">Price</th>
+                </tr>
+            </thead>
             <tbody>
                 {#each rows as { slot, item } (item.id)}
                     <tr class="border-b border-border/50 last:border-0">
-                        <td class="py-1.5 pr-3 text-muted-foreground">{slot}</td>
+                        <th scope="row" class="py-1.5 pr-3 text-left font-normal text-muted-foreground">{slot}</th>
                         <td class="py-1.5 pr-3">
                             {#if item.geTradeable}
                                 <a href={resolve(`/items/${item.id}`)} class="hover:underline">{item.name}</a>
@@ -75,7 +83,8 @@
                             {#if !item.geTradeable}
                                 <span class="text-muted-foreground">Not on the GE</span>
                             {:else if !(item.id in prices)}
-                                <span class="text-muted-foreground">…</span>
+                                <span class="text-muted-foreground" aria-hidden="true">…</span>
+                                <span class="sr-only">Loading price</span>
                             {:else if prices[item.id] === null}
                                 <span class="text-muted-foreground">No price</span>
                             {:else}

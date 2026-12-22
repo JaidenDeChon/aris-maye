@@ -28,8 +28,8 @@
     </ul>
     <a
         href={resolve('/calculators')}
-        class="self-start text-sm font-medium underline-offset-4 hover:text-primary hover:underline"
+        class="self-start text-sm font-medium underline-offset-4 hover:text-brand hover:underline"
     >
-        All calculators →
+        All calculators <span aria-hidden="true">→</span>
     </a>
 </nav>

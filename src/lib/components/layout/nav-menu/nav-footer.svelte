@@ -23,11 +23,8 @@
 {#if showDevControls}
     <OsrsboxItemUploadDialog
         triggerClass={buttonVariants({
-            variant: 'outline',
-            class:
-                sidebar.open || sidebar.isMobile
-                    ? 'w-full justify-center gap-2 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors'
-                    : 'h-9 w-9 p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
+            variant: 'toolbar',
+            class: sidebar.open || sidebar.isMobile ? 'w-full justify-center gap-2' : 'h-9 w-9 p-0',
         })}
     >
         {#snippet trigger({ openDialog, triggerClass })}
@@ -40,7 +37,7 @@
                 <Tooltip.Provider>
                     <Tooltip.Root>
                         <Tooltip.Trigger class={triggerClass} onclick={openDialog}>
-                            <img src="/other-images/inventory-backpack.png" alt="Add or update item" class="size-4" />
+                            <img src="/other-images/inventory-backpack.png" alt="" class="size-4" />
                             <span class="sr-only">Add or update item</span>
                         </Tooltip.Trigger>
                         <Tooltip.Content side="right">Add or update item</Tooltip.Content>
@@ -56,18 +53,21 @@
         <div class="grid grid-cols-2 gap-2">
             <Tooltip.Provider>
                 <Tooltip.Root>
-                    <Tooltip.Trigger
-                        class={[
-                            'w-full min-h-10 min-w-10 max-h-10',
-                            buttonVariants({
-                                class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                            }),
-                        ]}
-                    >
-                        <a href={resolve('/about')} class="h-full w-full flex items-center justify-center">
-                            <Info />
-                            <span class="sr-only">About</span>
-                        </a>
+                    <!-- The link is the trigger itself, so there's one focus stop, not a link inside a button. -->
+                    <Tooltip.Trigger>
+                        {#snippet child({ props })}
+                            <a
+                                {...props}
+                                href={resolve('/about')}
+                                class={[
+                                    'w-full min-h-10 min-w-10 max-h-10',
+                                    buttonVariants({ variant: 'toolbar', class: 'p-0' }),
+                                ]}
+                            >
+                                <Info aria-hidden="true" />
+                                <span class="sr-only">About Django</span>
+                            </a>
+                        {/snippet}
                     </Tooltip.Trigger>
                     <Tooltip.Content>
                         <p>About Django</p>
@@ -77,22 +77,23 @@
 
             <Tooltip.Provider>
                 <Tooltip.Root>
-                    <Tooltip.Trigger
-                        class={[
-                            'w-full min-h-10 min-w-10 max-h-10',
-                            buttonVariants({
-                                class: 'p-0 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors',
-                            }),
-                        ]}
-                    >
-                        <a
-                            class="h-full w-full flex items-center justify-center"
-                            href="https://github.com/JaidenDeChon/aris-maye"
-                            target="_blank"
-                        >
-                            <SiGithub />
-                            <span class="sr-only">View source on Github</span>
-                        </a>
+                    <Tooltip.Trigger>
+                        {#snippet child({ props })}
+                            <a
+                                {...props}
+                                href="https://github.com/JaidenDeChon/aris-maye"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class={[
+                                    'w-full min-h-10 min-w-10 max-h-10',
+                                    buttonVariants({ variant: 'toolbar', class: 'p-0' }),
+                                ]}
+                            >
+                                <!-- Simple Icons draw a <title> the screen reader would read; the text beside it is the name. -->
+                                <span aria-hidden="true" class="inline-flex"><SiGithub /></span>
+                                <span class="sr-only">View source on GitHub (opens in a new tab)</span>
+                            </a>
+                        {/snippet}
                     </Tooltip.Trigger>
                     <Tooltip.Content>
                         <p>View source on GitHub</p>

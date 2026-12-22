@@ -20,6 +20,17 @@
         ($recentSearchesStore.recentSearches ?? []).filter((entry) => entry?.item?.id !== undefined),
     );
 
+    // Read out by the dialog's status line as results arrive.
+    const searchStatus = $derived(
+        !searchQuery.trim()
+            ? ''
+            : searchLoading
+              ? 'Searching…'
+              : searchResults.length === 0
+                ? 'No results found.'
+                : `${searchResults.length} ${searchResults.length === 1 ? 'result' : 'results'}`,
+    );
+
     let debounceId: ReturnType<typeof setTimeout> | null = null;
     let abortController: AbortController | null = null;
 
@@ -82,12 +93,13 @@
     <div class="content-aligned-row py-4 w-full flex gap-1.5 min-[360px]:gap-2 sm:gap-3 items-center">
         <Sidebar.Trigger
             class={buttonVariants({
-                class: 'h-10 w-10 min-h-10 min-w-10 text-foreground border border-input rounded-md bg-background/70 hover:bg-muted/55 transition-colors md:absolute md:left-8 md:top-1/2 md:-translate-y-1/2',
+                variant: 'toolbar',
+                class: 'h-10 w-10 min-h-10 min-w-10 md:absolute md:left-8 md:top-1/2 md:-translate-y-1/2',
             })}
         />
 
-        <a href={resolve('/')} aria-label="logo and home link">
-            <span class="rs-font-with-shadow text-primary text-lg whitespace-nowrap min-[360px]:text-xl">Django</span>
+        <a href={resolve('/')} aria-label="Django home">
+            <span class="rs-font-with-shadow text-brand text-lg whitespace-nowrap min-[360px]:text-xl">Django</span>
         </a>
 
         <!-- Button that looks like search bar; opens command modal. -->
@@ -95,13 +107,18 @@
             <Dialog.Trigger
                 class="h-10 w-10 ml-auto flex items-center justify-start text-xs text-muted-foreground p-3 border border-input rounded-md bg-background/70 hover:text-foreground hover:bg-muted/55 transition-colors lg:w-full lg:ml-0 lg:absolute lg:left-1/2 lg:transform lg:-translate-x-1/2 lg:max-w-72"
             >
-                <Search class="h-4 w-4" />
-                <span class="text-muted-foreground ml-3 hidden lg:block">Search...</span>
+                <Search class="h-4 w-4" aria-hidden="true" />
+                <!-- The visible text only shows from lg, so the sr-only span names the button at every width. -->
+                <span class="text-muted-foreground ml-3 hidden lg:block" aria-hidden="true">Search...</span>
+                <span class="sr-only">Search items</span>
             </Dialog.Trigger>
 
             <Dialog.Content class="p-0">
-                <Command.Root class="w-full rounded-lg border">
+                <Dialog.Title class="sr-only">Search items</Dialog.Title>
+                <Command.Root class="w-full rounded-lg border" label="Search items">
                     <Command.Input placeholder="Search..." bind:value={searchQuery} />
+                    <!-- Announces how the search went; the list itself isn't a live region. -->
+                    <p class="sr-only" role="status">{searchStatus}</p>
 
                     <Command.List>
                         {#if searchLoading}
@@ -115,27 +132,18 @@
                                         data-sveltekit-preload-data="hover"
                                         onclick={() => handleSearchResultSelect(item)}
                                     >
-                                        <div
-                                            class="flex items-center gap-3"
-                                            role="button"
-                                            tabindex="0"
-                                            onkeydown={(event) => {
-                                                if (event.key === 'Enter' || event.key === ' ') {
-                                                    handleSearchResultSelect(item);
-                                                }
-                                            }}
-                                        >
+                                        <div class="flex items-center gap-3">
                                             <span
-                                                class="inline-flex h-8 w-8 items-center justify-center rounded bg-muted border"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted border"
                                             >
                                                 {#if item.icon}
                                                     <img
                                                         src={iconToDataUri(item.icon)}
-                                                        alt={item.name}
+                                                        alt=""
                                                         class="h-6 w-6 object-contain"
                                                     />
                                                 {:else}
-                                                    <span class="text-xs text-muted-foreground"
+                                                    <span class="text-xs text-muted-foreground" aria-hidden="true"
                                                         >{item.name.slice(0, 2)}</span
                                                     >
                                                 {/if}
@@ -161,27 +169,18 @@
                                         data-sveltekit-preload-data="hover"
                                         onclick={() => handleRecentSearchSelect(entry)}
                                     >
-                                        <div
-                                            class="flex items-center gap-3"
-                                            role="button"
-                                            tabindex="0"
-                                            onkeydown={(event) => {
-                                                if (event.key === 'Enter' || event.key === ' ') {
-                                                    handleRecentSearchSelect(entry);
-                                                }
-                                            }}
-                                        >
+                                        <div class="flex items-center gap-3">
                                             <span
-                                                class="inline-flex h-8 w-8 items-center justify-center rounded bg-muted border"
+                                                class="inline-flex h-8 w-8 items-center justify-center rounded-md bg-muted border"
                                             >
                                                 {#if entry.item.icon}
                                                     <img
                                                         src={iconToDataUri(entry.item.icon)}
-                                                        alt={entry.item.name}
+                                                        alt=""
                                                         class="h-6 w-6 object-contain"
                                                     />
                                                 {:else}
-                                                    <span class="text-xs text-muted-foreground"
+                                                    <span class="text-xs text-muted-foreground" aria-hidden="true"
                                                         >{entry.item.name.slice(0, 2)}</span
                                                     >
                                                 {/if}

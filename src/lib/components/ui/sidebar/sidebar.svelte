@@ -40,6 +40,8 @@
             style="--sidebar-width: {SIDEBAR_WIDTH_MOBILE};"
             {side}
         >
+            <!-- Names the sheet for screen readers when it opens on a phone (WCAG 4.1.2). -->
+            <Sheet.Title class="sr-only">Menu</Sheet.Title>
             <div class="flex h-full w-full flex-col">
                 {@render children?.()}
             </div>

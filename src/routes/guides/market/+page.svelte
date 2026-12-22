@@ -29,12 +29,14 @@
 {#snippet moverTable(items: MarketItem[], caption: string, empty: string)}
     <GuideTable rowCount={items.length} {empty} {caption}>
         {#snippet head()}
-            <Table.Head class="w-10">#</Table.Head>
-            <Table.Head>Item</Table.Head>
-            <Table.Head class="text-right">Change</Table.Head>
-            <Table.Head class="text-right">Price</Table.Head>
-            <Table.Head class="text-right">Traded today</Table.Head>
-            <Table.Head class="text-right">GP traded</Table.Head>
+            <Table.Head scope="col" class="w-10"
+                ><span aria-hidden="true">#</span><span class="sr-only">Rank</span></Table.Head
+            >
+            <Table.Head scope="col">Item</Table.Head>
+            <Table.Head scope="col" class="text-right">Change</Table.Head>
+            <Table.Head scope="col" class="text-right">Price</Table.Head>
+            <Table.Head scope="col" class="text-right">Traded today</Table.Head>
+            <Table.Head scope="col" class="text-right">GP traded</Table.Head>
         {/snippet}
         {#each items as item, index (item.id)}
             <Table.Row>
@@ -42,8 +44,8 @@
                 <Table.Cell><GuideItemCell {item} /></Table.Cell>
                 <Table.Cell
                     class="text-right font-semibold tabular-nums {(item.priceChange24h ?? 0) > 0
-                        ? 'text-emerald-500'
-                        : 'text-rose-500'}"
+                        ? 'text-positive'
+                        : 'text-negative'}"
                 >
                     {formatChange(item.priceChange24h)}
                 </Table.Cell>
@@ -58,12 +60,14 @@
 {#snippet tradedTable(items: MarketItem[], caption: string)}
     <GuideTable rowCount={items.length} empty="No trades recorded today." {caption}>
         {#snippet head()}
-            <Table.Head class="w-10">#</Table.Head>
-            <Table.Head>Item</Table.Head>
-            <Table.Head class="text-right">GP traded</Table.Head>
-            <Table.Head class="text-right">Traded today</Table.Head>
-            <Table.Head class="text-right">Price</Table.Head>
-            <Table.Head class="text-right">Change</Table.Head>
+            <Table.Head scope="col" class="w-10"
+                ><span aria-hidden="true">#</span><span class="sr-only">Rank</span></Table.Head
+            >
+            <Table.Head scope="col">Item</Table.Head>
+            <Table.Head scope="col" class="text-right">GP traded</Table.Head>
+            <Table.Head scope="col" class="text-right">Traded today</Table.Head>
+            <Table.Head scope="col" class="text-right">Price</Table.Head>
+            <Table.Head scope="col" class="text-right">Change</Table.Head>
         {/snippet}
         {#each items as item, index (item.id)}
             <Table.Row>

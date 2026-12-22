@@ -51,30 +51,42 @@
 >
     <div class="grid gap-6 lg:grid-cols-2">
         {#snippet salesBody()}
-            {#each corner.shopSales as sale (sale.item.id)}
-                <HomeItemRow
-                    item={sale.item}
-                    value={formatGpShort(sale.firstPrice)}
-                    tone="positive"
-                    detail={salesDetail(sale)}
-                />
+            {#if corner.shopSales.length}
+                <ul class="flex flex-col gap-2">
+                    {#each corner.shopSales as sale (sale.item.id)}
+                        <li class="min-w-0">
+                            <HomeItemRow
+                                item={sale.item}
+                                value={formatGpShort(sale.firstPrice)}
+                                tone="positive"
+                                detail={salesDetail(sale)}
+                            />
+                        </li>
+                    {/each}
+                </ul>
             {:else}
                 <p class="text-sm text-muted-foreground">No shop pays more than alching right now.</p>
-            {/each}
+            {/if}
         {/snippet}
         {@render block('Sell to shops', 'Items a shop pays more for than they alch for.', salesBody)}
 
         {#snippet suppliedBody()}
-            {#each corner.shopSupplied as item (item.id)}
-                <HomeItemRow
-                    {item}
-                    value={formatGpShort(item.creationProfit, true)}
-                    tone="positive"
-                    detail={`Ingredients cost ${formatGpShort(item.creationCost)} from shops`}
-                />
+            {#if corner.shopSupplied.length}
+                <ul class="flex flex-col gap-2">
+                    {#each corner.shopSupplied as item (item.id)}
+                        <li class="min-w-0">
+                            <HomeItemRow
+                                {item}
+                                value={formatGpShort(item.creationProfit, true)}
+                                tone="positive"
+                                detail={`Ingredients cost ${formatGpShort(item.creationCost)} from shops`}
+                            />
+                        </li>
+                    {/each}
+                </ul>
             {:else}
                 <p class="text-sm text-muted-foreground">Nothing made from shop stock alchs at a profit.</p>
-            {/each}
+            {/if}
         {/snippet}
         {@render block(
             'Make from shop stock',
@@ -84,23 +96,29 @@
 
         {#if showCrafting}
             {#snippet craftBody()}
-                {#each corner.craftToAlch as item (item.id)}
-                    <HomeItemRow
-                        {item}
-                        value={formatGpShort(item.creationProfit, true)}
-                        tone="positive"
-                        detail="Alch value gained per item"
-                    />
-                {/each}
+                <ul class="flex flex-col gap-2">
+                    {#each corner.craftToAlch as item (item.id)}
+                        <li class="min-w-0">
+                            <HomeItemRow
+                                {item}
+                                value={formatGpShort(item.creationProfit, true)}
+                                tone="positive"
+                                detail="Alch value gained per item"
+                            />
+                        </li>
+                    {/each}
+                </ul>
             {/snippet}
             {@render block('Craft to alch', 'Creations that alch for more than their ingredients.', craftBody)}
         {/if}
 
         {#if showXp}
             {#snippet xpBody()}
-                {#each corner.cheapXp as row (row.skill)}
-                    <CheapXpRow {row} />
-                {/each}
+                <ul class="flex flex-col gap-2">
+                    {#each corner.cheapXp as row (row.skill)}
+                        <li class="min-w-0"><CheapXpRow {row} /></li>
+                    {/each}
+                </ul>
             {/snippet}
             {@render block('Cheapest Ironman XP', 'Alch value lost per XP, by skill.', xpBody)}
         {/if}

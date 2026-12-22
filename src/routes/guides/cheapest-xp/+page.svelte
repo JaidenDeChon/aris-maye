@@ -31,19 +31,19 @@
 >
     <GuideTable rowCount={rows.length} empty="No XP methods have prices right now." caption="Cheapest XP per skill">
         {#snippet head()}
-            <Table.Head>Skill</Table.Head>
-            <Table.Head>Make</Table.Head>
-            <Table.Head class="text-right">Level</Table.Head>
-            <Table.Head class="text-right">XP each</Table.Head>
-            <Table.Head class="text-right">Cost each</Table.Head>
-            <Table.Head class="text-right">GP per XP</Table.Head>
+            <Table.Head scope="col">Skill</Table.Head>
+            <Table.Head scope="col">Make</Table.Head>
+            <Table.Head scope="col" class="text-right">Level</Table.Head>
+            <Table.Head scope="col" class="text-right">XP each</Table.Head>
+            <Table.Head scope="col" class="text-right">Cost each</Table.Head>
+            <Table.Head scope="col" class="text-right">GP per XP</Table.Head>
         {/snippet}
         {#each rows as { skill, method } (skill)}
             <Table.Row>
                 <Table.Cell>
                     <a
                         href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill })}
-                        class="flex items-center gap-2 font-medium whitespace-nowrap hover:text-primary hover:underline"
+                        class="flex items-center gap-2 font-medium whitespace-nowrap hover:text-brand hover:underline"
                     >
                         <img src={skillIcon(skill)} alt="" class="h-4 w-4" />
                         {skillLabel(skill)}

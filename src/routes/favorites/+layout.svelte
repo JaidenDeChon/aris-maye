@@ -2,6 +2,6 @@
     let { children } = $props();
 </script>
 
-<div class="content-sizing py-6">
+<div class="content-sizing pt-6 pb-10">
     {@render children()}
 </div>

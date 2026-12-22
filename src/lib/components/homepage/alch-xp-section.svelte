@@ -16,9 +16,9 @@
 {#snippet guideLink(href: GuidePath, label: string)}
     <a
         href={resolve(href)}
-        class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-primary hover:underline"
+        class="self-start text-sm font-medium text-foreground underline-offset-4 hover:text-brand hover:underline"
     >
-        {label} →
+        {label} <span aria-hidden="true">→</span>
     </a>
 {/snippet}
 
@@ -41,25 +41,29 @@
                     High alch value, less the instant-buy price and a nature rune at
                     {formatGpShort(snapshot.natureRunePrice)} gp.
                 </p>
-                {#each snapshot.alchPicks as pick (pick.item.id)}
-                    <HomeItemRow
-                        item={pick.item}
-                        value={formatGpShort(pick.profit, true)}
-                        tone="positive"
-                        detail={`Buy ${formatGpShort(pick.buyPrice)} · alch ${formatGpShort(pick.highalch)} · limit ${pick.item.buyLimit?.toLocaleString('en-US') ?? '—'}`}
-                    />
-                {/each}
+                <ul class="flex flex-col gap-2">
+                    {#each snapshot.alchPicks as pick (pick.item.id)}
+                        <li class="min-w-0">
+                            <HomeItemRow
+                                item={pick.item}
+                                value={formatGpShort(pick.profit, true)}
+                                tone="positive"
+                                detail={`Buy ${formatGpShort(pick.buyPrice)} · alch ${formatGpShort(pick.highalch)} · limit ${pick.item.buyLimit?.toLocaleString('en-US') ?? '—'}`}
+                            />
+                        </li>
+                    {/each}
+                </ul>
                 {@render guideLink('/guides/high-alch', 'Full high alch list')}
             </div>
         {/if}
 
         <div class="flex flex-col gap-2">
             <h3 class="text-sm font-semibold">Cheapest XP per skill</h3>
-            <div class="grid gap-2 {showAlch ? '' : 'md:grid-cols-2'}">
+            <ul class="grid gap-2 {showAlch ? '' : 'md:grid-cols-2'}">
                 {#each snapshot.cheapXp as row (row.skill)}
-                    <CheapXpRow {row} />
+                    <li class="min-w-0"><CheapXpRow {row} /></li>
                 {/each}
-            </div>
+            </ul>
             {#if snapshot.ironman}
                 {@render guideLink('/guides/ironman-money-making', 'Ironman money making')}
             {:else}

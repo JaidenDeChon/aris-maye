@@ -8,5 +8,5 @@
 <Badge class="gap-2" variant="outline">
     {@render icon()}
     {text}
-    <span class="text-xs opacity-50">{secondaryText}</span>
+    <span class="text-xs text-muted-foreground">{secondaryText}</span>
 </Badge>

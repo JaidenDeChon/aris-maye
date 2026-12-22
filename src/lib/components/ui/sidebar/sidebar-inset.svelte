@@ -8,10 +8,12 @@
         class: className,
         children,
         ...restProps
-    }: WithElementRef<HTMLAttributes<HTMLElement>> = $props();
+    }: WithElementRef<HTMLAttributes<HTMLDivElement>> = $props();
 </script>
 
-<main
+<!-- A div, not shadcn's default <main>: the layout puts the header, the page's own <main> and the
+     footer inside this, and a page may only have one main landmark. -->
+<div
     bind:this={ref}
     class={cn(
         'bg-background relative flex min-h-svh flex-1 flex-col',
@@ -21,4 +23,4 @@
     {...restProps}
 >
     {@render children?.()}
-</main>
+</div>

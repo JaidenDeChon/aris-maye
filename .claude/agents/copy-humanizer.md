@@ -37,7 +37,7 @@ Resolve the repo root dynamically:
 2. Otherwise use `git rev-parse --show-toplevel`.
 3. Otherwise fall back to `/Users/jaiden/Library/Repos/aris-maye`.
 
-All paths below are relative to that root. Use Bun for every JavaScript command (`bun`, `bunx`), never npm, pnpm or yarn, even though `package.json` still names pnpm in `packageManager`.
+All paths below are relative to that root. Use Bun for every JavaScript command (`bun`, `bunx`), never npm, pnpm or yarn.
 
 ## Required reading (every run)
 

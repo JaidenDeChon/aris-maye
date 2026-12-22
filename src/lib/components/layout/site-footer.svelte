@@ -20,7 +20,11 @@
     <nav aria-label="Site">
         <ul class="flex flex-wrap gap-x-5 gap-y-2">
             {#each links as link (link.href)}
-                <li><a href={link.href} class="hover:text-foreground hover:underline">{link.title}</a></li>
+                <li>
+                    <!-- Already resolved above. -->
+                    <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+                    <a href={link.href} class="hover:text-foreground hover:underline">{link.title}</a>
+                </li>
             {/each}
         </ul>
     </nav>

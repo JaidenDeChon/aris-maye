@@ -9,8 +9,7 @@ import { browser } from '$app/environment';
 function getRuntimeMode(): 'production' | 'development' {
     // Prefer Vite's value when available (browser & SSR)
     const viaImportMeta = (typeof import.meta !== 'undefined' && (import.meta as ImportMeta).env?.MODE) as
-        | string
-        | undefined;
+        string | undefined;
     if (viaImportMeta === 'production' || viaImportMeta === 'development') return viaImportMeta;
 
     // Fallback for Node/Netlify SSR without touching `process` directly in the browser
