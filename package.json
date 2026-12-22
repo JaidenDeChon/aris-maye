@@ -91,7 +91,6 @@
         "@netlify/functions": "^3.1.10",
         "@types/bun": "^1.5.0",
         "@wise-old-man/utils": "^3.3.15",
-        "bson": "^6.10.4",
         "cheerio": "^1.2.0",
         "consola": "^3.4.2",
         "d3": "^7.9.2",

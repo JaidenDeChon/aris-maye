@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ params }) => {
     if (!item) return new Response('Item not found.', { status: 404 });
 
     try {
-        const usedIn = await loadUsedInSafely(() => getRecipesUsingItem((item as { _id?: unknown })._id));
+        const usedIn = await loadUsedInSafely(() => getRecipesUsingItem(item._id));
         const png = await renderShareCard(
             buildItemShareCard(item, usedIn),
             scalePixelIcon(item.icon),
