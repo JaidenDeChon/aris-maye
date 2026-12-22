@@ -3,12 +3,15 @@ import type { ItemUsedIn } from '$lib/models/item-used-in';
 import type { IOsrsboxItemWithMeta } from '$lib/models/osrsbox-db-item';
 import { hasRecipe, isItemCopy } from '$lib/seo/item-seo';
 
-type StoredItem = IOsrsboxItemWithMeta & { _id?: unknown };
+type StoredItem<Id> = IOsrsboxItemWithMeta & { _id: Id };
 
-/** The database calls behind `/api/game-item`, passed in so the choices here can be tested. */
-export type GameItemPayloadDeps = {
-    getItem(id: string): Promise<StoredItem | null>;
-    getUsedIn(itemObjectId: unknown): Promise<ItemUsedIn>;
+/**
+ * The database calls behind `/api/game-item`, passed in so the choices here can be tested.
+ * `Id` is the stored `_id` type (a Mongo ObjectId in the app), handed from `getItem` to `getUsedIn`.
+ */
+export type GameItemPayloadDeps<Id = unknown> = {
+    getItem(id: string): Promise<StoredItem<Id> | null>;
+    getUsedIn(itemObjectId: Id): Promise<ItemUsedIn>;
     getSameNamePrimaryId(item: { id: number; name: string }): Promise<number | null>;
 };
 
@@ -17,11 +20,11 @@ export type GameItemPayloadDeps = {
  * reads the nature rune's on every view), so they don't pay for the "Used in" and namesake
  * lookups.
  */
-export async function loadGameItemPayload(
+export async function loadGameItemPayload<Id>(
     id: string,
     { priceOnly }: { priceOnly: boolean },
-    deps: GameItemPayloadDeps,
-): Promise<StoredItem | null> {
+    deps: GameItemPayloadDeps<Id>,
+): Promise<StoredItem<Id> | null> {
     const item = await deps.getItem(id);
     if (!item || priceOnly) return item;
 
