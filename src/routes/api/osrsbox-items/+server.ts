@@ -121,7 +121,7 @@ export const POST: RequestHandler = async ({ request }) => {
         const payload = await normalizePayload(raw);
         const saved = await OsrsboxItemModel.findOneAndUpdate({ id: payload.id }, payload, {
             upsert: true,
-            new: true,
+            returnDocument: 'after',
             setDefaultsOnInsert: true,
         })
             .lean<{ _id: Types.ObjectId; id: number }>()
