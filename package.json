@@ -41,7 +41,7 @@
         "@eslint/compat": "^2.1.1",
         "@eslint/js": "^10.0.1",
         "@fontsource/inter": "5.3.2",
-        "@lucide/svelte": "^0.482.0",
+        "@lucide/svelte": "^1.94.0",
         "@resvg/resvg-wasm": "2.6.2",
         "@sveltejs/adapter-netlify": "^7.0.0",
         "@sveltejs/kit": "^3.5.3",
