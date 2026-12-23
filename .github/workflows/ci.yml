@@ -1,0 +1,65 @@
+name: CI
+
+# The checks Netlify's deploy preview doesn't run: the lockfile matches package.json, types,
+# lint, unit tests and a production build. Netlify installs dependencies before running its build
+# command, so its `bun install --frozen-lockfile` passes even when bun.lock is stale; this job
+# installs from a clean checkout, so a stale bun.lock fails here.
+#
+# `workflow_dispatch` lets dependabot-lockfile.yml start this run after it pushes a regenerated
+# bun.lock: pushes made with GITHUB_TOKEN don't start `pull_request` runs, dispatches do.
+
+on:
+    pull_request:
+    push:
+        branches: [main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    verify:
+        name: verify
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        env:
+            # The 3D dressing room's game-cache data (about 190MB from OpenRS2). Netlify's build makes it;
+            # CI checks the code, so it leaves it out.
+            TRANSMOG_DATA: skip
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+              with:
+                  # Same Bun as netlify.toml's BUN_VERSION (security standard §8.1).
+                  bun-version: 1.4.5
+
+            # The package scripts' tools (vite, eslint, svelte-check) run on Node. Same major as
+            # netlify.toml's NODE_VERSION; SvelteKit 3 needs 22.17 or later.
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  node-version: 22
+
+            - name: Install (fails if bun.lock doesn't match package.json)
+              run: bun install --frozen-lockfile
+
+            - name: Type check
+              run: bun run check
+
+            - name: Lint and format
+              run: bun run lint
+
+            - name: Install xmllint (the sitemap tests validate against the official schema)
+              run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends libxml2-utils
+
+            - name: Unit tests
+              run: bun test
+
+            - name: Build
+              run: bun run build
