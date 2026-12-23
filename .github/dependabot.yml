@@ -8,6 +8,12 @@ updates:
       schedule:
           interval: weekly
       open-pull-requests-limit: 5
+      ignore:
+          # TypeScript 7 (the native compiler) has no JS compiler API yet, so
+          # typescript-eslint (supports <6.1) and svelte-check can't run on it.
+          # Remove this once typescript-eslint supports TS 7 (typescript-eslint#10940).
+          - dependency-name: typescript
+            versions: ['>=7.0.0']
       groups:
           minor-and-patch:
               update-types: [minor, patch]
