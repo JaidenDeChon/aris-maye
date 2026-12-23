@@ -1,6 +1,6 @@
 <script lang="ts">
     import { get, writable } from 'svelte/store';
-    import { Loader2Icon } from 'lucide-svelte';
+    import { Loader2Icon } from '@lucide/svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
     import { Input } from '#lib/components/ui/input/index.ts';
     import { Label } from '#lib/components/ui/label/index.ts';

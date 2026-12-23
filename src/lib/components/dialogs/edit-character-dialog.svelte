@@ -3,7 +3,7 @@
      * Edits one character: their name, account type and skill levels on one tab, the supplies they
      * have on hand on the other.
      */
-    import { Loader2Icon, Plus, Search, Trash2 } from 'lucide-svelte';
+    import { Loader2Icon, Plus, Search, Trash2 } from '@lucide/svelte';
     import { toast } from 'svelte-sonner';
     import { resolve } from '$app/paths';
     import AccountTypeSelect from '#lib/components/global/account-type-select.svelte';

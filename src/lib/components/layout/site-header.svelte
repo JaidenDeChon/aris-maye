@@ -3,7 +3,7 @@
     import * as Dialog from '#lib/components/ui/dialog/index.ts';
     import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
     import { buttonVariants } from '#lib/components/ui/button/index.ts';
-    import { Search } from 'lucide-svelte';
+    import { Search } from '@lucide/svelte';
     import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { afterNavigate } from '$app/navigation';
     import { resolve } from '$app/paths';

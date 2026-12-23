@@ -203,7 +203,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 
 ## 8. Iconography
 
-- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). `lucide-svelte` is the legacy package and is being replaced (see audit). Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
+- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). It is the only Lucide package; the legacy `lucide-svelte` was removed. Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
 - **Sizes:** `size-4` (16 px) default and inside buttons (the Button forces `[&_svg]:size-4`); `size-5` for header controls and stat tile icons; `size-7` for item-page panel icons. No `h-[18px] w-[18px]`.
 - **Colour:** icons inherit `currentColor`. The only filled icon is the favourite heart (`fill="hsl(var(--primary))"`).
 - **Pixel art:** sprites shown above their native size get `[image-rendering:pixelated]`.

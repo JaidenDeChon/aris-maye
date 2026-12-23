@@ -1,6 +1,6 @@
 <script lang="ts">
     import { toggleMode } from 'mode-watcher';
-    import { Moon, Sun } from 'lucide-svelte';
+    import { Moon, Sun } from '@lucide/svelte';
 
     /**
      * The light/dark switch for the top bar. Just an icon, so it fits next to the Ironman toggle on a
