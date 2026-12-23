@@ -55,7 +55,7 @@
         "@types/node": "^22.20.8",
         "@types/pngjs": "^6.0.5",
         "autoprefixer": "^10.7.1",
-        "bits-ui": "1.8.0",
+        "bits-ui": "2.24.3",
         "clsx": "^2.1.1",
         "eslint": "^10.17.0",
         "eslint-config-prettier": "^10.2.0",
