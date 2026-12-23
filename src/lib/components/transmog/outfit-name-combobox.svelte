@@ -10,7 +10,7 @@
      * A text field for an outfit's name with a list to pick from: your characters, then the outfits
      * already saved. Anything typed that isn't in the list is a new name.
      */
-    import { Check, ChevronDown, Shirt, User } from 'lucide-svelte';
+    import { Check, ChevronDown, Shirt, User } from '@lucide/svelte';
 
     interface Props {
         value: string;

@@ -2,7 +2,7 @@
     import * as Avatar from '#lib/components/ui/avatar/index.ts';
     import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.ts';
     import * as Sidebar from '#lib/components/ui/sidebar/index.ts';
-    import { ChevronsUpDown, Heart, BadgeCheck, Bell, LogOut } from 'lucide-svelte';
+    import { ChevronsUpDown, Heart, BadgeCheck, Bell, LogOut } from '@lucide/svelte';
 
     const sidebar = Sidebar.useSidebar();
 

@@ -1,7 +1,7 @@
 <script lang="ts">
     /* eslint-disable @typescript-eslint/no-explicit-any */
     import { toast } from 'svelte-sonner';
-    import { Upload, Plus, Trash2, FileText, Search, Database } from 'lucide-svelte';
+    import { Upload, Plus, Trash2, FileText, Search, Database } from '@lucide/svelte';
     import * as Dialog from '#lib/components/ui/dialog/index.ts';
     import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
     import { Input } from '#lib/components/ui/input/index.ts';

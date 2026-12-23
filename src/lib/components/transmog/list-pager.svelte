@@ -1,6 +1,6 @@
 <script lang="ts">
     /** Previous and next buttons under an item list, with which rows are showing. */
-    import { ChevronLeft, ChevronRight } from 'lucide-svelte';
+    import { ChevronLeft, ChevronRight } from '@lucide/svelte';
     import { formatWithCommas } from '#lib/helpers/format-number.ts';
 
     interface Props {
