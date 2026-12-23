@@ -90,7 +90,7 @@
         "@icons-pack/svelte-simple-icons": "^4.0.2",
         "@netlify/functions": "^3.1.10",
         "@types/bun": "^1.5.0",
-        "@wise-old-man/utils": "^3.3.15",
+        "@wise-old-man/utils": "^4.0.28",
         "cheerio": "^1.2.0",
         "consola": "^3.4.2",
         "d3": "^7.9.2",
