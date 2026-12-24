@@ -103,7 +103,7 @@
         "services": "^0.0.3",
         "svelte-device-info": "^1.0.6",
         "svelte-persisted-store": "^0.12.0",
-        "uuid": "^11.1.1"
+        "uuid": "^14.0.3"
     },
     "imports": {
         "#lib": "./src/lib/index.js",
