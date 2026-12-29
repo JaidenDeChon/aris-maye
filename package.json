@@ -84,7 +84,7 @@
     },
     "dependencies": {
         "@icons-pack/svelte-simple-icons": "^4.0.2",
-        "@netlify/functions": "^3.1.10",
+        "@netlify/functions": "^7.1.1",
         "@types/bun": "^1.5.0",
         "cheerio": "^1.2.0",
         "consola": "^3.4.2",
