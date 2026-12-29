@@ -53,8 +53,9 @@
                             />
                         {/if}
                     </span>
-                    <span class="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-brand">{recipe.name}</span
-                    >
+                    <span class="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-brand">
+                        {recipe.name}
+                    </span>
                     {#if recipe.skill}
                         <span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                             <img src={skillIcon(recipe.skill)} alt="" class="h-4 w-4" />

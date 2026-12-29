@@ -657,9 +657,9 @@
                 >
                     <div class="min-w-[170px] sm:w-[190px]">
                         <Select.Root type="single" bind:value={perPageSelected} onValueChange={handlePerPageChange}>
-                            <Select.Trigger aria-label={`${perPageLabel} items per page`}
-                                >{perPageLabel} items per page</Select.Trigger
-                            >
+                            <Select.Trigger aria-label={`${perPageLabel} items per page`}>
+                                {perPageLabel} items per page
+                            </Select.Trigger>
                             <Select.Content>
                                 <Select.Group>
                                     {#each perPageOptions as option (option)}

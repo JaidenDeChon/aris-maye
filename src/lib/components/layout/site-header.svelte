@@ -145,17 +145,17 @@
                                                         class="h-6 w-6 object-contain"
                                                     />
                                                 {:else}
-                                                    <span class="text-xs text-muted-foreground" aria-hidden="true"
-                                                        >{item.name.slice(0, 2)}</span
-                                                    >
+                                                    <span class="text-xs text-muted-foreground" aria-hidden="true">
+                                                        {item.name.slice(0, 2)}
+                                                    </span>
                                                 {/if}
                                             </span>
                                             <div class="flex flex-col text-left">
                                                 <span class="text-sm font-medium">{item.name}</span>
                                                 {#if item.examine}
-                                                    <span class="text-xs text-muted-foreground line-clamp-1"
-                                                        >{item.examine}</span
-                                                    >
+                                                    <span class="text-xs text-muted-foreground line-clamp-1">
+                                                        {item.examine}
+                                                    </span>
                                                 {/if}
                                             </div>
                                         </div>
@@ -182,17 +182,17 @@
                                                         class="h-6 w-6 object-contain"
                                                     />
                                                 {:else}
-                                                    <span class="text-xs text-muted-foreground" aria-hidden="true"
-                                                        >{entry.item.name.slice(0, 2)}</span
-                                                    >
+                                                    <span class="text-xs text-muted-foreground" aria-hidden="true">
+                                                        {entry.item.name.slice(0, 2)}
+                                                    </span>
                                                 {/if}
                                             </span>
                                             <div class="flex flex-col text-left">
                                                 <span class="text-sm font-medium">{entry.item.name}</span>
                                                 {#if entry.item.examine}
-                                                    <span class="text-xs text-muted-foreground line-clamp-1"
-                                                        >{entry.item.examine}</span
-                                                    >
+                                                    <span class="text-xs text-muted-foreground line-clamp-1">
+                                                        {entry.item.examine}
+                                                    </span>
                                                 {/if}
                                             </div>
                                         </div>

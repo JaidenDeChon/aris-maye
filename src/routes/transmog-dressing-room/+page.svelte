@@ -718,14 +718,18 @@
                 href="https://archive.openrs2.org"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">OpenRS2 Archive<span class="sr-only"> (opens in a new tab)</span></a
-            >. Colour matches come from
+                target="_blank"
+            >
+                OpenRS2 Archive<span class="sr-only"> (opens in a new tab)</span>
+            </a>. Colour matches come from
             <a
                 href="https://scape.fashion"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">scape.fashion<span class="sr-only"> (opens in a new tab)</span></a
-            >'s API. Weapon stances come from
+                target="_blank"
+            >
+                scape.fashion<span class="sr-only"> (opens in a new tab)</span>
+            </a>'s API. Weapon stances come from
             <a
                 href="https://github.com/geheur/weapon-animation-replacer"
                 class="underline underline-offset-2 hover:text-foreground"
@@ -740,8 +744,10 @@
                 href="https://github.com/AlterRSPS/Alter"
                 class="underline underline-offset-2 hover:text-foreground"
                 rel="noopener noreferrer"
-                target="_blank">Alter<span class="sr-only"> (opens in a new tab)</span></a
-            >.
+                target="_blank"
+            >
+                Alter<span class="sr-only"> (opens in a new tab)</span>
+            </a>.
         </p>
         <p>
             Old School RuneScape and its content belong to Jagex Ltd. This site isn't made or endorsed by Jagex, OpenRS2
