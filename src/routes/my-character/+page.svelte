@@ -82,7 +82,7 @@
             {@const maxed = skillsAt99(character.skillLevels)}
             {@const accountType = getAccountTypeOption(character.accountType)}
             <li
-                class="flex flex-col gap-4 rounded-xl border p-4 text-card-foreground shadow transition-colors sm:p-5 {active
+                class="flex flex-col gap-4 rounded-xl border p-4 text-card-foreground shadow-sm transition-colors sm:p-5 {active
                     ? 'border-primary/60 bg-primary/4'
                     : 'bg-card'}"
                 aria-current={active ? 'true' : undefined}
