@@ -13,7 +13,7 @@
         RotateCcw,
         Search,
         Shirt,
-    } from 'lucide-svelte';
+    } from '@lucide/svelte';
     import { onMount, untrack } from 'svelte';
     import { toast } from 'svelte-sonner';
     import { goto } from '$app/navigation';

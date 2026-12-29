@@ -4,7 +4,7 @@
     import * as Tooltip from '#lib/components/ui/tooltip/index.ts';
     import OsrsboxItemUploadDialog from '#lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
     import { Button, buttonVariants } from '#lib/components/ui/button/index.ts';
-    import { Info } from 'lucide-svelte';
+    import { Info } from '@lucide/svelte';
     import { resolve } from '$app/paths';
     import FeedbackDialog from './feedback-dialog.svelte';
     import KofiTipDialog from './kofi-tip-dialog.svelte';
