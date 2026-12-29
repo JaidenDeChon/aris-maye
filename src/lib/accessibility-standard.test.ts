@@ -91,12 +91,14 @@ describe('accessibility standard', () => {
         const missing = files
             .filter(({ path }) => !allowed.some((prefix) => path.startsWith(prefix)))
             .flatMap(({ path, source }) =>
-                (source.match(/(?:class=|cn\()[^>]*?(?<![\w:-])outline-none[^>]*/g) ?? [])
+                (source.match(/(?:class=|cn\()[^>]*?(?<![\w:-])outline-(?:none|hidden)[^>]*/g) ?? [])
                     // tabindex="-1" targets (the main landmark) get focus from script, never from Tab.
                     .filter((hit) => !hit.includes('tabindex="-1"'))
                     .filter(
                         (hit) =>
-                            !/focus(-visible)?:(ring|outline|bg|border|underline)|focus-within:|has-\[:focus/.test(hit),
+                            !/focus(-visible)?:(ring|outline|bg|border|underline)|focus-within:|has-(?:\[:)?focus/.test(
+                                hit,
+                            ),
                     )
                     .map((hit) => `${path}: ${hit.slice(0, 120)}`),
             );

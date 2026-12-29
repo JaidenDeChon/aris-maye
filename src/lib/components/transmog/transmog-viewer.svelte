@@ -256,7 +256,7 @@
 
 <div
     bind:this={container}
-    class="relative flex items-center justify-center overflow-hidden outline-none focus-visible:ring-2 focus-visible:ring-primary {className}"
+    class="relative flex items-center justify-center overflow-hidden outline-hidden focus-visible:ring-2 focus-visible:ring-primary {className}"
     tabindex="0"
     role="slider"
     aria-label="Your outfit in 3D. Drag, use the left and right arrow keys, or the turn buttons, to turn the character."

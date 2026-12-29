@@ -46,5 +46,5 @@ The sidenav's **Send feedback** dialog posts bug reports and change requests to 
 
 ## Tooling
 
-- Tailwind CSS utilities via `tailwind.config.ts`.
+- Tailwind CSS 4, with its theme in `src/app.css`.
 - Project configured for Bun-first workflows but compatible with Node package managers if needed.

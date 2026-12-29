@@ -17,7 +17,7 @@ Each rule names the WCAG 2.2 success criterion (SC) it serves.
 
 ## 1. UI system
 
-The UI is **shadcn-svelte on bits-ui** (`src/lib/components/ui`), with Tailwind 3 and lucide icons. The
+The UI is **shadcn-svelte on bits-ui** (`src/lib/components/ui`), with Tailwind 4 and lucide icons. The
 bits-ui primitives bring their own roles, focus trapping, Escape handling and arrow keys. Use them rather
 than building a widget by hand:
 
@@ -148,14 +148,14 @@ Rules:
   (SC 3.3.1, 4.1.3)
 - **`autocomplete`** on personal fields (`email`, `name`). (SC 1.3.5)
 - **Visually hidden inputs** (the colour picker's `opacity-0` input) show focus on their visible wrapper, for
-  example `has-[:focus-visible]:ring-2`. (SC 2.4.7)
+  example `has-focus-visible:ring-2`. (SC 2.4.7)
 - **Honeypot fields** are `aria-hidden` and `tabindex="-1"`.
 
 ## 7. Keyboard and focus
 
 - **Everything works from the keyboard**, in a logical order. No positive `tabindex` **[test]**. (SC 2.1.1,
   2.4.3)
-- **Focus is always visible.** An element that removes its outline (`outline-none`) adds a focus style in
+- **Focus is always visible.** An element that removes its outline (`outline-hidden`) adds a focus style in
   the same class list **[test]**: `focus-visible:ring-2 focus-visible:ring-ring` (with `ring-offset-2` where
   it sits on a filled surface). Use `ring-ring`, not `ring-primary`: yellow is 1.5:1 on white. A background
   change alone is not a focus indicator. Exceptions in the test's allowlist are elements that never take

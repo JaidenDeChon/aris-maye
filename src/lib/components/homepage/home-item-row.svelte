@@ -30,14 +30,14 @@
 
 <a
     href={resolve(`items/${item.id}`)}
-    class="group flex h-full min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors [contain:inline-size] hover:border-primary/60 hover:bg-muted/60"
+    class="group flex h-full min-w-0 items-center gap-3 rounded-md border bg-muted/30 p-3 transition-colors contain-[inline-size] hover:border-primary/60 hover:bg-muted/60"
 >
     {#if rank !== undefined}
         <span class="rs-font w-4 shrink-0 text-center text-lg text-muted-foreground">{rank}</span>
     {/if}
     <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-background/60">
         {#if item.icon}
-            <img src={iconToDataUri(item.icon)} alt="" class="max-h-8 max-w-8 drop-shadow" loading="lazy" />
+            <img src={iconToDataUri(item.icon)} alt="" class="max-h-8 max-w-8 drop-shadow-sm" loading="lazy" />
         {/if}
     </span>
     <span class="flex min-w-0 flex-1 flex-col">

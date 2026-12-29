@@ -14,10 +14,9 @@ updates:
           # Remove this once typescript-eslint supports TS 7 (typescript-eslint#10940).
           - dependency-name: typescript
             versions: ['>=7.0.0']
-          # tailwind-merge 3 only understands Tailwind CSS 4 class names, and the
-          # app is on Tailwind CSS 3. Remove this when the app moves to Tailwind 4.
-          - dependency-name: tailwind-merge
-            versions: ['>=3.0.0']
       groups:
+          # @tailwindcss/vite pins its own tailwindcss, so the two only move together.
+          tailwind:
+              patterns: [tailwindcss, '@tailwindcss/*']
           minor-and-patch:
               update-types: [minor, patch]

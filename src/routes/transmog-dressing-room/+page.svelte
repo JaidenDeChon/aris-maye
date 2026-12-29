@@ -322,9 +322,9 @@
             class="grid gap-4 rounded-lg border p-3 md:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem_16rem] xl:gap-6 {TALL}"
             aria-busy="true"
         >
-            <Skeleton class="h-80 md:h-[26rem] xl:h-full" />
-            <Skeleton class="hidden md:block md:h-[26rem] xl:h-full" />
-            <Skeleton class="h-[32rem] md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:h-full" />
+            <Skeleton class="h-80 md:h-104 xl:h-full" />
+            <Skeleton class="hidden md:block md:h-104 xl:h-full" />
+            <Skeleton class="h-128 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:h-full" />
         </div>
     {:else}
         <!--
@@ -335,9 +335,7 @@
         <div
             class="grid gap-4 rounded-lg border p-3 md:grid-cols-[minmax(0,1fr)_16rem] xl:grid-cols-[minmax(0,1fr)_18rem_16rem] xl:grid-rows-1 xl:gap-6 {TALL}"
         >
-            <div
-                class="relative h-80 md:col-start-1 md:row-start-1 md:h-auto md:min-h-[26rem] xl:col-start-2 xl:h-full"
-            >
+            <div class="relative h-80 md:col-start-1 md:row-start-1 md:h-auto md:min-h-104 xl:col-start-2 xl:h-full">
                 {#if expanded}
                     <button
                         type="button"
@@ -369,7 +367,7 @@
                         class="h-full rounded-md bg-[radial-gradient(ellipse_at_center,hsl(var(--primary)/0.10),transparent_70%)]"
                     />
                     <div
-                        class="absolute top-2 left-2 flex h-8 rounded-md border bg-background/80 p-0.5 backdrop-blur"
+                        class="absolute top-2 left-2 flex h-8 rounded-md border bg-background/80 p-0.5 backdrop-blur-sm"
                         role="radiogroup"
                         aria-label="Body"
                     >
@@ -411,7 +409,7 @@
                                     <Button
                                         {...props}
                                         variant="outline"
-                                        class="size-8 bg-background/80 p-0 backdrop-blur"
+                                        class="size-8 bg-background/80 p-0 backdrop-blur-sm"
                                         aria-label={action.label}
                                         onclick={action.run}
                                     >
@@ -425,7 +423,7 @@
                                 <Button
                                     {...props}
                                     variant="outline"
-                                    class="size-8 bg-background/80 p-0 backdrop-blur"
+                                    class="size-8 bg-background/80 p-0 backdrop-blur-sm"
                                     aria-label={paused ? 'Play animation' : 'Pause animation'}
                                     onclick={() => (paused = !paused)}
                                 >
@@ -442,7 +440,7 @@
                                 <Button
                                     {...props}
                                     variant="outline"
-                                    class="size-8 bg-background/80 p-0 backdrop-blur"
+                                    class="size-8 bg-background/80 p-0 backdrop-blur-sm"
                                     aria-label={expanded ? 'Shrink the character view' : 'Enlarge the character view'}
                                     aria-pressed={expanded}
                                     onclick={() => (expanded = !expanded)}
@@ -468,7 +466,7 @@
                                     <Button
                                         {...props}
                                         variant="outline"
-                                        class="size-8 bg-background/80 p-0 backdrop-blur"
+                                        class="size-8 bg-background/80 p-0 backdrop-blur-sm"
                                         aria-label={control.label}
                                         onclick={() => viewer?.turn(control.direction)}
                                     >
@@ -543,7 +541,7 @@
                                         <button
                                             {...props}
                                             type="button"
-                                            class="flex aspect-square items-center justify-center rounded-sm border bg-muted/30 hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
+                                            class="flex aspect-square items-center justify-center rounded-sm border bg-muted/30 hover:border-primary/60 hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-hidden"
                                             aria-label={emote.label}
                                             onclick={() => viewer?.playEmote(emote.key, emote.label)}
                                         >
@@ -593,7 +591,7 @@
 
             <!-- The tabs sit on top of the panel they switch, so it's clear what they change. -->
             <div
-                class="flex h-[32rem] min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:h-full"
+                class="flex h-128 min-w-0 flex-col gap-3 md:col-span-2 xl:col-span-1 xl:col-start-1 xl:row-start-1 xl:h-full"
             >
                 <div class="grid h-9 grid-cols-2 rounded-md border p-0.5" role="tablist" aria-label="Find items">
                     {#each finders as finder (finder.value)}

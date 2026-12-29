@@ -41,7 +41,7 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
         bind:this={box}
-        class="min-w-0 overflow-x-auto rounded-md border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none [&>div]:overflow-visible"
+        class="min-w-0 overflow-x-auto rounded-md border focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden [&>div]:overflow-visible"
         role={overflows ? 'region' : undefined}
         aria-label={overflows ? caption : undefined}
         tabindex={overflows ? 0 : undefined}
