@@ -65,7 +65,7 @@
         "prettier": "^3.10.3",
         "prettier-plugin-svelte": "^3.5.2",
         "prettier-plugin-tailwindcss": "^0.8.1",
-        "sass-embedded": "^1.109.0",
+        "sass-embedded": "^2.3.0",
         "satori": "0.67.1",
         "seek-bzip": "2.0.0",
         "svelte": "^5.63.0",
