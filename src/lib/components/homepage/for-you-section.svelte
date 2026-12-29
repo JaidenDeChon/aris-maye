@@ -152,9 +152,9 @@
                     {skillToTrain.levelsAway}
                     {skillToTrain.levelsAway === 1 ? 'level' : 'levels'} gets you to {skillToTrain.targetLevel}, which
                     unlocks {skillToTrain.best.name} at
-                    <span class="font-semibold text-positive"
-                        >{formatGpShort(skillToTrain.best.creationProfit, true)}</span
-                    >
+                    <span class="font-semibold text-positive">
+                        {formatGpShort(skillToTrain.best.creationProfit, true)}
+                    </span>
                     each{skillToTrain.unlockCount > 1
                         ? ` and ${skillToTrain.unlockCount - 1} more money-maker${skillToTrain.unlockCount > 2 ? 's' : ''}`
                         : ''}.

@@ -25,9 +25,9 @@
     />
     <span class="hidden sm:inline" aria-hidden="true">Ironman</span>
     <!-- The title tooltip only reaches mouse users; this gives screen readers the same note. -->
-    <span id="ironman-mode-hint" class="sr-only"
-        >Prices from alching and shops only, nothing from the Grand Exchange.</span
-    >
+    <span id="ironman-mode-hint" class="sr-only">
+        Prices from alching and shops only, nothing from the Grand Exchange.
+    </span>
     <Switch
         checked={ironman}
         onCheckedChange={(value) => setIronmanMode(value)}
