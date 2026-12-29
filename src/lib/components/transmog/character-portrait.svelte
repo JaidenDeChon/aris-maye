@@ -1,6 +1,6 @@
 <script lang="ts">
     /** A still picture of a character in their saved outfit, or the plain user icon when they have none. */
-    import { User } from 'lucide-svelte';
+    import { User } from '@lucide/svelte';
     import { onMount } from 'svelte';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import { isEmptyOutfit, type Outfit } from '#lib/transmog/outfit.ts';

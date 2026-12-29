@@ -4,7 +4,7 @@
     import { myCharacterSeo } from '#lib/seo/static-page-seo.ts';
     import { tick } from 'svelte';
     import { toast } from 'svelte-sonner';
-    import { Pencil, Plus, Shirt, Trash2, UserCheck } from 'lucide-svelte';
+    import { Pencil, Plus, Shirt, Trash2, UserCheck } from '@lucide/svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
     import CharacterPortrait from '#lib/components/transmog/character-portrait.svelte';
     import WithTooltip from '#lib/components/transmog/with-tooltip.svelte';

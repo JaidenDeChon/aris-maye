@@ -10,7 +10,7 @@
         TriangleAlert,
         ArrowLeftRight,
         Ban,
-    } from 'lucide-svelte';
+    } from '@lucide/svelte';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import * as Avatar from '#lib/components/ui/avatar/index.ts';
     import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.ts';

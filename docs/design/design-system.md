@@ -9,7 +9,7 @@ The design standard for Django (the site formerly called Aris Maye and GE Skille
 
 |               |                                                                                                                                                                                                                       |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack         | SvelteKit 2 + Svelte 5, Tailwind CSS **3.4**, shadcn-svelte (Tailwind 3 registry, `tw3.shadcn-svelte.com`) on bits-ui 1.8, `tailwind-variants` for variants, `cn()` in `src/lib/utils.ts`, mode-watcher for dark mode |
+| Stack         | SvelteKit 2 + Svelte 5, Tailwind CSS **3.4**, shadcn-svelte (Tailwind 3 registry, `tw3.shadcn-svelte.com`) on bits-ui 2, `tailwind-variants` for variants, `cn()` in `src/lib/utils.ts`, mode-watcher for dark mode |
 | Token sources | `src/app.css` (`:root` / `.dark` HSL channel variables, utilities), `tailwind.config.ts` (colour mapping, radius, keyframes), `components.json`                                                                       |
 | Code read     | 477 files under `src/`; counts below exclude `src/lib/components/ui/` unless stated                                                                                                                                   |
 | Figma         | Not read: the Figma connector isn't connected, and no Figma link was found in the repo or project notes. This standard is derived from the code.                                                                      |
@@ -203,7 +203,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 
 ## 8. Iconography
 
-- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). `lucide-svelte` is the legacy package and is being replaced (see audit). Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
+- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). It is the only Lucide package; the legacy `lucide-svelte` was removed. Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
 - **Sizes:** `size-4` (16 px) default and inside buttons (the Button forces `[&_svg]:size-4`); `size-5` for header controls and stat tile icons; `size-7` for item-page panel icons. No `h-[18px] w-[18px]`.
 - **Colour:** icons inherit `currentColor`. The only filled icon is the favourite heart (`fill="hsl(var(--primary))"`).
 - **Pixel art:** sprites shown above their native size get `[image-rendering:pixelated]`.
