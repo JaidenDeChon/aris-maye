@@ -142,6 +142,15 @@ describe('accessibility standard', () => {
         ).toEqual([]);
     });
 
+    it('Names: a Select trigger says what it is, by a label or an aria-label', () => {
+        // The trigger has the combobox role, and a combobox takes no name from the text inside it.
+        expect(
+            find((source) =>
+                openingTags(source, 'Select\\.Trigger').filter((tag) => !/\s(?:id|aria-label)=/.test(tag)),
+            ),
+        ).toEqual([]);
+    });
+
     it('Menus: a dropdown menu holds menu items, not plain buttons or links', () => {
         const problems = files.flatMap(({ path, source }) =>
             (source.match(/<DropdownMenu\.Content[\s\S]*?<\/DropdownMenu\.Content>/g) ?? [])
