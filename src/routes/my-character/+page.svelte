@@ -83,7 +83,7 @@
             {@const accountType = getAccountTypeOption(character.accountType)}
             <li
                 class="flex flex-col gap-4 rounded-xl border p-4 text-card-foreground shadow transition-colors sm:p-5 {active
-                    ? 'border-primary/60 bg-primary/[0.04]'
+                    ? 'border-primary/60 bg-primary/4'
                     : 'bg-card'}"
                 aria-current={active ? 'true' : undefined}
             >
@@ -196,10 +196,10 @@
         {/each}
         <li id="add-character">
             <CharacterStatsDialogButton
-                triggerClass="flex h-full min-h-[8rem] w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+                triggerClass="flex h-full min-h-32 w-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed p-5 text-sm font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
             >
                 {#snippet trigger()}
-                    <span class="flex size-10 items-center justify-center rounded-full border bg-background shadow-sm">
+                    <span class="flex size-10 items-center justify-center rounded-full border bg-background shadow-xs">
                         <Plus class="size-5" aria-hidden="true" />
                     </span>
                     Add character

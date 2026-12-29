@@ -19,7 +19,7 @@
                 alt=""
                 width="28"
                 height="28"
-                class="h-auto max-h-7 w-auto max-w-7 drop-shadow"
+                class="h-auto max-h-7 w-auto max-w-7 drop-shadow-sm"
                 loading="lazy"
                 onerror={() => (failed = true)}
             />

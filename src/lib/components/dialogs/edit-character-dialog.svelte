@@ -473,7 +473,7 @@
                                     <li class="flex items-center gap-3 p-2">
                                         <a
                                             href={resolve(`items/${item.id}`)}
-                                            class="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                                            class="flex min-w-0 flex-1 items-center gap-3 rounded-md hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
                                             data-sveltekit-preload-data="hover"
                                         >
                                             {@render itemLabel(item)}

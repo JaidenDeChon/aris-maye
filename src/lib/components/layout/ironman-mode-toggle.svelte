@@ -33,6 +33,6 @@
         onCheckedChange={(value) => setIronmanMode(value)}
         aria-label="Ironman mode"
         aria-describedby="ironman-mode-hint"
-        class="h-5 w-9 [&>span]:size-4 [&>span]:data-[state=checked]:translate-x-4"
+        class="h-5 w-9 [&>span]:size-4 data-[state=checked]:[&>span]:translate-x-4"
     />
 </label>

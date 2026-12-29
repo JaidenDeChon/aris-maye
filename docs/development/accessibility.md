@@ -17,7 +17,7 @@ Each rule names the WCAG 2.2 success criterion (SC) it serves.
 
 ## 1. UI system
 
-The UI is **shadcn-svelte on bits-ui** (`src/lib/components/ui`), with Tailwind 3 and lucide icons. The
+The UI is **shadcn-svelte on bits-ui** (`src/lib/components/ui`), with Tailwind 4 and lucide icons. The
 bits-ui primitives bring their own roles, focus trapping, Escape handling and arrow keys. Use them rather
 than building a widget by hand:
 

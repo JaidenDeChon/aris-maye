@@ -140,7 +140,7 @@
     </Popover.Trigger>
 
     <Popover.Content
-        class="w-[--bits-popover-anchor-width] min-w-56 rounded-lg"
+        class="w-(--bits-popover-anchor-width) min-w-56 rounded-lg"
         aria-labelledby="character-switcher-heading"
         bind:ref={contentRef}
         align="start"
@@ -157,7 +157,7 @@
                     <!-- Make this character the active one. -->
                     <Button
                         variant="ghost"
-                        class="flex-1 !justify-start gap-1.5"
+                        class="flex-1 justify-start! gap-1.5"
                         aria-current={store.activeCharacter === character.id ? 'true' : undefined}
                         data-character-select
                         onclick={() => selectCharacter(character)}
@@ -178,7 +178,7 @@
                     <!-- Edit this character's levels. -->
                     <CharacterStatsDialogButton
                         onCharacterSelected={closeCharacterSelection}
-                        triggerClass="{buttonVariants({ variant: 'ghost' })} !justify-start"
+                        triggerClass="{buttonVariants({ variant: 'ghost' })} justify-start!"
                         populateCharacter={character.name}
                     >
                         {#snippet trigger()}
@@ -205,7 +205,7 @@
         <!-- "Add character" button -->
         <CharacterStatsDialogButton
             onCharacterSelected={closeCharacterSelection}
-            triggerClass="{buttonVariants({ variant: 'ghost' })} w-full !justify-start"
+            triggerClass="{buttonVariants({ variant: 'ghost' })} w-full justify-start!"
         >
             {#snippet trigger()}
                 <div class="bg-background flex size-6 items-center justify-center rounded-md border">

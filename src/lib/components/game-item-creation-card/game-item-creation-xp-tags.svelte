@@ -209,7 +209,7 @@
                         <img
                             src={skillIcon(row.skillName)}
                             alt=""
-                            class="h-6 w-6 shrink-0 object-contain drop-shadow"
+                            class="h-6 w-6 shrink-0 object-contain drop-shadow-sm"
                         />
                     {/if}
                     <div class="min-w-0 flex-1">
