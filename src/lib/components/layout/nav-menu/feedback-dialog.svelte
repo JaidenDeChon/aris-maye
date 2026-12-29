@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { MessageSquareText } from 'lucide-svelte';
+    import { MessageSquareText } from '@lucide/svelte';
     import { toast } from 'svelte-sonner';
     import { dev } from '$app/env';
     import { page } from '$app/state';

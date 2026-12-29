@@ -3,7 +3,7 @@
     import GuideHeader from '#lib/components/guides/guide-header.svelte';
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { aboutSeo } from '#lib/seo/static-page-seo.ts';
-    import { Pencil } from 'lucide-svelte';
+    import { Pencil } from '@lucide/svelte';
 
     const credits = [
         { name: 'OSRS Wiki', href: 'https://oldschool.runescape.wiki', purpose: 'item, recipe and shop data' },

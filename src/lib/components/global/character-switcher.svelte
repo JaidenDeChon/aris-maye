@@ -2,7 +2,7 @@
     import { tick } from 'svelte';
     import { writable } from 'svelte/store';
     import { toast } from 'svelte-sonner';
-    import { User, ChevronsUpDown, Plus, X, Pencil } from 'lucide-svelte';
+    import { User, ChevronsUpDown, Plus, X, Pencil } from '@lucide/svelte';
     import { buttonVariants } from '#lib/components/ui/button/index.ts';
     import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
     import { getAccountTypeOption, isIronmanAccount } from '#lib/models/account-type.ts';

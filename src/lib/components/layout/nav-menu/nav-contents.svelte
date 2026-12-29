@@ -16,7 +16,7 @@
         Calculator,
         Receipt,
         Shirt,
-    } from 'lucide-svelte';
+    } from '@lucide/svelte';
     import { favoritesStore } from '#lib/stores/favorites-store.ts';
     import { hiddenStore } from '#lib/stores/hidden-store.ts';
     import { resolve } from '$app/paths';
