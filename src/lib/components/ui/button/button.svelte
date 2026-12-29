@@ -69,7 +69,7 @@
         {@render children?.()}
     </a>
 {:else}
-    <button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {type} {...restProps}
-        >{@render children?.()}</button
-    >
+    <button bind:this={ref} class={cn(buttonVariants({ variant, size }), className)} {type} {...restProps}>
+        {@render children?.()}
+    </button>
 {/if}

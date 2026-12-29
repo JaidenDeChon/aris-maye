@@ -218,9 +218,9 @@
                 </Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if method.netCost < 0}
-                        <span class="text-positive"
-                            ><span class="sr-only">Earns </span>+{formatGpPerXp(-method.netCost / method.xp)}</span
-                        >
+                        <span class="text-positive">
+                            <span class="sr-only">Earns </span>+{formatGpPerXp(-method.netCost / method.xp)}
+                        </span>
                     {:else}
                         {formatGpPerXp(method.gpPerXp)}
                     {/if}
@@ -232,9 +232,9 @@
 
 <p class="text-sm text-muted-foreground">
     For the short version, see the guide to the
-    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand"
-        >cheapest {skill.title} XP at every level</a
-    >.
+    <a href={resolve('/guides/cheapest-xp/[skill=xpSkill]', { skill: skill.slug })} class="underline hover:text-brand">
+        cheapest {skill.title} XP at every level
+    </a>.
 </p>
 
 <RelatedCalculators current={skill.slug} />

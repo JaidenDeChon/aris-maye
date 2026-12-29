@@ -177,9 +177,9 @@
             <Tabs.Root value={activeTab} onValueChange={(value) => (pickedTab = value)} class="flex flex-col gap-4">
                 <Tabs.List class="grid w-full" style="grid-template-columns: repeat({tabs.length}, minmax(0, 1fr))">
                     {#each tabs as tab (tab.value)}
-                        <Tabs.Trigger value={tab.value} class="px-1 text-xs min-[400px]:text-sm"
-                            >{tab.label}</Tabs.Trigger
-                        >
+                        <Tabs.Trigger value={tab.value} class="px-1 text-xs min-[400px]:text-sm">
+                            {tab.label}
+                        </Tabs.Trigger>
                     {/each}
                 </Tabs.List>
                 <Tabs.Content value="make"><MakeNowSection {snapshot} compact /></Tabs.Content>

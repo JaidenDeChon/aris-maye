@@ -161,9 +161,9 @@
             {label}
         </button>
         {#if editing}
-            <span class="rounded-full bg-primary px-1.5 text-[10px] leading-4 font-medium text-primary-foreground"
-                >Editing</span
-            >
+            <span class="rounded-full bg-primary px-1.5 text-[10px] leading-4 font-medium text-primary-foreground">
+                Editing
+            </span>
         {/if}
         <span class="text-xs text-muted-foreground">{saved.gender === 'female' ? 'Female' : 'Male'}</span>
         <button
@@ -214,9 +214,9 @@
         <p class="text-sm text-muted-foreground">
             Saved outfits stay in this browser.
             {#if characters.length === 0}
-                <a href={resolve('my-character')} class="underline underline-offset-2 hover:text-foreground"
-                    >Add a character</a
-                >
+                <a href={resolve('my-character')} class="underline underline-offset-2 hover:text-foreground">
+                    Add a character
+                </a>
 
                 to save outfits to them too.
             {/if}

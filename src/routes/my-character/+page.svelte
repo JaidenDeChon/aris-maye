@@ -107,8 +107,9 @@
                             {#if active}
                                 <span
                                     class="whitespace-nowrap rounded-full border border-primary bg-primary px-1.5 text-[10px] font-medium leading-4 text-primary-foreground"
-                                    >Active</span
                                 >
+                                    Active
+                                </span>
                             {/if}
                         </div>
 
@@ -172,8 +173,10 @@
                                     class="size-9 rounded-full text-muted-foreground"
                                     aria-label="Edit character {character.name}"
                                     data-edit-character={character.id}
-                                    onclick={() => (editingId = character.id)}><Pencil aria-hidden="true" /></Button
+                                    onclick={() => (editingId = character.id)}
                                 >
+                                    <Pencil aria-hidden="true" />
+                                </Button>
                             {/snippet}
                         </WithTooltip>
                         <WithTooltip label="Delete character">
