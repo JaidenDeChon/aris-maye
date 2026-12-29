@@ -91,8 +91,9 @@ Rules:
     - the current item in a set (active character, current pagination page): `aria-current="true"` /
       `"page"`;
     - tabs and options: `aria-selected`. (SC 4.1.2, 1.3.1)
-- **A `Select` trigger that shows only its value** gets `aria-label="Sort: Highest profit"` (label, then the
-  visible value). (SC 4.1.2, 2.5.3)
+- **A `Select` trigger always has a name of its own:** its role is `combobox`, which takes no name from the
+  text inside it. Use a `<Label for>` that points at its `id`, or an `aria-label` that contains the visible
+  text, such as `aria-label="Sort: Highest profit"` or `"12 items per page"` **[test]**. (SC 4.1.2, 2.5.3)
 - **`title` is not a name or a description.** It never reaches keyboard or touch users. Put the same text
   in `sr-only` text or `aria-describedby` (the Ironman toggle's note, account-type badges). (SC 1.3.1)
 
