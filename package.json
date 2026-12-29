@@ -62,7 +62,7 @@
         "eslint-plugin-svelte": "^3.24.1",
         "formsnap": "^2.1.0",
         "globals": "^17.0.0",
-        "mode-watcher": "^0.5.1",
+        "mode-watcher": "^1.1.0",
         "playwright-core": "^1.66.1",
         "pngjs": "7.0.0",
         "prettier": "^3.10.3",

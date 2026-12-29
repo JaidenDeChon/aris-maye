@@ -28,7 +28,6 @@
 
 <script lang="ts">
     import { onMount } from 'svelte';
-    import { get } from 'svelte/store';
     import { mode } from 'mode-watcher';
 
     /**
@@ -50,7 +49,7 @@
                 turnstile = api;
                 widgetId = api.render(container, {
                     sitekey: siteKey,
-                    theme: get(mode) === 'dark' ? 'dark' : 'light',
+                    theme: mode.current === 'dark' ? 'dark' : 'light',
                     callback: (value: string) => (token = value),
                     'expired-callback': () => (token = ''),
                     'error-callback': () => (token = ''),
