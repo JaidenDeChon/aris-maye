@@ -1130,8 +1130,7 @@
                                 id="examine"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                                 rows="2"
-                                bind:value={formData.examine}
-                            ></textarea>
+                                bind:value={formData.examine}></textarea>
                         </div>
                     </div>
 
@@ -1219,8 +1218,7 @@
                                 id="icon-base64"
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
                                 rows="4"
-                                bind:value={formData.icon}
-                            ></textarea>
+                                bind:value={formData.icon}></textarea>
                         </div>
                         <div class="space-y-2">
                             <Label>Preview</Label>
@@ -1260,8 +1258,7 @@
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
                                 rows="8"
                                 placeholder={equipmentPlaceholder}
-                                bind:value={formData.equipment}
-                            ></textarea>
+                                bind:value={formData.equipment}></textarea>
                         </div>
                         <div class="space-y-2">
                             <Label for="weapon-json">Weapon JSON</Label>
@@ -1270,8 +1267,7 @@
                                 class="w-full rounded-md border border-input bg-background px-3 py-2 text-xs"
                                 rows="8"
                                 placeholder={weaponPlaceholder}
-                                bind:value={formData.weapon}
-                            ></textarea>
+                                bind:value={formData.weapon}></textarea>
                         </div>
                     </div>
                 </section>
@@ -1417,8 +1413,8 @@
                                                         >
                                                             <Trash2 class="size-4" aria-hidden="true" />
                                                             Remove<span class="sr-only">
-                                                                requirement {reqIndex + 1}</span
-                                                            >
+                                                                requirement {reqIndex + 1}
+                                                            </span>
                                                         </Button>
                                                     </div>
                                                 {/each}
@@ -1450,9 +1446,9 @@
                                                     class="grid gap-2 md:grid-cols-12 items-center rounded-md border bg-background/80 p-3"
                                                 >
                                                     <div class="md:col-span-5 space-y-1">
-                                                        <Label for="{uid}-ing-{ingIndex}-id" class="text-xs"
-                                                            >Item ID or ObjectId</Label
-                                                        >
+                                                        <Label for="{uid}-ing-{ingIndex}-id" class="text-xs">
+                                                            Item ID or ObjectId
+                                                        </Label>
                                                         <Input
                                                             id="{uid}-ing-{ingIndex}-id"
                                                             placeholder="e.g., 946 or 64b9... "
@@ -1478,9 +1474,9 @@
                                                         {/if}
                                                     </div>
                                                     <div class="md:col-span-3 space-y-1">
-                                                        <Label for="{uid}-ing-{ingIndex}-amount" class="text-xs"
-                                                            >Amount</Label
-                                                        >
+                                                        <Label for="{uid}-ing-{ingIndex}-amount" class="text-xs">
+                                                            Amount
+                                                        </Label>
                                                         <Input
                                                             id="{uid}-ing-{ingIndex}-amount"
                                                             type="number"
@@ -1489,9 +1485,9 @@
                                                         />
                                                     </div>
                                                     <div class="md:col-span-3 space-y-1">
-                                                        <Label for="{uid}-ing-{ingIndex}-consumed" class="text-xs"
-                                                            >Consumed?</Label
-                                                        >
+                                                        <Label for="{uid}-ing-{ingIndex}-consumed" class="text-xs">
+                                                            Consumed?
+                                                        </Label>
                                                         <div class="flex items-center gap-2">
                                                             <Switch
                                                                 id="{uid}-ing-{ingIndex}-consumed"
@@ -1513,8 +1509,9 @@
                                                                 removeIngredient(selectedSpecIndex, ingIndex)}
                                                         >
                                                             <Trash2 class="size-4" aria-hidden="true" />
-                                                            <span class="sr-only">Remove ingredient {ingIndex + 1}</span
-                                                            >
+                                                            <span class="sr-only">
+                                                                Remove ingredient {ingIndex + 1}
+                                                            </span>
                                                         </Button>
                                                     </div>
                                                 </div>

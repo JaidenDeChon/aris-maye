@@ -1364,9 +1364,9 @@ Claude-Session: https://claude.ai/code/session_01RCTnxqNQX2y2D4aiXpnamf"
                             />
                         {/if}
                     </span>
-                    <span class="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-primary"
-                        >{recipe.name}</span
-                    >
+                    <span class="min-w-0 flex-1 truncate text-sm font-medium group-hover:text-primary">
+                        {recipe.name}
+                    </span>
                     {#if recipe.skill}
                         <span class="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
                             <img src={skillIcon(recipe.skill)} alt="" class="h-4 w-4" />

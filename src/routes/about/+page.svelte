@@ -73,9 +73,9 @@
                 <li>
                     <!-- External links, which resolve() doesn't apply to. -->
                     <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-brand"
-                        >{tool.name}<span class="sr-only"> (opens in a new tab)</span></a
-                    >: {tool.purpose}
+                    <a href={tool.href} target="_blank" rel="noopener" class="underline hover:text-brand">
+                        {tool.name}<span class="sr-only"> (opens in a new tab)</span>
+                    </a>: {tool.purpose}
                 </li>
             {/each}
         </ul>
@@ -97,9 +97,9 @@
             <li>
                 <!-- External links, which resolve() doesn't apply to. -->
                 <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-brand"
-                    >{credit.name}<span class="sr-only"> (opens in a new tab)</span></a
-                >: {credit.purpose}
+                <a href={credit.href} target="_blank" rel="noopener" class="underline hover:text-brand">
+                    {credit.name}<span class="sr-only"> (opens in a new tab)</span>
+                </a>: {credit.purpose}
             </li>
         {/each}
     </ul>
