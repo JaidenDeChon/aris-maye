@@ -28,7 +28,7 @@
     }
 </script>
 
-<section data-seo-used-in class="border rounded-lg bg-card shadow-sm overflow-hidden mt-6">
+<section data-seo-used-in class="border rounded-lg bg-card shadow-xs overflow-hidden mt-6">
     <div class="flex items-baseline gap-3 p-4 border-b">
         <h2 class="text-lg font-semibold leading-tight">Used in</h2>
         <span class="text-sm text-muted-foreground">
@@ -48,7 +48,7 @@
                             <img
                                 src={iconToDataUri(recipe.icon)}
                                 alt=""
-                                class="max-h-8 max-w-8 drop-shadow"
+                                class="max-h-8 max-w-8 drop-shadow-sm"
                                 loading="lazy"
                             />
                         {/if}

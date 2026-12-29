@@ -79,7 +79,7 @@
                 hint={option.hint}
             >
                 {#snippet icon()}
-                    <img src={option.icon} alt="" class="h-4 w-4 drop-shadow" />
+                    <img src={option.icon} alt="" class="h-4 w-4 drop-shadow-sm" />
                 {/snippet}
             </StatTile>
         {/each}

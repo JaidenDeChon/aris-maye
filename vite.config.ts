@@ -1,12 +1,14 @@
 import adapter from '@sveltejs/adapter-netlify';
 import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { transmogData } from './scripts/transmog/vite-plugin.ts';
 
 export default defineConfig({
     plugins: [
         transmogData(),
+        tailwindcss(),
         sveltekit({
             // Consult https://svelte.dev/docs/kit/integrations
             // for more information about preprocessors

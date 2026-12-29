@@ -10,7 +10,7 @@
         TriangleAlert,
         ArrowLeftRight,
         Ban,
-    } from 'lucide-svelte';
+    } from '@lucide/svelte';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import * as Avatar from '#lib/components/ui/avatar/index.ts';
     import * as Breadcrumb from '#lib/components/ui/breadcrumb/index.ts';
@@ -693,7 +693,7 @@
             {:else}
                 {#if showGrandExchangeCard}
                     <section
-                        class="border rounded-lg bg-card shadow-sm overflow-hidden {collapseGrandExchangeCard
+                        class="border rounded-lg bg-card shadow-xs overflow-hidden {collapseGrandExchangeCard
                             ? `lg:order-last ${grandExchangeOpen ? '' : 'self-start'}`
                             : ''}"
                     >
@@ -707,7 +707,7 @@
                                 <img
                                     src="/other-images/grand-exchange.png"
                                     alt=""
-                                    class="h-7 w-7 drop-shadow shrink-0"
+                                    class="h-7 w-7 drop-shadow-sm shrink-0"
                                 />
                                 <h2 class="text-lg font-semibold leading-tight">Grand Exchange</h2>
                             </div>
@@ -760,21 +760,25 @@
                     </section>
                 {/if}
 
-                <section class="border rounded-lg bg-card shadow-sm overflow-hidden">
+                <section class="border rounded-lg bg-card shadow-xs overflow-hidden">
                     <div class="flex items-center gap-3 p-4 border-b">
-                        <img src="/spell-images/high-level-alchemy.png" alt="" class="h-7 w-7 drop-shadow shrink-0" />
+                        <img
+                            src="/spell-images/high-level-alchemy.png"
+                            alt=""
+                            class="h-7 w-7 drop-shadow-sm shrink-0"
+                        />
                         <h2 class="text-lg font-semibold leading-tight">Alchemy and shops</h2>
                     </div>
                     <div class="grid grid-cols-2 gap-3 p-4">
                         <StatTile label="High alch" value={formatValue(gameItem?.highalch)}>
                             {#snippet icon()}
-                                <img src="/spell-images/high-level-alchemy.png" alt="" class="h-4 w-4 drop-shadow" />
+                                <img src="/spell-images/high-level-alchemy.png" alt="" class="h-4 w-4 drop-shadow-sm" />
                             {/snippet}
                             {@render alchNote(normalizePrice(gameItem?.highPrice), highAlchProfit(), highAlchValue())}
                         </StatTile>
                         <StatTile label="Low alch" value={formatValue(gameItem?.lowalch)}>
                             {#snippet icon()}
-                                <img src="/spell-images/low-level-alchemy.png" alt="" class="h-4 w-4 drop-shadow" />
+                                <img src="/spell-images/low-level-alchemy.png" alt="" class="h-4 w-4 drop-shadow-sm" />
                             {/snippet}
                             {@render alchNote(normalizePrice(gameItem?.lowPrice), lowAlchProfit(), lowAlchValue())}
                         </StatTile>
@@ -784,7 +788,7 @@
                             hint="Shop prices and alch values are worked out from this"
                         >
                             {#snippet icon()}
-                                <img src="/other-images/pot.png" alt="" class="h-4 w-4 drop-shadow" />
+                                <img src="/other-images/pot.png" alt="" class="h-4 w-4 drop-shadow-sm" />
                             {/snippet}
                         </StatTile>
                     </div>

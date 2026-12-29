@@ -277,7 +277,7 @@
                 </WithTooltip>
             {/each}
             <label
-                class="relative flex h-10 cursor-pointer items-center gap-2 rounded-md border bg-muted/30 px-2.5 text-sm hover:border-primary/60 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring dark:has-[:focus-visible]:ring-primary {choice?.kind ===
+                class="relative flex h-10 cursor-pointer items-center gap-2 rounded-md border bg-muted/30 px-2.5 text-sm hover:border-primary/60 has-focus-visible:ring-2 has-focus-visible:ring-ring dark:has-focus-visible:ring-primary {choice?.kind ===
                 'colour'
                     ? 'border-primary ring-1 ring-primary'
                     : ''}"
@@ -362,7 +362,7 @@
                 <li>
                     <button
                         type="button"
-                        class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:focus-visible:ring-primary {wearing
+                        class="flex h-11 w-full items-center gap-3 px-3 text-left text-sm hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:focus-visible:ring-primary {wearing
                             ? 'bg-primary/10'
                             : ''}"
                         aria-pressed={wearing}

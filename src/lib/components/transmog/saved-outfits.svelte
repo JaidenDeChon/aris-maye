@@ -4,7 +4,7 @@
      * other name saves a separate outfit. Names are unique, so saving under a name that's taken
      * replaces that outfit. Once an outfit is saved or loaded, changes to it save automatically.
      */
-    import { Shirt, User, X } from 'lucide-svelte';
+    import { Shirt, User, X } from '@lucide/svelte';
     import { untrack } from 'svelte';
     import { resolve } from '$app/paths';
     import { toast } from 'svelte-sonner';

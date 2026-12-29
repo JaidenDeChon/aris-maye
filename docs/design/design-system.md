@@ -7,14 +7,14 @@ The design standard for Django (the site formerly called Aris Maye and GE Skille
 
 ## 1. Summary and sources
 
-|               |                                                                                                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack         | SvelteKit 2 + Svelte 5, Tailwind CSS **3.4**, shadcn-svelte (Tailwind 3 registry, `tw3.shadcn-svelte.com`) on bits-ui 1.8, `tailwind-variants` for variants, `cn()` in `src/lib/utils.ts`, mode-watcher for dark mode |
-| Token sources | `src/app.css` (`:root` / `.dark` HSL channel variables, utilities), `tailwind.config.ts` (colour mapping, radius, keyframes), `components.json`                                                                       |
-| Code read     | 477 files under `src/`; counts below exclude `src/lib/components/ui/` unless stated                                                                                                                                   |
-| Figma         | Not read: the Figma connector isn't connected, and no Figma link was found in the repo or project notes. This standard is derived from the code.                                                                      |
-| Claude Design | "Aris Maye Share Preview" (2026-09-18): confirms the intended feel, gold title on a warm near-black, gold glow. Matches the code.                                                                                     |
-| Live site     | Not viewed for this pass.                                                                                                                                                                                             |
+|               |                                                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Stack         | SvelteKit 2 + Svelte 5, Tailwind CSS **4**, shadcn-svelte on bits-ui 2, `tailwind-variants` for variants, `cn()` in `src/lib/utils.ts`, mode-watcher for dark mode |
+| Token sources | `src/app.css` (`:root` / `.dark` HSL channel variables; `@theme inline` for the colour mapping, radius and keyframes; `@utility` classes), `components.json`       |
+| Code read     | 477 files under `src/`; counts below exclude `src/lib/components/ui/` unless stated                                                                                |
+| Figma         | Not read: the Figma connector isn't connected, and no Figma link was found in the repo or project notes. This standard is derived from the code.                   |
+| Claude Design | "Aris Maye Share Preview" (2026-09-18): confirms the intended feel, gold title on a warm near-black, gold glow. Matches the code.                                  |
+| Live site     | Not viewed for this pass.                                                                                                                                          |
 
 Out of scope: accessibility (covered by its own audit), the generated share images in `src/lib/server/og/` (fixed art with their own palette, see §3.5).
 
@@ -28,7 +28,7 @@ Out of scope: accessibility (covered by its own audit), the generated share imag
 
 ## 3. Color
 
-Format: HSL channel triplets (`H S% L%`) in `src/app.css`, mapped in `tailwind.config.ts` as `hsl(var(--x) / <alpha-value>)` so opacity modifiers work. Keep this format until a Tailwind 4 migration; don't mix in hex or oklch.
+Format: HSL channel triplets (`H S% L%`) in `src/app.css`, mapped in its `@theme inline` block as `--color-x: hsl(var(--x))`, which opacity modifiers work on. Keep this format; don't mix in hex or oklch.
 
 ### 3.1 Primitives
 
@@ -96,7 +96,7 @@ Neutral or zero values stay `text-foreground`; muted figures use `text-muted-for
 
 - Gold text is always `text-brand` (`hover:text-brand`, `group-hover:text-brand`). `text-primary` isn't used in feature code: yellow-400 text is about 1.5:1 on white. `bg-primary` / `border-primary` stay for fills and outlines, with `text-primary-foreground` on top.
 - No hex, `rgb()`, `hsl(<numbers>)` or raw palette classes (`text-emerald-500`, `bg-white`, `border-neutral-300`) in components or pages. `hsl(var(--token))` is fine where a class can't reach (SVG `fill`, canvas, ECharts).
-- A new colour role is added as a variable in both `:root` and `.dark`, mapped in `tailwind.config.ts` with `/ <alpha-value>`, and listed in §3.2.
+- A new colour role is added as a variable in both `:root` and `.dark`, mapped as `--color-<role>` in `@theme inline`, and listed in §3.2.
 - `dark:` colour patches mean a token is wrong; fix the token instead.
 
 ## 4. Typography
@@ -105,7 +105,7 @@ Neutral or zero values stay `text-foreground`; muted figures use `text-muted-for
 
 | Family              | Source                                                                                                                                                   | Use                                                          |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Sans (body)         | Tailwind's default system stack (`tailwind.config.ts` `fontFamily.sans`)                                                                                 | Everything that isn't a title                                |
+| Sans (body)         | Tailwind's default system stack (`--font-sans`)                                                                                                          | Everything that isn't a title                                |
 | RuneScape (display) | `static/fonts/runescape.woff2` (TTF fallback) via `@font-face` in `src/app.css`, preloaded in `src/app.html`, `font-display: swap`, fallback `monospace` | Titles only, through `.rs-font` / `.rs-font-with-shadow`     |
 | Inter               | `@fontsource/inter`                                                                                                                                      | Share images only (`src/lib/server/og`). Not loaded on pages |
 
@@ -113,21 +113,21 @@ Neutral or zero values stay `text-foreground`; muted figures use `text-muted-for
 
 ### 4.2 Roles
 
-| Role              | Element                                                 | Classes                                                                                                                                                         |
-| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Display           | Homepage hero `h1`                                      | `rs-font-with-shadow text-5xl md:text-6xl text-brand`                                                                                                           |
-| Page title        | `h1` via `<PageTitle>`                                  | `rs-font-with-shadow text-3xl md:text-4xl text-brand text-balance`                                                                                              |
-| Band title        | Homepage section `h2` via `<HomeBand>`                  | `rs-font-with-shadow text-2xl md:text-3xl text-brand`                                                                                                           |
-| Wordmark          | Header logo                                             | `rs-font-with-shadow text-lg min-[360px]:text-xl text-brand`                                                                                                    |
-| Section title     | Content `h2` (guides, FAQ, related links, my character) | `text-xl md:text-2xl font-semibold`                                                                                                                             |
-| Subsection title  | `h3` (item page panels, used-in)                        | `text-lg font-semibold leading-tight`                                                                                                                           |
-| Panel title       | `h2`–`h4` inside a panel or card                        | `text-sm font-semibold`                                                                                                                                         |
-| Lead              | One-line answer under a title                           | `max-w-prose text-base text-muted-foreground`                                                                                                                   |
-| Body              | Default UI text                                         | `text-sm`                                                                                                                                                       |
-| Meta              | Timestamps, hints, captions                             | `text-xs text-muted-foreground`                                                                                                                                 |
-| Micro             | Count pills, level tags, keyboard hints                 | `text-2xs font-medium` (token to add to `tailwind.config.ts`: `0.625rem / 1rem`), replacing `text-[10px]` / `text-[11px]` / `text-[0.65rem]` / `text-[0.55rem]` |
-| Stat value        | `<StatTile>` value                                      | `text-base sm:text-xl font-semibold tabular-nums`                                                                                                               |
-| Numbers in tables | GP, XP, quantities                                      | add `tabular-nums`                                                                                                                                              |
+| Role              | Element                                                 | Classes                                                                                                                                             |
+| ----------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Display           | Homepage hero `h1`                                      | `rs-font-with-shadow text-5xl md:text-6xl text-brand`                                                                                               |
+| Page title        | `h1` via `<PageTitle>`                                  | `rs-font-with-shadow text-3xl md:text-4xl text-brand text-balance`                                                                                  |
+| Band title        | Homepage section `h2` via `<HomeBand>`                  | `rs-font-with-shadow text-2xl md:text-3xl text-brand`                                                                                               |
+| Wordmark          | Header logo                                             | `rs-font-with-shadow text-lg min-[360px]:text-xl text-brand`                                                                                        |
+| Section title     | Content `h2` (guides, FAQ, related links, my character) | `text-xl md:text-2xl font-semibold`                                                                                                                 |
+| Subsection title  | `h3` (item page panels, used-in)                        | `text-lg font-semibold leading-tight`                                                                                                               |
+| Panel title       | `h2`–`h4` inside a panel or card                        | `text-sm font-semibold`                                                                                                                             |
+| Lead              | One-line answer under a title                           | `max-w-prose text-base text-muted-foreground`                                                                                                       |
+| Body              | Default UI text                                         | `text-sm`                                                                                                                                           |
+| Meta              | Timestamps, hints, captions                             | `text-xs text-muted-foreground`                                                                                                                     |
+| Micro             | Count pills, level tags, keyboard hints                 | `text-2xs font-medium` (token to add to `@theme`: `0.625rem / 1rem`), replacing `text-[10px]` / `text-[11px]` / `text-[0.65rem]` / `text-[0.55rem]` |
+| Stat value        | `<StatTile>` value                                      | `text-base sm:text-xl font-semibold tabular-nums`                                                                                                   |
+| Numbers in tables | GP, XP, quantities                                      | add `tabular-nums`                                                                                                                                  |
 
 Weights: `font-medium` (labels, links, buttons) and `font-semibold` (titles, emphasised figures). `font-bold`/`font-extrabold` snap to `font-semibold`. `font-normal` only to undo a parent weight.
 
@@ -147,7 +147,7 @@ Titles keep the shadow in both modes. Don't add `dark:rs-font`: it only re-sets 
 
 ### 6.1 Radius
 
-`--radius: 0.3rem` (4.8 px). The scale in `tailwind.config.ts`:
+`--radius: 0.3rem` (4.8 px). The scale in `src/app.css`'s `@theme inline`:
 
 | Class          | Value                                | Use                                                   |
 | -------------- | ------------------------------------ | ----------------------------------------------------- |
@@ -157,7 +157,7 @@ Titles keep the shadow in both modes. Don't add `dark:rs-font`: it only re-sets 
 | `rounded-xl`   | `calc(var(--radius) + 4px)` ≈ 8.8 px | Cards (`.custom-card`, `<Card.Root>`)                 |
 | `rounded-full` |                                      | Pills, avatars, count badges                          |
 
-`rounded` (no suffix) is mapped to the same value as `rounded-md` in `tailwind.config.ts` (D7), so it can't drift above it. Write `rounded-md` anyway.
+Don't use `rounded` (no suffix): on Tailwind 4 it reads `--radius` itself, which is `rounded-lg`'s size. Write `rounded-md`.
 
 ### 6.2 Elevation
 
@@ -203,7 +203,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 
 ## 8. Iconography
 
-- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). `lucide-svelte` is the legacy package and is being replaced (see audit). Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
+- **Library:** Lucide, through **`@lucide/svelte`** (the Svelte 5 package). It is the only Lucide package; the legacy `lucide-svelte` was removed. Brand logos only from `@icons-pack/svelte-simple-icons`. Game imagery (skills, items, spells, sprites) are PNGs from `static/`.
 - **Sizes:** `size-4` (16 px) default and inside buttons (the Button forces `[&_svg]:size-4`); `size-5` for header controls and stat tile icons; `size-7` for item-page panel icons. No `h-[18px] w-[18px]`.
 - **Colour:** icons inherit `currentColor`. The only filled icon is the favourite heart (`fill="hsl(var(--primary))"`).
 - **Pixel art:** sprites shown above their native size get `[image-rendering:pixelated]`.
@@ -211,7 +211,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 
 ## 9. Components
 
-### 9.1 Primitives (`src/lib/components/ui`, shadcn-svelte, Tailwind 3 registry)
+### 9.1 Primitives (`src/lib/components/ui`, shadcn-svelte)
 
 | Component                                                                                                                                                               | Variants / sizes allowed                                                                                                                                                                                                                                                                                                                                        | Notes                                                                                                                                                                           |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -221,7 +221,7 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 | Dialog                                                                                                                                                                  |                                                                                                                                                                                                                                                                                                                                                                 | Footer: `ghost` Cancel, then the action. `rounded-lg`                                                                                                                           |
 | Input, Label, Select, Switch, Tabs, ToggleGroup, Tooltip, Table, Skeleton, Avatar, Accordion, Breadcrumb, Command, DropdownMenu, Pagination, Separator, Sidebar, Sonner | upstream defaults                                                                                                                                                                                                                                                                                                                                               | Use these before building a control by hand                                                                                                                                     |
 | Not used: Alert, AlertDialog, Collapsible, Drawer, Form, Menubar, RadioGroup, ScrollArea                                                                                |                                                                                                                                                                                                                                                                                                                                                                 | Either adopt (AlertDialog for confirmations, Alert for callouts) or delete; see audit A16                                                                                       |
-| Missing                                                                                                                                                                 | Textarea, Checkbox                                                                                                                                                                                                                                                                                                                                              | Needed: raw `<textarea>` ×5, raw checkbox ×1. Add from the shadcn-svelte tw3 registry                                                                                           |
+| Missing                                                                                                                                                                 | Textarea, Checkbox                                                                                                                                                                                                                                                                                                                                              | Needed: raw `<textarea>` ×5, raw checkbox ×1. Add from the shadcn-svelte registry                                                                                               |
 
 ### 9.2 Composites (`src/lib/components/*`)
 
@@ -247,13 +247,13 @@ Rules: no ad-hoc `duration-*`/`ease-*` (none today, keep it that way); new loopi
 
 ## 10. Implementation rules
 
-- **Where tokens live:** colours in `src/app.css` `:root`/`.dark`, mapped in `tailwind.config.ts` `theme.extend.colors`; radius, keyframes, animations and font sizes in `tailwind.config.ts`; layout variables (`--content-max-width`, `--content-gutter`) in `src/app.css`.
-- **Adding a colour role:** variable in `:root` and `.dark` → map with `/ <alpha-value>` → add a row to §3.2.
+- **Where tokens live:** colours in `src/app.css` `:root`/`.dark`, mapped in its `@theme inline` block, which also holds radius, keyframes, animations and font sizes; layout variables (`--content-max-width`, `--content-gutter`) in `src/app.css`.
+- **Adding a colour role:** variable in `:root` and `.dark` → map as `--color-<role>` in `@theme inline` → add a row to §3.2.
 - **Adding a variant:** edit the component's `tv()` map in `components/ui/<name>`, note it in §9.1 as a local change. Never pass the same class pile to more than one call site.
 - **Composites** live outside `components/ui`, in the folder for their area (`global`, `guides`, `homepage`, `transmog`…).
 - **`cn()`** for conditional classes.
 - **Banned in feature code:** hex and numeric colour functions; raw palette classes; `text-primary` (use `text-brand`); `bg-white`/`text-black`; arbitrary sizes and colours (`text-[10px]`, `bg-[#…]`, `z-[…]`) without a comment saying why; `style=` for static values; raw `<button>`, `<input>`, `<select>`, `<textarea>`, hand-built dialogs or comboboxes where a primitive exists; a second icon library; `!important` (the only exception is the global `prefers-reduced-motion: reduce` reset in `src/app.css`, see §7).
-- **Allowed arbitrary values:** layout grids (`grid-cols-[minmax(0,1fr)_16rem]`), viewport-clamped heights for the 3D viewer, bits-ui CSS variables (`w-[--bits-…]`), `data-[state=…]` selectors.
+- **Allowed arbitrary values:** layout grids (`grid-cols-[minmax(0,1fr)_16rem]`), viewport-clamped heights for the 3D viewer, bits-ui CSS variables (`w-(--bits-…)`), `data-[state=…]` selectors.
 
 ## 11. Decisions and open questions
 

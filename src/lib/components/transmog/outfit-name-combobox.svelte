@@ -10,7 +10,7 @@
      * A text field for an outfit's name with a list to pick from: your characters, then the outfits
      * already saved. Anything typed that isn't in the list is a new name.
      */
-    import { Check, ChevronDown, Shirt, User } from 'lucide-svelte';
+    import { Check, ChevronDown, Shirt, User } from '@lucide/svelte';
 
     interface Props {
         value: string;
@@ -98,7 +98,7 @@
         {placeholder}
         {disabled}
         bind:value
-        class="flex h-10 w-full rounded-md border border-input bg-background py-2 pr-9 pl-3 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+        class="flex h-10 w-full rounded-md border border-input bg-background py-2 pr-9 pl-3 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
         oninput={() => show(true)}
         onclick={() => !open && show(false)}
         onkeydown={onKeyDown}

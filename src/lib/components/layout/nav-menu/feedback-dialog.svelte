@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { MessageSquareText } from 'lucide-svelte';
+    import { MessageSquareText } from '@lucide/svelte';
     import { toast } from 'svelte-sonner';
     import { dev } from '$app/env';
     import { page } from '$app/state';
@@ -165,7 +165,7 @@
                     maxlength={FEEDBACK_LIMITS.details}
                     disabled={submitting}
                     required
-                    class="flex min-h-32 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                    class="flex min-h-32 w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
                 ></textarea>
             </div>
 
@@ -183,7 +183,7 @@
             </div>
 
             <!-- Hidden from people; bots that fill in every field get turned away. -->
-            <label class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+            <label class="absolute left-[-9999px] h-px w-px overflow-hidden" aria-hidden="true">
                 Company
                 <input bind:value={honeypot} name="company" autocomplete="off" tabindex="-1" type="text" />
             </label>
