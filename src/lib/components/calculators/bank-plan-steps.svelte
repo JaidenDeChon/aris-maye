@@ -4,11 +4,12 @@
     import GuideTable from '#lib/components/guides/guide-table.svelte';
     import * as Select from '#lib/components/ui/select/index.ts';
     import * as Table from '#lib/components/ui/table/index.ts';
-    import { formatXp, sortSteps, type StepSort } from '#lib/helpers/bank-planner.ts';
+    import { COST_LIMITS } from '#lib/constants/bank-planner.ts';
+    import { costLimitLabel, formatXp, sortSteps, type StepSort } from '#lib/helpers/bank-planner.ts';
     import { formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankPlan, PlannerItem, PlanStep } from '#lib/models/bank-planner.ts';
 
-    /** What to make, step by step, with the skill filter and the sort order. */
+    /** What to make, step by step, with the skill and cost filters and the sort order. */
     interface BankPlanStepsProps {
         plan: BankPlan;
         items: Map<number, PlannerItem>;
@@ -17,16 +18,20 @@
         /** The one skill being planned for, or null for all of them. */
         skill: string | null;
         onSkillChange: (skill: string | null) => void;
+        /** The most gp to give up for each XP. */
+        costLimit: number;
+        onCostLimitChange: (costLimit: number) => void;
         /** Why there are no steps, when there are none. */
         empty: string;
     }
 
-    const { plan, items, skills, skill, onSkillChange, empty }: BankPlanStepsProps = $props();
+    const { plan, items, skills, skill, onSkillChange, costLimit, onCostLimitChange, empty }: BankPlanStepsProps =
+        $props();
 
     // Select needs a string for every choice, so "every skill" gets one of its own.
     const ALL_SKILLS = 'all';
     const SORTS: { value: StepSort; label: string }[] = [
-        { value: 'order', label: 'Order to make them' },
+        { value: 'order', label: 'Making order' },
         { value: 'xp', label: 'Most XP' },
         { value: 'gp', label: 'Best for gp' },
     ];
@@ -35,6 +40,12 @@
     const steps = $derived(sortSteps(plan.steps, sort));
     const sortLabel = $derived(SORTS.find((option) => option.value === sort)?.label);
     const filterLabel = $derived(skill === null ? 'All skills' : skillLabel(skill));
+
+    const blurb = $derived.by(() => {
+        const mix = skill === null ? 'the most XP' : `the most ${skillLabel(skill)} XP`;
+        const limit = costLimit === Infinity ? '' : `, at up to ${costLimit} gp per XP`;
+        return `The mix that gets ${mix} out of your supplies${limit}.`;
+    });
 
     const nameOf = (id: number) => items.get(id)?.name ?? 'Unknown item';
 
@@ -45,15 +56,10 @@
     }
 </script>
 
-<GuideSection
-    title="What to make"
-    blurb={skill === null
-        ? 'The mix that gets the most XP out of your supplies, counting every skill.'
-        : `The mix that gets the most ${skillLabel(skill)} XP out of your supplies.`}
->
+<GuideSection title="What to make" {blurb}>
     {#snippet actions()}
-        <div class="grid w-full grid-cols-2 gap-2 sm:ml-auto sm:flex sm:w-auto">
-            <div class="min-w-0 sm:w-44">
+        <div class="ml-auto grid w-full max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+            <div class="col-span-2 min-w-0 sm:col-span-1">
                 <Select.Root
                     type="single"
                     value={skill ?? ALL_SKILLS}
@@ -68,7 +74,23 @@
                     </Select.Content>
                 </Select.Root>
             </div>
-            <div class="min-w-0 sm:w-48">
+            <div class="min-w-0">
+                <Select.Root
+                    type="single"
+                    value={String(costLimit)}
+                    onValueChange={(value) => onCostLimitChange(Number(value))}
+                >
+                    <Select.Trigger aria-label="Cost: {costLimitLabel(costLimit)}">
+                        {costLimitLabel(costLimit)}
+                    </Select.Trigger>
+                    <Select.Content>
+                        {#each COST_LIMITS as option (option)}
+                            <Select.Item value={String(option)}>{costLimitLabel(option)}</Select.Item>
+                        {/each}
+                    </Select.Content>
+                </Select.Root>
+            </div>
+            <div class="min-w-0">
                 <Select.Root type="single" value={sort} onValueChange={(value) => (sort = value as StepSort)}>
                     <Select.Trigger aria-label="Sort: {sortLabel}">{sortLabel}</Select.Trigger>
                     <Select.Content>

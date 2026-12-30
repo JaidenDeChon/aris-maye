@@ -11,7 +11,7 @@
     import GuideHeader from '#lib/components/guides/guide-header.svelte';
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
-    import { MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
+    import { DEFAULT_COST_LIMIT, MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
     import {
         canMake,
         formatXp,
@@ -84,10 +84,15 @@
     let chosenSkill = $state<string | null>(null);
     // A skill chosen for one bank may not be trainable with the next.
     const skill = $derived(chosenSkill !== null && skills.includes(chosenSkill) ? chosenSkill : null);
-    const plan = $derived(data ? planBank({ supplies, data, levels, skill }) : null);
+    let costLimit = $state<number>(DEFAULT_COST_LIMIT);
+    const plan = $derived(data ? planBank({ supplies, data, levels, skill, costLimit }) : null);
 
     const emptyPlan = $derived.by(() => {
-        const locked = data?.recipes.some((recipe) => recipe.xp.length > 0 && !canMake(recipe, levels));
+        if (!data || plan?.steps.length) return '';
+        if (planBank({ supplies, data, levels, skill }).steps.length) {
+            return `Everything these supplies make costs more than ${costLimit} gp per XP. Raise the limit to see it.`;
+        }
+        const locked = data.recipes.some((recipe) => recipe.xp.length > 0 && !canMake(recipe, levels));
         return locked
             ? `${character?.name} doesn't have the levels, or enough of each supply, to make anything for XP yet.`
             : "These supplies don't make anything that gives XP on their own. Add what they're usually combined with.";
@@ -174,10 +179,15 @@
             {skills}
             {skill}
             onSkillChange={(next) => (chosenSkill = next)}
+            {costLimit}
+            onCostLimitChange={(next) => (costLimit = next)}
             empty={emptyPlan}
         />
         {#if plan.steps.length && plan.unused.length}
-            <GuideSection title="Not used" blurb="Supplies this plan has no use for.">
+            <GuideSection
+                title="Not used"
+                blurb="Supplies that don't go with the rest, or that cost too much for the XP they'd give."
+            >
                 <ul role="list" class="flex flex-wrap gap-2 text-sm">
                     {#each plan.unused as { id, amount } (id)}
                         <li class="rounded-md border bg-muted/30 px-3 py-2">
@@ -198,6 +208,12 @@
             Each supply is only spent once. When several recipes want the same one, the plan shares it out for the most
             XP, and things made in one step can be used in the next.
         </li>
+        {#if costLimit !== Infinity}
+            <li>
+                XP that would cost more than {costLimit} gp each is left out, so the total can be lower than the most your
+                bank could give. You can change that limit above the steps.
+            </li>
+        {/if}
         <li>Your levels stay as they are now, with no boosts, even if the XP would level you up.</li>
         <li>You have the tools and any quests a recipe needs, and nothing burns or fails.</li>
         <li>Only making things counts. Burying bones, burning logs and casting on enemies aren't included.</li>

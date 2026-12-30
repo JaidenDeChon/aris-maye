@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import type { BankPlan, PlannerRecipe } from '#lib/models/bank-planner.ts';
 import {
+    costLimitLabel,
     inMakingOrder,
     isBankRecipes,
     planBank,
@@ -64,9 +65,10 @@ type PlanSketch = {
     values?: Partial<Record<ItemName, number | null>>;
     levels?: PlanRequest['levels'];
     skill?: string;
+    costLimit?: number;
 };
 
-function plan({ bank, recipes, values = {}, levels = {}, skill }: PlanSketch): BankPlan {
+function plan({ bank, recipes, values = {}, levels = {}, skill, costLimit }: PlanSketch): BankPlan {
     return planBank({
         supplies: new Map(Object.entries(bank).map(([name, amount]) => [ITEM[name as ItemName], amount])),
         data: {
@@ -75,6 +77,7 @@ function plan({ bank, recipes, values = {}, levels = {}, skill }: PlanSketch): B
         },
         levels,
         skill,
+        costLimit,
     });
 }
 
@@ -184,6 +187,58 @@ describe('planBank', () => {
         expect(result.gp).toBe(5 * 150 - 5 * 100 - 5 * 20);
     });
 
+    describe('with a cost limit', () => {
+        // Each dagger loses 1,000 gp for 37.5 XP, a little under 27 gp per XP.
+        const daggers = { bank: { bar: 4 }, recipes: [smithDagger], values: { bar: 1_000 } };
+
+        it('leaves out XP that costs more than the limit', () => {
+            expect(made(plan({ ...daggers, costLimit: 26 }))).toEqual({});
+            expect(made(plan({ ...daggers, costLimit: 27 }))).toEqual({ dagger: 4 });
+            expect(made(plan(daggers))).toEqual({ dagger: 4 });
+        });
+
+        it('takes less XP when the extra would cost too much', () => {
+            // A platebody gives 5 more XP than 5 daggers would, and costs 2,500 gp more.
+            const body = recipe({ makes: 'platebody', from: { bar: 5 }, xp: { smithing: 192.5 } });
+            const sketch = { bank: { bar: 5 }, recipes: [smithDagger, body], values: { bar: 1_000, dagger: 500 } };
+            expect(made(plan({ ...sketch, costLimit: 100 }))).toEqual({ dagger: 5 });
+            expect(made(plan({ ...sketch, costLimit: 600 }))).toEqual({ platebody: 1 });
+        });
+
+        it('judges a chain by what the whole of it costs', () => {
+            // The middle step alone loses 5,000 gp for 75 XP, but the bow earns it back.
+            const chain = {
+                bank: { log: 10, string: 10 },
+                recipes: [fletchBow, stringBow],
+                values: { log: 5_000, string: 1, bow: 5_500 },
+            };
+            expect(made(plan({ ...chain, costLimit: 10 }))).toEqual({ unstrung: 10, bow: 10 });
+            expect(made(plan({ ...chain, bank: { log: 10, string: 3 }, costLimit: 10 }))).toEqual({
+                unstrung: 3,
+                bow: 3,
+            });
+        });
+
+        it('keeps a costly last step that a profitable step before it pays for', () => {
+            const values = { herb: 1, vial: 1, unfinished: 9_000, secondary: 1 };
+            const result = plan({
+                bank: { herb: 7, vial: 7, secondary: 5 },
+                recipes: [mixHerb, brew],
+                values,
+                costLimit: 10,
+            });
+            expect(made(result)).toEqual({ unfinished: 5, potion: 5 });
+        });
+
+        it("takes back a costly step when there isn't enough for the one it feeds", () => {
+            const paste = recipe({ makes: 'unfinished', from: { herb: 1 }, xp: { herblore: 6 } });
+            const liquor = recipe({ makes: 'potion', from: { unfinished: 30 }, xp: { herblore: 190 } });
+            const sketch = { recipes: [paste, liquor], values: { herb: 100, potion: 3_000 }, costLimit: 10 };
+            expect(made(plan({ ...sketch, bank: { herb: 29 } }))).toEqual({});
+            expect(made(plan({ ...sketch, bank: { herb: 70 } }))).toEqual({ unfinished: 60, potion: 2 });
+        });
+    });
+
     it('says which supplies it used, left alone, and could not price', () => {
         const result = plan({
             bank: { log: 5, herb: 3 },
@@ -261,6 +316,11 @@ describe('plan helpers', () => {
 
     it('puts makers before users however they arrive', () => {
         expect(inMakingOrder([stringBow, fletchBow, smithDagger])).toEqual([fletchBow, stringBow, smithDagger]);
+    });
+
+    it('puts a cost limit in words', () => {
+        expect(costLimitLabel(1_000)).toBe('Max 1,000 gp/XP');
+        expect(costLimitLabel(Infinity)).toBe('Any cost');
     });
 
     it('lists the skills the player can train', () => {

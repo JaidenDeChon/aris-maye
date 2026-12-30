@@ -17,15 +17,14 @@ export type PlanRequest = {
     levels: Readonly<Record<string, number>>;
     /** Count XP in this skill only, or in every skill when null. */
     skill?: string | null;
+    /** The most gp to give up for each XP. Steps that cost more are left out. Any amount by default. */
+    costLimit?: number;
 };
 
 const LOWEST_LEVEL = 1;
 
 /** Lets 33.999999 goes count as 34, because the solver's answers carry small rounding errors. */
 const ROUNDING_ALLOWANCE = 1e-6;
-
-/** The gp score of a recipe that gives no XP, so it's only made when a later step needs it. */
-const NO_XP_PENALTY = -1;
 
 export function canMake(recipe: PlannerRecipe, levels: PlanRequest['levels']): boolean {
     return recipe.levels.every(({ skill, level }) => (levels[skill] ?? LOWEST_LEVEL) >= level);
@@ -75,26 +74,50 @@ export function inMakingOrder(recipes: PlannerRecipe[]): PlannerRecipe[] {
     return [...ordered];
 }
 
-/** How many times to make each recipe for the most XP, before rounding to whole goes. */
+/** What one go of a recipe is worth to the player. */
+type Score = {
+    /** The XP that counts towards the plan. */
+    xp: number;
+    gp: number;
+    /** What the plan makes the most of, most important first. */
+    goals: [number, number];
+    /** Whether it's worth doing for its own sake, and not only for a later step. */
+    worthwhile: boolean;
+};
+
+/**
+ * Scores one go. With no cost limit, XP comes first and gp settles ties. With one, each XP is worth
+ * that much gp, so a step has to give enough XP to cover what it costs.
+ */
+function scoreOf(xp: number, gp: number, costLimit: number): Score {
+    const goals: Score['goals'] = costLimit === Infinity ? [xp, gp] : [xp * costLimit + gp, xp];
+    return { xp, gp, goals, worthwhile: xp > 0 && goals[0] >= 0 };
+}
+
+const usedOf = ({ ingredients }: PlannerRecipe, id: number) =>
+    ingredients.find((ingredient) => ingredient.id === id)?.amount ?? 0;
+const madeOf = ({ makes, amount }: PlannerRecipe, id: number) => (makes === id ? amount : 0);
+
+/** How many times to make each recipe to reach the goals, before rounding to whole goes. */
 function bestAmounts(
     recipes: PlannerRecipe[],
     supplies: PlanRequest['supplies'],
-    xpOf: (recipe: PlannerRecipe) => number,
-    gpOf: (recipe: PlannerRecipe) => number,
+    scores: ReadonlyMap<PlannerRecipe, Score>,
 ): number[] {
+    const givesNoXp = (recipe: PlannerRecipe) => scores.get(recipe)!.xp === 0;
     const ingredientIds = [...new Set(recipes.flatMap(({ ingredients }) => ingredients.map(({ id }) => id)))];
+    const madeForNoXp = [...new Set(recipes.filter(givesNoXp).map(({ makes }) => makes))];
     return solveLinearProgram({
-        objectives: [
-            recipes.map(xpOf),
-            recipes.map((recipe) => (xpOf(recipe) > 0 ? gpOf(recipe) : Math.min(gpOf(recipe), NO_XP_PENALTY))),
+        objectives: [0, 1].map((goal) => recipes.map((recipe) => scores.get(recipe)!.goals[goal])),
+        usage: [
+            // No item can be used more than the bank and the plan provide.
+            ...ingredientIds.map((id) => recipes.map((recipe) => usedOf(recipe, id) - madeOf(recipe, id))),
+            // What a step makes for no XP can't be more than later steps use, however well it sells.
+            ...madeForNoXp.map((id) =>
+                recipes.map((recipe) => (givesNoXp(recipe) ? madeOf(recipe, id) : 0) - usedOf(recipe, id)),
+            ),
         ],
-        usage: ingredientIds.map((id) =>
-            recipes.map((recipe) => {
-                const used = recipe.ingredients.find((ingredient) => ingredient.id === id)?.amount ?? 0;
-                return used - (recipe.makes === id ? recipe.amount : 0);
-            }),
-        ),
-        limits: ingredientIds.map((id) => supplies.get(id) ?? 0),
+        limits: [...ingredientIds.map((id) => supplies.get(id) ?? 0), ...madeForNoXp.map(() => 0)],
     });
 }
 
@@ -119,6 +142,18 @@ class WorkingBank {
         this.left.set(recipe.makes, (this.left.get(recipe.makes) ?? 0) + recipe.amount * count);
         this.goes.set(recipe, (this.goes.get(recipe) ?? 0) + count);
         return count;
+    }
+
+    /** Takes back goes whose results nothing used, beyond the number that were meant to be kept. */
+    undoSpare(recipe: PlannerRecipe, keep: number): void {
+        const goes = this.goes.get(recipe) ?? 0;
+        const spare = (this.left.get(recipe.makes) ?? 0) - keep;
+        const count = Math.min(goes, Math.floor(spare / recipe.amount));
+        if (count <= 0) return;
+        for (const { id, amount } of recipe.ingredients) this.left.set(id, (this.left.get(id) ?? 0) + amount * count);
+        this.left.set(recipe.makes, (this.left.get(recipe.makes) ?? 0) - recipe.amount * count);
+        if (count === goes) this.goes.delete(recipe);
+        else this.goes.set(recipe, goes - count);
     }
 }
 
@@ -150,34 +185,54 @@ function totalBySkill(steps: PlanStep[]): SkillXp[] {
  * is wanted by the next. Adding up what each recipe could do alone would spend the same logs twice,
  * so the whole bank is planned at once. For every item, what the plan uses can't be more than what
  * the player has plus what the plan makes, and within that the solver finds the most XP. Where two
- * plans give the same XP, it takes the one that's better for the player's gp.
+ * plans give the same XP, it takes the one that's better for the player's gp. A cost limit leaves out
+ * XP that would cost more than that.
  */
-export function planBank({ supplies, data, levels, skill = null }: PlanRequest): BankPlan {
+export function planBank({ supplies, data, levels, skill = null, costLimit = Infinity }: PlanRequest): BankPlan {
     const values = new Map(data.items.map((item) => [item.id, item.value]));
     const valueOf = (id: number) => values.get(id) ?? 0;
-    const xpOf = (recipe: PlannerRecipe) => xpThatCounts(recipe, skill);
     const gpOf = (recipe: PlannerRecipe) =>
         recipe.amount * valueOf(recipe.makes) -
         recipe.ingredients.reduce((sum, { id, amount }) => sum + amount * valueOf(id), 0) -
         recipe.fee;
 
-    const mostXpFirst = data.recipes
-        .filter((recipe) => canMake(recipe, levels))
-        .sort((a, b) => xpOf(b) - xpOf(a) || gpOf(b) - gpOf(a));
-    const recipes = inMakingOrder(withoutLoops(mostXpFirst));
+    const makeable = data.recipes.filter((recipe) => canMake(recipe, levels));
+    const scores = new Map(
+        makeable.map((recipe) => [recipe, scoreOf(xpThatCounts(recipe, skill), gpOf(recipe), costLimit)]),
+    );
+    const score = (recipe: PlannerRecipe) => scores.get(recipe)!;
+    const bestFirst = withoutLoops(
+        makeable.sort((a, b) => {
+            const [first, second] = score(a).goals;
+            const [otherFirst, otherSecond] = score(b).goals;
+            return otherFirst - first || otherSecond - second;
+        }),
+    );
+    const recipes = inMakingOrder(bestFirst);
 
     const bank = new WorkingBank(supplies);
-    const amounts = bestAmounts(recipes, supplies, xpOf, gpOf);
+    const amounts = bestAmounts(recipes, supplies, scores);
     recipes.forEach((recipe, index) => bank.make(recipe, Math.floor(amounts[index] + ROUNDING_ALLOWANCE)));
 
-    // Rounding down can leave a few supplies over. Spend them on whatever still gives XP.
-    const givesXp = mostXpFirst.filter((recipe) => recipes.includes(recipe) && xpOf(recipe) > 0);
+    // Rounding down can leave a step feeding nothing, and a few supplies over. Take back the first,
+    // last steps first, then spend what's left on anything still worth doing.
+    const plannedToKeep = (id: number) =>
+        recipes.reduce(
+            (left, recipe, index) => left + amounts[index] * (madeOf(recipe, id) - usedOf(recipe, id)),
+            supplies.get(id) ?? 0,
+        );
+    for (const recipe of [...recipes].reverse()) {
+        if (score(recipe).worthwhile) continue;
+        bank.undoSpare(recipe, score(recipe).xp > 0 ? Math.ceil(plannedToKeep(recipe.makes) - ROUNDING_ALLOWANCE) : 0);
+    }
+    const worthwhile = bestFirst.filter((recipe) => score(recipe).worthwhile);
     let madeMore = true;
-    while (madeMore) madeMore = givesXp.some((recipe) => bank.make(recipe, Infinity) > 0);
+    while (madeMore) madeMore = worthwhile.some((recipe) => bank.make(recipe, Infinity) > 0);
 
-    const steps = inMakingOrder(
-        [...bank.goes.keys()].sort((a, b) => xpOf(b) * bank.goes.get(b)! - xpOf(a) * bank.goes.get(a)!),
-    ).map((recipe) => toStep(recipe, bank.goes.get(recipe)!, gpOf(recipe)));
+    const xpFrom = (recipe: PlannerRecipe) => score(recipe).xp * bank.goes.get(recipe)!;
+    const steps = inMakingOrder([...bank.goes.keys()].sort((a, b) => xpFrom(b) - xpFrom(a))).map((recipe) =>
+        toStep(recipe, bank.goes.get(recipe)!, gpOf(recipe)),
+    );
 
     const xp = totalBySkill(steps);
     const used = new Set(steps.flatMap((step) => step.uses.map(({ id }) => id)));
@@ -193,6 +248,11 @@ export function planBank({ supplies, data, levels, skill = null }: PlanRequest):
         ),
         unpriced: changed.filter((id) => (values.get(id) ?? null) === null),
     };
+}
+
+/** A cost limit in words: "Max 100 gp/XP". */
+export function costLimitLabel(costLimit: number): string {
+    return costLimit === Infinity ? 'Any cost' : `Max ${costLimit.toLocaleString('en-US')} gp/XP`;
 }
 
 /** The skills a bank could train at the player's levels, in name order. */
