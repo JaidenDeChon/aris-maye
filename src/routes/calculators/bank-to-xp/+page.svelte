@@ -12,6 +12,7 @@
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
     import { DEFAULT_COST_LIMIT, MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
+    import { FOUR_DOSE_POTIONS, MIXED_POTION_DOSES } from '#lib/constants/recipe-batches.ts';
     import {
         canMake,
         formatXp,
@@ -115,6 +116,14 @@
     });
 
     let editing = $state(false);
+
+    // "Try again" goes away as soon as it's pressed, so focus moves to the part of the page that
+    // stays while the plan loads. Otherwise a keyboard player would be sent back to the top.
+    let planArea = $state<HTMLElement>();
+    function retry() {
+        attempt++;
+        planArea?.focus();
+    }
 </script>
 
 <SeoHead seo={bankToXpSeo} />
@@ -129,7 +138,7 @@
 {#if !mounted}
     <BankPlanSkeleton />
 {:else if !character}
-    <div class="flex flex-col items-start gap-4 rounded-md border border-dashed p-6">
+    <div class="flex flex-col items-center gap-4 rounded-md border border-dashed p-6 text-center">
         {#if hasCharacters}
             <p class="text-sm text-muted-foreground">
                 Choose a character to plan with. Their levels and supplies decide what they can make.
@@ -158,46 +167,48 @@
         </Button>
     </div>
 
-    {#if !supplies.size}
-        <p class="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No supplies yet. Add what's in your bank, and the plan shows up here.
-        </p>
-    {:else if failed}
-        <div class="flex flex-col items-start gap-4 rounded-md border border-dashed p-6">
-            <p class="text-sm text-destructive" role="alert">Couldn't load recipes for your supplies.</p>
-            <Button variant="outline" onclick={() => attempt++}>Try again</Button>
-        </div>
-    {:else if !plan}
-        <BankPlanSkeleton />
-    {:else}
-        {#if plan.steps.length}
-            <BankPlanSummary {plan} supplyCount={supplies.size} {levels} {ironman} />
+    <div bind:this={planArea} role="group" aria-label="Your plan" tabindex="-1" class="flex min-w-0 flex-col gap-10">
+        {#if !supplies.size}
+            <p class="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                No supplies yet. Add what's in your bank, and the plan shows up here.
+            </p>
+        {:else if failed}
+            <div class="flex flex-col items-center gap-4 rounded-md border border-dashed p-6 text-center">
+                <p class="text-sm text-destructive" role="alert">Couldn't load recipes for your supplies.</p>
+                <Button variant="outline" onclick={retry}>Try again</Button>
+            </div>
+        {:else if !plan}
+            <BankPlanSkeleton />
+        {:else}
+            {#if plan.steps.length}
+                <BankPlanSummary {plan} supplyCount={supplies.size} {levels} {ironman} />
+            {/if}
+            <BankPlanSteps
+                {plan}
+                {items}
+                {skills}
+                {skill}
+                onSkillChange={(next) => (chosenSkill = next)}
+                {costLimit}
+                onCostLimitChange={(next) => (costLimit = next)}
+                empty={emptyPlan}
+            />
+            {#if plan.steps.length && plan.unused.length}
+                <GuideSection
+                    title="Not used"
+                    blurb="Supplies this plan can't use, or that cost too much for the XP they'd give."
+                >
+                    <ul role="list" class="flex flex-wrap gap-2 text-sm">
+                        {#each plan.unused as { id, amount } (id)}
+                            <li class="rounded-md border bg-muted/30 px-3 py-2">
+                                {amount.toLocaleString('en-US')} × {items.get(id)?.name ?? 'Unknown item'}
+                            </li>
+                        {/each}
+                    </ul>
+                </GuideSection>
+            {/if}
         {/if}
-        <BankPlanSteps
-            {plan}
-            {items}
-            {skills}
-            {skill}
-            onSkillChange={(next) => (chosenSkill = next)}
-            {costLimit}
-            onCostLimitChange={(next) => (costLimit = next)}
-            empty={emptyPlan}
-        />
-        {#if plan.steps.length && plan.unused.length}
-            <GuideSection
-                title="Not used"
-                blurb="Supplies this plan can't use, or that cost too much for the XP they'd give."
-            >
-                <ul role="list" class="flex flex-wrap gap-2 text-sm">
-                    {#each plan.unused as { id, amount } (id)}
-                        <li class="rounded-md border bg-muted/30 px-3 py-2">
-                            {amount.toLocaleString('en-US')} × {items.get(id)?.name ?? 'Unknown item'}
-                        </li>
-                    {/each}
-                </ul>
-            </GuideSection>
-        {/if}
-    {/if}
+    </div>
 
     <EditCharacterDialog character={editing ? character : null} startOn="supplies" onclose={() => (editing = false)} />
 {/if}
@@ -217,8 +228,8 @@
         <li>Your levels stay as they are now, with no boosts, even if the XP would level you up.</li>
         <li>You have the tools and any quests a recipe needs, and nothing burns or fails.</li>
         <li>
-            Mixing makes 3-dose potions, or 4-dose for antidote+ and antidote++. Lucky extra doses from an amulet of
-            chemistry aren't counted.
+            Mixing makes {MIXED_POTION_DOSES}-dose potions, or {FOUR_DOSE_POTIONS.doses}-dose for antidote+ and
+            antidote++. Lucky extra doses from an amulet of chemistry aren't counted.
         </li>
         <li>Only making things counts. Burying bones, burning logs and casting on enemies aren't included.</li>
         {#if ironman}

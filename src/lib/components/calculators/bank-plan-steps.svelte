@@ -6,7 +6,7 @@
     import * as Table from '#lib/components/ui/table/index.ts';
     import { COST_LIMITS } from '#lib/constants/bank-planner.ts';
     import { costLimitLabel, formatXp, sortSteps, type StepSort } from '#lib/helpers/bank-planner.ts';
-    import { formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { formatGpShort, gpTone, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankPlan, PlannerItem, PlanStep } from '#lib/models/bank-planner.ts';
 
     /** What to make, step by step, with the skill and cost filters and the sort order. */
@@ -35,6 +35,8 @@
         { value: 'xp', label: 'Most XP' },
         { value: 'gp', label: 'Best for gp' },
     ];
+
+    const GP_CLASSES = { positive: 'text-positive', negative: 'text-negative', neutral: '' };
 
     let sort = $state<StepSort>('order');
     const steps = $derived(sortSteps(plan.steps, sort));
@@ -131,9 +133,7 @@
                         <span class="text-muted-foreground">None</span>
                     {/each}
                 </Table.Cell>
-                <Table.Cell
-                    class="text-right tabular-nums {step.gp > 0 ? 'text-positive' : step.gp < 0 ? 'text-negative' : ''}"
-                >
+                <Table.Cell class="text-right tabular-nums {GP_CLASSES[gpTone(step.gp)]}">
                     {formatGpShort(step.gp, true)}
                 </Table.Cell>
                 <Table.Cell class="min-w-56 text-muted-foreground">{usesText(step)}</Table.Cell>

@@ -1,6 +1,6 @@
 <script lang="ts">
     import StatTile from '#lib/components/global/stat-tile.svelte';
-    import { formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { formatGpShort, gpTone, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import { formatXp } from '#lib/helpers/bank-planner.ts';
     import { levelForXp, xpForLevel } from '#lib/helpers/xp-table.ts';
     import type { BankPlan } from '#lib/models/bank-planner.ts';
@@ -39,7 +39,7 @@
             label={plan.gp < 0 ? 'Cost in gp' : 'Gain in gp'}
             value={formatGpShort(plan.gp, true)}
             hint={gpHint}
-            tone={plan.gp > 0 ? 'positive' : plan.gp < 0 ? 'negative' : 'neutral'}
+            tone={gpTone(plan.gp)}
         />
         <StatTile label="Supplies used" value="{plan.suppliesUsed} of {supplyCount}" hint="Used at least in part" />
     </div>
