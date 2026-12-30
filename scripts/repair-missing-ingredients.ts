@@ -166,20 +166,39 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], numbers:
     );
 
     /**
-     * The wiki's recipes for an item: those that make it, or else all on its page, which is where the
-     * other doses of a potion get theirs. As in the importer, one that takes the item itself makes a
-     * variant of it, and a tool that is the item itself doesn't count.
+     * The recipes as they'd be stored for an item. As in the importer, one that takes the item itself makes
+     * a variant of it, and a tool that is the item itself doesn't count.
      */
-    const recipesFor = (item: StoredItem): WantedRecipe[] => {
-        const own = [...new Set([item.id, ...namesOf(item)].flatMap((key) => recipesByOutput.get(key) ?? []))];
-        const page = deriveWikiPageIdentity(item).wikiPageTitle;
-        const found = own.length ? own : page ? (recipesByPage.get(nameKey(page)) ?? []) : [];
+    const asStoredFor = (item: StoredItem, found: WikiRecipe[]): WantedRecipe[] => {
         const isItself = ({ is }: WantedIngredient) => is(String(item._id));
-
-        return found
+        return [...new Set(found)]
             .map((recipe) => wantedRecipes.get(recipe)!)
             .filter(({ ingredients }) => !ingredients.some((wanted) => wanted.consumed && isItself(wanted)))
             .map(({ levels, ingredients }) => ({ levels, ingredients: ingredients.filter((it) => !isItself(it)) }));
+    };
+
+    /**
+     * Compares an item's recipes with those that make it, and any left with the others on its page, which
+     * is where the importer gets those of a potion's other doses.
+     */
+    const compare = (item: StoredItem, stored: GameItemCreationSpecs[]) => {
+        const making = [item.id, ...namesOf(item)].flatMap((key) => recipesByOutput.get(key) ?? []);
+        const first = findMissingIngredients(stored, asStoredFor(item, making));
+
+        const page = nameKey(deriveWikiPageIdentity(item).wikiPageTitle ?? item.name);
+        const onPage = (recipesByPage.get(page) ?? []).filter((recipe) => !making.includes(recipe));
+        const second = findMissingIngredients(
+            first.unknown.map((index) => stored[index]),
+            asStoredFor(item, onPage),
+        );
+        return {
+            incomplete: [
+                ...first.incomplete,
+                ...second.incomplete.map((it) => ({ ...it, recipeIndex: first.unknown[it.recipeIndex] })),
+            ],
+            unclear: [...first.unclear, ...second.unclear.map((index) => first.unknown[index])],
+            unknown: second.unknown,
+        };
     };
 
     const plan: RepairPlan = { incomplete: [], unclear: [], compared: 0, unmatched: 0 };
@@ -187,7 +206,7 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], numbers:
         const stored = item.creationSpecs ?? [];
         if (!stored.length) continue;
 
-        const { incomplete, unclear, unknown } = findMissingIngredients(stored, recipesFor(item));
+        const { incomplete, unclear, unknown } = compare(item, stored);
         plan.compared += stored.length;
         plan.unmatched += unknown.length;
         plan.unclear.push(...unclear.map((recipeIndex) => ({ item, recipeIndex })));

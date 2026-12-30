@@ -136,6 +136,15 @@ describe('planRepairs', () => {
         expect(missingFor('Prayer potion(4)')).toEqual([['Snape grass', 1, ids.grass]]);
     });
 
+    it("checks a recipe that isn't for the item it's stored on against the others on its page", () => {
+        const items = storedItems();
+        const poisoned = { ...items[0], _id: itemId(19486), id: 19486, name: 'Dragon javelin(p)', wiki_name: null };
+        const { incomplete } = planRepairs([...items, poisoned], WIKI_RECIPES, indexItemNumbers(WIKI_ITEMS));
+        expect(incomplete.find(({ item }) => item.id === 19486)?.missing).toMatchObject([
+            { name: 'Dragon javelin tips', amount: 15 },
+        ]);
+    });
+
     it('counts the recipes it could not compare', () => {
         expect(plan()).toMatchObject({ compared: 7, unmatched: 2, unclear: [] });
     });
