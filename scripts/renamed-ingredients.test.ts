@@ -98,4 +98,18 @@ describe.skipIf(!reachable)('importing a recipe with a renamed ingredient', () =
         const dust = await items().findOne({ _id: dustId });
         expect(dust?.creationSpecs[0].ingredients).toEqual([{ consumedDuringCreation: true, amount: 1, item: hornId }]);
     });
+
+    it("keeps the stored recipe when the wiki's item numbers can't be read", async () => {
+        const stored = [{ requiredSkills: [], experienceGranted: [], ingredients: [], treeMinSkills: { herblore: 3 } }];
+        await items().updateOne({ _id: dustId }, { $set: { creationSpecs: stored } });
+        globalThis.fetch = (async (input: RequestInfo | URL) =>
+            new URL(String(input)).searchParams.get('action') === 'bucket'
+                ? Response.json({ error: 'down' })
+                : stubWiki(input)) as typeof fetch;
+
+        // A fresh copy of the importer, since the first test's has already read the numbers.
+        const importer = (await import(`./populate-ingredients?fresh`)) as typeof import('./populate-ingredients');
+        await expect(importer.importCreationForItemTitle('Goat horn dust')).rejects.toThrow('down');
+        expect((await items().findOne({ _id: dustId }))?.creationSpecs).toEqual(stored);
+    });
 });

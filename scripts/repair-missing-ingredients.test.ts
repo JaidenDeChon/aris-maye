@@ -266,7 +266,7 @@ describe.skipIf(!reachable)('repairMissingIngredients', () => {
     it('touches nothing when the wiki is down', async () => {
         const before = await readAll();
         globalThis.fetch = (async () => new Response('', { status: 404 })) as unknown as typeof fetch;
-        expect(repair()).rejects.toThrow('404');
+        await expect(repair()).rejects.toThrow('404');
         expect(await readAll()).toEqual(before);
     });
 });

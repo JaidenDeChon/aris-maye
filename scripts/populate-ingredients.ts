@@ -427,6 +427,10 @@ async function findItemByDisplayName(name: string): Promise<OsrsboxItemDocument 
  *
  * That's what a rename looks like: the wiki has the new name, our data the old one, and the number is
  * the same in both.
+ *
+ * Throws when the wiki's item numbers can't be read. The item being imported then keeps the recipes it
+ * has and is reported as failed, and the run goes on: carrying on without the ingredient would store the
+ * very recipe this exists to prevent.
  * @param name - The ingredient as the wiki writes it.
  * @returns The item's `_id`, or null when we don't have it.
  */

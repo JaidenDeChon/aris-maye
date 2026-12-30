@@ -89,11 +89,11 @@ describe('fetchWikiItemNumbers', () => {
 
     it('stops when the wiki reports an error in a normal response', async () => {
         answerWith({ error: 'Field item_id not found in bucket infobox_item' });
-        expect(fetchWikiItemNumbers()).rejects.toThrow('Field item_id not found');
+        await expect(fetchWikiItemNumbers()).rejects.toThrow('Field item_id not found');
     });
 
     it('stops when the wiki sends nothing', async () => {
         answerWith({ bucket: [] });
-        expect(fetchWikiItemNumbers()).rejects.toThrow('returned no infobox_item data');
+        await expect(fetchWikiItemNumbers()).rejects.toThrow('returned no infobox_item data');
     });
 });

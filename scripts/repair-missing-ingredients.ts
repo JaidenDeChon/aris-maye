@@ -331,8 +331,10 @@ export async function repairMissingIngredients(
     { apply, backupDir, say = console.log }: RepairOptions,
 ): Promise<{ plan: RepairPlan; written: number }> {
     const collection = db.collection<StoredItem>('items');
-    // The wiki first: without it there's nothing to compare, and nothing has been touched yet.
-    const [numbers, recipes] = [await fetchWikiItemNumbers(), await fetchWikiRecipes()];
+    // The wiki first: without it there's nothing to compare, and nothing has been touched yet. One read
+    // after the other, so a wiki that's down isn't asked again once the first has failed.
+    const numbers = await fetchWikiItemNumbers();
+    const recipes = await fetchWikiRecipes();
     const items = await collection.find({}, { projection: ITEM_FIELDS }).sort({ id: 1 }).toArray();
     if (!items.length) throw new Error(`No items in ${db.databaseName}.`);
 
