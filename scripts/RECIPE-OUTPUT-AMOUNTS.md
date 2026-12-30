@@ -37,12 +37,23 @@ A full import stores the amounts as it goes. To add them to stored recipes witho
 else about them:
 
 ```sh
-bun run promote-db -- --outputs-only                    # report only, writes nothing
-bun run promote-db -- --outputs-only --apply            # fill in osrsbox-dev
-bun run promote-db -- --only=prod,prices --apply --promote   # copy osrsbox-dev to prod
+bun run promote-db -- --outputs-only                                # report only, writes nothing
+bun run promote-db -- --outputs-only --apply                        # fill in osrsbox-dev
+bun run promote-db -- --outputs-only --only=prod --apply --promote  # copy the amounts to prod
 ```
 
-The first two read the wiki page of every item that has a recipe, so expect each to take a while. It
-backs up every recipe first. If it stops partway, add `--resume-from=<id>` with the last id it logged.
+The first two read the wiki page of every item with a recipe that has no amount yet, so expect each to
+take a while. The report is optional: the second command backs up every recipe on `osrsbox-dev` before it
+writes. If it stops partway or can't read some pages, it exits with an error. Run it again and it only
+reads what is still missing.
 
-Recipes it can't match to one on the wiki are logged and go on counting as making one.
+The third backs up every recipe on prod, then copies the amounts across and touches nothing else, so prod
+keeps its own prices, item edits and cached pages. It doesn't read the wiki, and running it twice changes
+nothing the second time. Without `--outputs-only`, `--only=prod` runs `copy-osrsbox-db.ts` instead, which
+replaces every collection in prod with dev's.
+
+Each backup prints the `restore-creation-specs` command that puts it back. Restoring returns every recipe in
+the backup to how it was then, so it also undoes recipe edits made since.
+
+Recipes it can't match to one on the wiki are logged and go on counting as making one. The homepage and
+guides are cached for up to an hour, so they can show the old figures for that long.

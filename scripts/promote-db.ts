@@ -27,6 +27,7 @@
 //   bun run promote-db -- --apply --promote     # ...and push dev through to prod
 //   bun run promote-db -- --apply --versioned-only
 //   bun run promote-db -- --apply --outputs-only # only record how many items each recipe makes
+//   bun run promote-db -- --apply --outputs-only --only=prod --promote # ...and copy just those to prod
 //   bun run promote-db -- --only=prod,prices --apply --promote
 //   bun run promote-db -- --verify-only
 //
@@ -39,16 +40,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
+import { copyOutputAmounts } from './copy-output-amounts';
 
 // The driver's own bson: a separate `bson` install can be another major, and bson refuses to
 // serialise values made by a different major (BSONVersionError).
 const { EJSON } = mongoose.mongo.BSON;
 
+/** How many item names to print before the rest are only counted. */
+const MAX_NAMES_LOGGED = 20;
+
 const PHASES = ['backup', 'rescrape', 'stores', 'cycles', 'tree-skills', 'prod', 'prices'] as const;
 type Phase = (typeof PHASES)[number];
 
-/** The phases `--outputs-only` needs. It changes no recipe, so nothing worked out from recipes is stale. */
-const OUTPUTS_ONLY_PHASES: readonly Phase[] = ['backup', 'rescrape', 'prod', 'prices'];
+/**
+ * The phases `--outputs-only` needs. It changes no recipe, so nothing worked out from recipes is stale, and its
+ * prod phase copies only the amounts, so prod keeps its own prices.
+ */
+const OUTPUTS_ONLY_PHASES: readonly Phase[] = ['backup', 'rescrape', 'prod'];
 
 const args = process.argv.slice(2);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -292,6 +300,31 @@ async function backup(dbName: string): Promise<{ file: string; documents: number
     return { file, documents };
 }
 
+/** Dumps a database's recipes, and logs where the dump is and how to put it back. */
+async function backUpRecipes(dbName: string): Promise<void> {
+    const { file, documents } = await backup(dbName);
+    say(`dumped ${documents} documents to ${file}`);
+    say(`restore with: bun run restore-creation-specs -- --db=${dbName} --file=${file} --apply`);
+}
+
+/** Copies how many items each recipe makes from the rebuild DB to prod, after backing up prod's recipes. */
+async function promoteOutputAmounts(): Promise<void> {
+    if (!(await verify(rebuildDb)).withOutputs) {
+        throw new Error(`${rebuildDb} has no output amounts to copy. Run --outputs-only --apply first.`);
+    }
+    if (apply) await backUpRecipes(prodDb);
+
+    const { changed, unchanged, unknown } = await withDb(rebuildDb, (source) =>
+        withDb(prodDb, (target) => copyOutputAmounts(source, target, !apply)),
+    );
+    say(`${apply ? 'recorded' : 'would record'} output amounts on ${changed} items; ${unchanged} needed no change`);
+    if (unknown.length) {
+        const more = unknown.length - MAX_NAMES_LOGGED;
+        const names = unknown.slice(0, MAX_NAMES_LOGGED).join(', ');
+        say(`no amount for a recipe of ${unknown.length} items: ${names}${more > 0 ? ` and ${more} more` : ''}`);
+    }
+}
+
 function wanted(phase: Phase): boolean {
     if (skip.has(phase)) return false;
     if (outputsOnly && !OUTPUTS_ONLY_PHASES.includes(phase)) return false;
@@ -325,7 +358,11 @@ async function main() {
         say(`rebuild on ${rebuildDb} -> promote to ${prodDb}; master ${masterDb} is not touched`);
         say(apply ? 'apply: writes are ENABLED' : 'apply: off — this is a plan, nothing will be written');
         if (apply && !promote) say('promote: off — stopping after the rebuild, prod is untouched');
-        if (apply && promote) say(`promote: ON — ${prodDb} will be REPLACED`);
+        if (apply && promote) {
+            say(
+                `promote: ON — ${prodDb} will ${outputsOnly ? 'get the output amounts and nothing else' : 'be REPLACED'}`,
+            );
+        }
         say(`cycles: ${withCycles ? 'will write' : 'report only (pass --with-cycles to let it delete specs)'}`);
 
         const before = await verify(rebuildDb);
@@ -341,9 +378,7 @@ async function main() {
             if (!apply) {
                 say(`would dump ${before.withSpecs} creationSpecs documents from ${rebuildDb}`);
             } else {
-                const { file, documents } = await backup(rebuildDb);
-                say(`dumped ${documents} documents to ${file}`);
-                say(`restore with: bun run restore-creation-specs -- --db=${rebuildDb} --file=${file} --apply`);
+                await backUpRecipes(rebuildDb);
             }
         }
 
@@ -412,6 +447,7 @@ async function main() {
         if (wanted('prod')) {
             currentPhase = 'prod';
             if (!promote) say(`skipped — check the ${rebuildDb} deploy, then re-run with --promote`);
+            else if (outputsOnly) await promoteOutputAmounts();
             else if (!apply) say(`would copy ${rebuildDb} -> ${prodDb} (replaces every collection)`);
             else
                 await run('scripts/copy-osrsbox-db.ts', [], {
@@ -433,7 +469,13 @@ async function main() {
         currentPhase = 'done';
         if (promote && apply) report(`final (${prodDb})`, await verify(prodDb));
         say(apply ? 'complete.' : 'plan complete — nothing was written. Re-run with --apply.');
-        if (apply && !promote) say(`next: check the ${rebuildDb} deploy, then re-run with --apply --promote`);
+        if (apply && !promote) {
+            say(
+                outputsOnly
+                    ? `next: check the ${rebuildDb} deploy, then run --outputs-only --only=prod --apply --promote`
+                    : `next: check the ${rebuildDb} deploy, then re-run with --apply --promote`,
+            );
+        }
         if (apply && promote) {
             say(`${masterDb} is still on the old data. Sync it once you are happy with prod:`);
             say(
