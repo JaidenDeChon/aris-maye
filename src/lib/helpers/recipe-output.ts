@@ -12,10 +12,15 @@ import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 /** What a recipe counts as making when it was imported before amounts were stored. */
 const DEFAULT_OUTPUT_AMOUNT = 1;
 
+/** Whether a value can be stored as a recipe's amount: any number above zero. */
+export function isOutputAmount(value: unknown): value is number {
+    return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
 /** How many of its item one go at a recipe makes. */
 export function outputAmount(spec: Pick<GameItemCreationSpecs, 'outputAmount'> | null | undefined): number {
     const amount = spec?.outputAmount;
-    return typeof amount === 'number' && Number.isFinite(amount) && amount > 0 ? amount : DEFAULT_OUTPUT_AMOUNT;
+    return isOutputAmount(amount) ? amount : DEFAULT_OUTPUT_AMOUNT;
 }
 
 /**

@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'bun:test';
-import { describeOutput, outputAmount, parseDoses } from './recipe-output';
+import { describeOutput, isOutputAmount, outputAmount, parseDoses } from './recipe-output';
+
+describe('isOutputAmount', () => {
+    it('accepts any number above zero', () => {
+        for (const amount of [15, 1, 0.75]) expect(isOutputAmount(amount)).toBe(true);
+    });
+
+    it('rejects everything else', () => {
+        for (const amount of [0, -5, NaN, Infinity, '15', null, undefined]) {
+            expect(isOutputAmount(amount)).toBe(false);
+        }
+    });
+});
 
 describe('outputAmount', () => {
     it('reads the stored amount', () => {

@@ -8,6 +8,7 @@
     import { Label } from '#lib/components/ui/label/index.ts';
     import { Switch } from '#lib/components/ui/switch/index.ts';
     import { Separator } from '#lib/components/ui/separator/index.ts';
+    import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
     import type { Snippet } from 'svelte';
 
     const OSRS_WIKI_API = 'https://oldschool.runescape.wiki/api.php';
@@ -888,7 +889,10 @@
 
                 const hasContent = experienceGranted.length || requiredSkills.length || ingredients.length;
                 if (!hasContent) return null;
-                const outputAmount = toNumber(spec.outputAmount, `Spec ${specIndex + 1} makes`) ?? undefined;
+                const outputAmount = toNumber(spec.outputAmount, `Spec ${specIndex + 1} items per craft`) ?? undefined;
+                if (outputAmount !== undefined && !isOutputAmount(outputAmount)) {
+                    throw new Error(`"Spec ${specIndex + 1} items per craft" must be more than 0.`);
+                }
                 return { experienceGranted, requiredSkills, ingredients, outputAmount };
             })
             .filter(Boolean) as UploadPayload['creationSpecs'];
@@ -1534,7 +1538,7 @@
                                     </div>
 
                                     <div class="space-y-1 md:w-1/4">
-                                        <Label for="{uid}-output-amount" class="text-xs">Makes</Label>
+                                        <Label for="{uid}-output-amount" class="text-xs">Items per craft</Label>
                                         <Input
                                             id="{uid}-output-amount"
                                             type="number"
