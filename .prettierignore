@@ -10,3 +10,6 @@ bun.lockb
 
 # Vendored skill, kept byte for byte with upstream
 /.claude/skills/humanizer/
+
+# Same file in every repo that runs the audits (JaidenDeChon/PR-audits-and-workflows)
+/.github/workflows/claude-audits.yml
