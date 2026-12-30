@@ -41,11 +41,10 @@
     const sortLabel = $derived(SORTS.find((option) => option.value === sort)?.label);
     const filterLabel = $derived(skill === null ? 'All skills' : skillLabel(skill));
 
-    const blurb = $derived.by(() => {
-        const mix = skill === null ? 'the most XP' : `the most ${skillLabel(skill)} XP`;
-        const limit = costLimit === Infinity ? '' : `, at up to ${costLimit} gp per XP`;
-        return `The mix that gets ${mix} out of your supplies${limit}.`;
-    });
+    // Both are about as long as each other, so picking a cost never moves the dropdowns to another row.
+    const blurb = $derived(
+        `The mix that gets the most XP ${costLimit === Infinity ? 'out of your supplies' : 'within your cost limit'}.`,
+    );
 
     const nameOf = (id: number) => items.get(id)?.name ?? 'Unknown item';
 

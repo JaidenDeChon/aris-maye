@@ -186,7 +186,7 @@
         {#if plan.steps.length && plan.unused.length}
             <GuideSection
                 title="Not used"
-                blurb="Supplies that don't go with the rest, or that cost too much for the XP they'd give."
+                blurb="Supplies this plan can't use, or that cost too much for the XP they'd give."
             >
                 <ul role="list" class="flex flex-wrap gap-2 text-sm">
                     {#each plan.unused as { id, amount } (id)}
