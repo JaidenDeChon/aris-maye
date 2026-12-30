@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'bun:test';
 import type { BankPlan, PlannerRecipe } from '#lib/models/bank-planner.ts';
-import { inMakingOrder, planBank, sortSteps, trainableSkills, withoutLoops, type PlanRequest } from './bank-planner';
+import {
+    inMakingOrder,
+    isBankRecipes,
+    planBank,
+    sortSteps,
+    trainableSkills,
+    withoutLoops,
+    type PlanRequest,
+} from './bank-planner';
 
 /** Item ids are made up; only which recipe uses what matters. */
 const ITEM = {
@@ -272,5 +280,30 @@ describe('plan helpers', () => {
         expect(sortSteps(steps, 'xp').map((step) => step.recipe)).toEqual([smithDagger, fletchBow]);
         expect(sortSteps(steps, 'gp').map((step) => step.recipe)).toEqual([fletchBow, smithDagger]);
         expect(sortSteps(steps, 'order')).toBe(steps);
+    });
+});
+
+describe('isBankRecipes', () => {
+    const items = [
+        { id: ITEM.log, name: 'Logs', value: 100 },
+        { id: ITEM.bow, name: 'Bow', value: null },
+    ];
+    const recipes = [recipe({ makes: 'bow', from: { log: 1 }, xp: { fletching: 5 } })];
+
+    it('accepts what the server sends', () => {
+        expect(isBankRecipes({ items, recipes })).toBe(true);
+        expect(isBankRecipes({ items: [], recipes: [] })).toBe(true);
+    });
+
+    it.each([
+        ['nothing', null],
+        ['an error message', { message: 'Internal error' }],
+        ['a list', items],
+        ['no recipes', { items }],
+        ['an item with no name', { items: [{ id: ITEM.log, value: 1 }], recipes }],
+        ['a recipe with no ingredients', { items, recipes: [{ ...recipes[0], ingredients: undefined }] }],
+        ['an amount sent as text', { items, recipes: [{ ...recipes[0], amount: '1' }] }],
+    ])('rejects %s', (_, answer) => {
+        expect(isBankRecipes(answer)).toBe(false);
     });
 });

@@ -9,15 +9,6 @@ import type {
     SkillXp,
 } from '#lib/models/bank-planner.ts';
 
-/**
- * Works out what to make from a bank to get the most XP.
- *
- * Recipes compete: yew logs can become longbows or shortbows, and an unstrung bow made in one step
- * is wanted by the next. Adding up what each recipe could do alone would spend the same logs twice,
- * so the whole bank is planned at once. For every item, what the plan uses can't be more than what
- * the player has plus what the plan makes, and within that the solver finds the most XP. Where two
- * plans give the same XP, it takes the one that's better for the player's gp.
- */
 export type PlanRequest = {
     /** Quantity by item id. */
     supplies: ReadonlyMap<number, number>;
@@ -30,7 +21,7 @@ export type PlanRequest = {
 
 const LOWEST_LEVEL = 1;
 
-/** Lets 33.999999 goes, which is 34 after a rounding error, count as 34. */
+/** Lets 33.999999 goes count as 34, because the solver's answers carry small rounding errors. */
 const ROUNDING_ALLOWANCE = 1e-6;
 
 /** The gp score of a recipe that gives no XP, so it's only made when a later step needs it. */
@@ -152,7 +143,15 @@ function totalBySkill(steps: PlanStep[]): SkillXp[] {
     return Array.from(totals, ([skill, amount]) => ({ skill, amount })).sort((a, b) => b.amount - a.amount);
 }
 
-/** The plan that gets the most XP out of a bank. */
+/**
+ * Works out what to make from a bank to get the most XP.
+ *
+ * Recipes compete: yew logs can become longbows or shortbows, and an unstrung bow made in one step
+ * is wanted by the next. Adding up what each recipe could do alone would spend the same logs twice,
+ * so the whole bank is planned at once. For every item, what the plan uses can't be more than what
+ * the player has plus what the plan makes, and within that the solver finds the most XP. Where two
+ * plans give the same XP, it takes the one that's better for the player's gp.
+ */
 export function planBank({ supplies, data, levels, skill = null }: PlanRequest): BankPlan {
     const values = new Map(data.items.map((item) => [item.id, item.value]));
     const valueOf = (id: number) => values.get(id) ?? 0;
@@ -173,7 +172,8 @@ export function planBank({ supplies, data, levels, skill = null }: PlanRequest):
 
     // Rounding down can leave a few supplies over. Spend them on whatever still gives XP.
     const givesXp = mostXpFirst.filter((recipe) => recipes.includes(recipe) && xpOf(recipe) > 0);
-    while (givesXp.some((recipe) => bank.make(recipe, Infinity) > 0));
+    let madeMore = true;
+    while (madeMore) madeMore = givesXp.some((recipe) => bank.make(recipe, Infinity) > 0);
 
     const steps = inMakingOrder(
         [...bank.goes.keys()].sort((a, b) => xpOf(b) * bank.goes.get(b)! - xpOf(a) * bank.goes.get(a)!),
@@ -208,6 +208,34 @@ export function sortSteps(steps: PlanStep[], sort: StepSort): PlanStep[] {
     if (sort === 'order') return steps;
     const score = (step: PlanStep) => (sort === 'xp' ? step.totalXp : step.gp);
     return [...steps].sort((a, b) => score(b) - score(a));
+}
+
+type Fields<T> = Record<keyof T, unknown>;
+
+const isObject = (value: unknown): value is object => typeof value === 'object' && value !== null;
+const isListOf = (value: unknown, check: (entry: unknown) => boolean) => Array.isArray(value) && value.every(check);
+
+function isPlannerItem(value: unknown): value is PlannerItem {
+    if (!isObject(value)) return false;
+    const { id, name, value: worth } = value as Fields<PlannerItem>;
+    return typeof id === 'number' && typeof name === 'string' && (worth === null || typeof worth === 'number');
+}
+
+function isPlannerRecipe(value: unknown): value is PlannerRecipe {
+    if (!isObject(value)) return false;
+    const { key, makes, amount, fee, ingredients, levels, xp } = value as Fields<PlannerRecipe>;
+    return (
+        typeof key === 'string' &&
+        [makes, amount, fee].every((field) => typeof field === 'number') &&
+        [ingredients, levels, xp].every((field) => isListOf(field, isObject))
+    );
+}
+
+/** Whether an answer from the server is something `planBank` can work with. */
+export function isBankRecipes(value: unknown): value is BankRecipes {
+    if (!isObject(value)) return false;
+    const { items, recipes } = value as Fields<BankRecipes>;
+    return isListOf(items, isPlannerItem) && isListOf(recipes, isPlannerRecipe);
 }
 
 /** The planner's items by id, for putting names to a plan. */

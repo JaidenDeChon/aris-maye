@@ -1,5 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
+    import { resolve } from '$app/paths';
     import SeoHead from '#lib/components/global/seo-head.svelte';
     import BankPlanSkeleton from '#lib/components/calculators/bank-plan-skeleton.svelte';
     import BankPlanSteps from '#lib/components/calculators/bank-plan-steps.svelte';
@@ -11,7 +12,14 @@
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
     import { MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
-    import { canMake, formatXp, itemsById, planBank, trainableSkills } from '#lib/helpers/bank-planner.ts';
+    import {
+        canMake,
+        formatXp,
+        isBankRecipes,
+        itemsById,
+        planBank,
+        trainableSkills,
+    } from '#lib/helpers/bank-planner.ts';
     import { formatGpShort, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankRecipes } from '#lib/models/bank-planner.ts';
     import { bankToXpSeo } from '#lib/seo/calculator-seo.ts';
@@ -56,7 +64,9 @@
         fetch(`/api/bank-recipes?${requested}`, { signal: controller.signal })
             .then(async (response) => {
                 if (!response.ok) throw new Error(`Status ${response.status}`);
-                loaded = { query: requested, data: (await response.json()) as BankRecipes };
+                const recipes: unknown = await response.json();
+                if (!isBankRecipes(recipes)) throw new Error("The answer wasn't a list of recipes");
+                loaded = { query: requested, data: recipes };
             })
             .catch((error) => {
                 if (controller.signal.aborted) return;
@@ -119,7 +129,7 @@
             <p class="text-sm text-muted-foreground">
                 Choose a character to plan with. Their levels and supplies decide what they can make.
             </p>
-            <Button href="my-character">Choose a character</Button>
+            <Button href={resolve('my-character')}>Choose a character</Button>
         {:else}
             <p class="text-sm text-muted-foreground">
                 Add your character first, then the supplies in your bank. Your levels decide what you can make.
