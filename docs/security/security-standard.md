@@ -190,9 +190,10 @@ builds with `bun install --frozen-lockfile && bun run build` and a pinned `BUN_V
 (`package-lock.json`, `pnpm-lock.yaml`, `yarn.lock`, `deno.lock`) is committed. Change `BUN_VERSION`
 in the same PR as a lockfile written by a newer Bun.
 
-§8.2 `bun audit` runs before each release and in CI once CI exists. Critical and high advisories in
-packages that run on the server or in the browser (`@sveltejs/kit`, `devalue`, `mongoose`,
-`mongodb`, `vite` while it serves dev) are fixed within a week; build-only advisories within a month.
+§8.2 `bun audit` runs before each release, and in CI once the open advisories are worked through.
+Critical and high advisories in packages that run on the server or in the browser (`@sveltejs/kit`,
+`devalue`, `mongoose`, `mongodb`, `vite` while it serves dev) are fixed within a week; build-only
+advisories within a month.
 
 §8.3 New dependencies: check the name for typos of popular packages, maintenance and download
 counts, and install scripts. Prefer the platform (`fetch`, `crypto`) over a package.
@@ -204,10 +205,11 @@ counts, and install scripts. Prefer the platform (`fetch`, `crypto`) over a pack
 The repository is public. These are set in GitHub's settings by the owner:
 
 - §9.1 A ruleset on `main` that is **active** (the existing "Default" ruleset is disabled): require
-  a pull request, block force pushes and deletion, require status checks once CI exists.
+  a pull request, block force pushes and deletion, require CI's `verify` check
+  (`.github/workflows/ci.yml`) and `deploy/netlify`.
 - §9.2 Dependabot alerts and security updates on; secret scanning and push protection on (free for
   public repos); private vulnerability reporting on, so `SECURITY.md` has somewhere to point.
-- §9.3 Actions, once added: default `GITHUB_TOKEN` permissions read-only; workflows declare
+- §9.3 Actions: default `GITHUB_TOKEN` permissions read-only; workflows declare
   `permissions:` at the top; third-party actions pinned to a full commit SHA; no
   `pull_request_target` that checks out PR code; untrusted event text passed through `env:`, never
   interpolated into `run:`.
