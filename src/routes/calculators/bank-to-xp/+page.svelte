@@ -216,6 +216,10 @@
         {/if}
         <li>Your levels stay as they are now, with no boosts, even if the XP would level you up.</li>
         <li>You have the tools and any quests a recipe needs, and nothing burns or fails.</li>
+        <li>
+            Mixing makes 3-dose potions, or 4-dose for antidote+ and antidote++. Lucky extra doses from an amulet of
+            chemistry aren't counted.
+        </li>
         <li>Only making things counts. Burying bones, burning logs and casting on enemies aren't included.</li>
         {#if ironman}
             <li>

@@ -1,5 +1,5 @@
 import { geSaleAfterTax } from '#lib/constants/ge-tax.ts';
-import { RECIPE_BATCHES } from '#lib/constants/recipe-batches.ts';
+import { FOUR_DOSE_POTIONS, MIXED_POTION_DOSES, RECIPE_BATCHES } from '#lib/constants/recipe-batches.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
 import { isCurrencyItem, resolveIronmanUnitValue, type PricedItem } from '#lib/helpers/ingredient-price.ts';
 import { bestShopSale, type ShopBuyTerms } from '#lib/helpers/store-price.ts';
@@ -99,6 +99,34 @@ export function isMissingIngredient(spec: PlannerSpec, siblings: PlannerSpec[]):
     return gaps.size > 1;
 }
 
+/** Splits "Prayer potion(3)" into its name and 3, or null for an item that doesn't come in doses. */
+function parseDoses(name: string): { potion: string; doses: number } | null {
+    const match = name.match(/^(.+?) ?\((\d)\)$/);
+    return match && { potion: match[1], doses: Number(match[2]) };
+}
+
+/**
+ * Whether a potion recipe makes a different number of doses than this item has.
+ *
+ * Recipe data gives every dose of a potion the same recipe, so a plan would pick whichever sells
+ * for most and never the 3 doses that mixing really makes. Potions made from other potions, like
+ * super combats, keep the doses of what went in.
+ */
+export function isWrongDose(
+    doc: Pick<PlannerDoc, 'name'>,
+    spec: PlannerSpec,
+    nameOf: (ref: string) => string | undefined,
+): boolean {
+    const made = parseDoses(doc.name);
+    if (!made || !xpGranted(spec).some(({ skill }) => skill === 'herblore')) return false;
+
+    const poured = consumedIngredients(spec)
+        .map(({ item }) => parseDoses(nameOf(item) ?? '')?.doses)
+        .filter((doses) => doses !== undefined);
+    if (poured.length) return made.doses !== Math.max(...poured);
+    return made.doses !== (FOUR_DOSE_POTIONS.name.test(made.potion) ? FOUR_DOSE_POTIONS.doses : MIXED_POTION_DOSES);
+}
+
 function toRecipe(doc: PlannerDoc, spec: PlannerSpec, index: number, byRef: Map<string, PlannerDoc>) {
     let fee = 0;
     const amounts = new Map<number, number>();
@@ -131,10 +159,12 @@ function toRecipe(doc: PlannerDoc, spec: PlannerSpec, index: number, byRef: Map<
  */
 export function toBankRecipes(docs: PlannerDoc[], valuation: Valuation): BankRecipes {
     const byRef = new Map(docs.map((doc) => [String(doc._id), doc]));
+    const nameOf = (ref: string) => byRef.get(ref)?.name;
     const recipes = docs.flatMap((doc) => {
         const specs = doc.creationSpecs ?? [];
+        const isFaulty = (spec: PlannerSpec) => isMissingIngredient(spec, specs) || isWrongDose(doc, spec, nameOf);
         return specs
-            .map((spec, index) => (isMissingIngredient(spec, specs) ? null : toRecipe(doc, spec, index, byRef)))
+            .map((spec, index) => (isFaulty(spec) ? null : toRecipe(doc, spec, index, byRef)))
             .filter((recipe): recipe is PlannerRecipe => recipe !== null);
     });
     const items = docs.map((doc): PlannerItem => ({ id: doc.id, name: doc.name, value: saleValue(doc, valuation) }));

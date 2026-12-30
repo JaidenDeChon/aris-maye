@@ -40,3 +40,13 @@ export const RECIPE_BATCHES: readonly RecipeBatch[] = [
     { name: /^(?:\w+ )?cannonball$/i, amount: 4 },
     { name: /^\w+ tar$/, amount: 15 },
 ];
+
+/** How many doses a freshly mixed potion has. @see https://oldschool.runescape.wiki/w/Herblore */
+export const MIXED_POTION_DOSES = 3;
+
+/** The potions that come out with a fourth dose, because they start from coconut milk. */
+export const FOUR_DOSE_POTIONS = {
+    /** Matches Antidote+ and Antidote++. @see https://oldschool.runescape.wiki/w/Antidote++ */
+    name: /^Antidote\+/,
+    doses: 4,
+} as const;

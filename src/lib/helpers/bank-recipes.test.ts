@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test';
 import {
     isMissingIngredient,
+    isWrongDose,
     itemsMade,
     saleValue,
     toBankRecipes,
@@ -54,6 +55,31 @@ describe('itemsMade', () => {
         expect(itemsMade({ name: 'Knife' }, spec({ 'Iron bar': 1 }))).toBe(1);
         // Equal piles only mean a batch for something that stacks.
         expect(itemsMade({ name: 'Odd armour' }, spec({ Hide: 3, Thread: 3 }))).toBe(1);
+    });
+});
+
+describe('isWrongDose', () => {
+    const byName = (ref: string) => ref;
+    const mix = (...uses: string[]) => spec(Object.fromEntries(uses.map((name) => [name, 1])), { Herblore: 87.5 });
+
+    it.each([
+        ['Prayer potion(3)', mix('Ranarr potion (unf)', 'Snape grass')],
+        ['Antidote++(4)', mix('Antidote++ (unf)', 'Magic roots')],
+        ['Super combat potion(4)', mix('Super attack(4)', 'Super strength(4)', 'Super defence(4)', 'Torstol')],
+        ['Attack mix(2)', mix('Attack potion(2)', 'Roe')],
+        ['Ranarr potion (unf)', mix('Ranarr weed', 'Vial of water')],
+        ['Ring of dueling(8)', spec({ 'Emerald ring': 1 }, { Magic: 37 })],
+    ])('keeps %s', (name, recipe) => {
+        expect(isWrongDose({ name }, recipe, byName)).toBe(false);
+    });
+
+    it.each([
+        ['Prayer potion(4)', mix('Ranarr potion (unf)', 'Snape grass')],
+        ['Prayer potion(1)', mix('Ranarr potion (unf)', 'Snape grass')],
+        ['Antidote++(3)', mix('Antidote++ (unf)', 'Magic roots')],
+        ['Super combat potion(3)', mix('Super attack(4)', 'Super strength(4)', 'Super defence(4)', 'Torstol')],
+    ])('drops %s', (name, recipe) => {
+        expect(isWrongDose({ name }, recipe, byName)).toBe(true);
     });
 });
 
