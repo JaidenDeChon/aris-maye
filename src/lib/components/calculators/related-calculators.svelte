@@ -3,7 +3,10 @@
     import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
     import { skillIcon } from '#lib/helpers/homepage.ts';
 
-    /** Links to the other calculators, at the foot of each one. `current` is a skill slug or `ge-tax`. */
+    /**
+     * Links to the other calculators, at the foot of each one. `current` is a skill slug, `ge-tax` or
+     * `bank-to-xp`.
+     */
     const { current }: { current?: string } = $props();
 
     const skills = $derived(XP_GUIDE_SKILLS.filter((skill) => skill.slug !== current));
@@ -14,6 +17,11 @@
 <nav aria-labelledby="related-calculators" class="flex flex-col gap-3 border-t pt-6">
     <h2 id="related-calculators" class="text-lg font-semibold">More calculators</h2>
     <ul class="flex flex-wrap gap-2">
+        {#if current !== 'bank-to-xp'}
+            <li>
+                <a href={resolve('calculators/bank-to-xp')} class={linkClass}>Bank to XP</a>
+            </li>
+        {/if}
         {#each skills as skill (skill.slug)}
             <li>
                 <a href={resolve('/calculators/[skill=xpSkill]', { skill: skill.slug })} class={linkClass}>
