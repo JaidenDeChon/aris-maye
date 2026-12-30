@@ -73,6 +73,7 @@ const creationSpecsSchema = new Schema<GameItemCreationSpecs>(
         requiredSkills: { type: [creationRequiredSkillSchema], default: [] },
         ingredients: { type: [creationIngredientSchema], default: [] },
         treeMinSkills: { type: Schema.Types.Mixed, default: null },
+        outputAmount: { type: Number, min: 0, default: undefined },
     },
     { _id: false },
 );

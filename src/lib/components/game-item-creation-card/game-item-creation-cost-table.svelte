@@ -2,6 +2,8 @@
     import * as Table from '#lib/components/ui/table/index.ts';
     import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
     import { buildCostRows, totalCost, type CostRow, type CostRowKey } from '#lib/helpers/creation-cost-rows.ts';
+    import { formatAmount, formatGp } from '#lib/helpers/format-number.ts';
+    import { describeOutput, outputAmount } from '#lib/helpers/recipe-output.ts';
     import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
     import {
         bankItemsStore,
@@ -15,11 +17,14 @@
     interface GameItemCreationCostTableProps {
         gameItem: IOsrsboxItemWithMeta | null;
         creationSpec?: GameItemCreationSpecs | null;
-        /** Told the cost of what the reader has not ticked as owned, or null when it can't be priced. */
-        onTotalChange?: (total: number | null) => void;
+        /**
+         * Told what one item costs, counting only what the reader has not ticked as owned, or null when
+         * it can't be priced.
+         */
+        onItemCostChange?: (cost: number | null) => void;
     }
 
-    const { gameItem, creationSpec = null, onTotalChange }: GameItemCreationCostTableProps = $props();
+    const { gameItem, creationSpec = null, onItemCostChange }: GameItemCreationCostTableProps = $props();
     // One table per recipe tab is in the page at once, so the heading id has to be unique.
     const uid = $props.id();
     const headingId = `${uid}-heading`;
@@ -64,8 +69,13 @@
     const allChecked = $derived(costRows.every((row) => isOwned(row.key)));
     const selectedTotal = $derived(totalCost(costRows, isOwned));
 
+    // The table lists one go's ingredients, and one go can make more or less than one of the item.
+    const made = $derived(outputAmount(rootSpec));
+    const outputNote = $derived(describeOutput(gameItem?.name ?? '', made));
+    const itemCost = $derived(costRows.length && selectedTotal !== null ? selectedTotal / made : null);
+
     $effect(() => {
-        onTotalChange?.(costRows.length ? selectedTotal : null);
+        onItemCostChange?.(itemCost);
     });
 
     function toggleRow(key: CostRowKey) {
@@ -92,21 +102,14 @@
     function rowLabel(row: CostRow): string {
         return row.item?.name ?? 'Unknown item';
     }
-
-    function formatNumber(value: number | null | undefined) {
-        if (value === null || value === undefined) return '—';
-        return Math.round(value).toLocaleString();
-    }
-
-    function formatGp(value: number | null | undefined) {
-        if (value === null || value === undefined) return '—';
-        return `${formatNumber(value)} gp`;
-    }
 </script>
 
 <section class="flex flex-col gap-2">
     <div>
         <h3 id={headingId} class="text-sm font-semibold">Ingredients and cost</h3>
+        {#if outputNote}
+            <p class="text-xs text-muted-foreground">{outputNote}</p>
+        {/if}
     </div>
 
     {#if !costRows.length}
@@ -200,7 +203,7 @@
                             </Table.Cell>
 
                             <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap"
-                                >{formatNumber(row.amount)}</Table.Cell
+                                >{formatAmount(row.amount)}</Table.Cell
                             >
 
                             <Table.Cell
@@ -209,7 +212,7 @@
                                 {#if row.unitPrice === null}
                                     <span class="text-muted-foreground">No price</span>
                                 {:else}
-                                    {formatGp(row.unitPrice)}
+                                    {formatGp(row.unitPrice)} gp
                                 {/if}
                             </Table.Cell>
                             <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap">
@@ -220,12 +223,12 @@
                                 {:else if row.totalPrice === null}
                                     <span class="text-muted-foreground">—</span>
                                 {:else}
-                                    {formatGp(row.totalPrice)}
+                                    {formatGp(row.totalPrice)} gp
                                 {/if}
                                 <!-- Phones have no room for the "Each" column, so the unit price rides
                                      under the cost instead. -->
                                 <span class="block whitespace-normal text-xs text-muted-foreground sm:hidden">
-                                    {row.unitPrice === null ? 'No price' : `${formatGp(row.unitPrice)} each`}
+                                    {row.unitPrice === null ? 'No price' : `${formatGp(row.unitPrice)} gp each`}
                                 </span>
                             </Table.Cell>
                         </Table.Row>
@@ -238,9 +241,20 @@
                         <Table.Cell />
 
                         <Table.Cell class="px-2 sm:px-4 text-end font-semibold tabular-nums whitespace-nowrap">
-                            {selectedTotal === null ? 'Unknown' : formatGp(selectedTotal)}
+                            {selectedTotal === null ? 'Unknown' : `${formatGp(selectedTotal)} gp`}
                         </Table.Cell>
                     </Table.Row>
+                    {#if outputNote}
+                        <Table.Row>
+                            <Table.Cell colspan={2} class="px-2 sm:px-4 font-semibold">Cost per item</Table.Cell>
+                            <Table.Cell class="hidden sm:table-cell" />
+                            <Table.Cell />
+
+                            <Table.Cell class="px-2 sm:px-4 text-end font-semibold tabular-nums whitespace-nowrap">
+                                {itemCost === null ? 'Unknown' : `${formatGp(itemCost)} gp`}
+                            </Table.Cell>
+                        </Table.Row>
+                    {/if}
                 </Table.Footer>
             </Table.Root>
         </div>

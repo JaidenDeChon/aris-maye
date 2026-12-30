@@ -62,4 +62,11 @@ describe('buildProfitPipeline pricing seams', () => {
         expect(stageText(true)).toContain('storePrices');
         expect(stageText(false)).not.toContain('storePrices.buyPrice');
     });
+
+    // Costs are for one go at the recipe and prices are for one item, so a recipe that makes 15 arrows
+    // has to spread its cost before the two are compared, in both modes.
+    it.each([false, true])('spreads the cost over what the recipe makes (Ironman: %p)', (ironman) => {
+        expect(stageText(ironman)).toContain('{"$divide":[{"$sum":"$ingredientCostRows.total"},"$outputAmount"]}');
+        expect(stageText(ironman)).toContain('$primarySpec.outputAmount');
+    });
 });

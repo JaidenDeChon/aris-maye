@@ -19,6 +19,7 @@ type IncomingSpec = {
         item?: string | number;
         itemId?: string | number;
     }[];
+    outputAmount?: number;
 };
 
 type IncomingPayload = {
@@ -303,7 +304,8 @@ async function normalizeCreationSpecs(specs: IncomingSpec[]) {
         }
 
         if (experienceGranted.length || requiredSkills.length || ingredients.length) {
-            results.push({ experienceGranted, requiredSkills, ingredients });
+            const outputAmount = toNumber(spec.outputAmount, `creationSpecs[${i}].outputAmount`) ?? undefined;
+            results.push({ experienceGranted, requiredSkills, ingredients, outputAmount });
         }
     }
 

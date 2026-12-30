@@ -11,6 +11,7 @@
     import * as Table from '#lib/components/ui/table/index.ts';
     import { XP_GUIDE_SKILLS } from '#lib/constants/guides.ts';
     import { findSkillTreePage } from '#lib/constants/skill-tree-pages.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
     import { skillIcon } from '#lib/helpers/homepage.ts';
     import { buildCheapestXpSkillSeo } from '#lib/seo/guide-seo.ts';
 
@@ -48,7 +49,7 @@
                 <Table.Row>
                     <Table.Cell><GuideItemCell item={method.item} /></Table.Cell>
                     <Table.Cell class="text-right tabular-nums">{method.level}</Table.Cell>
-                    <Table.Cell class="text-right tabular-nums">{method.xp.toLocaleString('en-US')}</Table.Cell>
+                    <Table.Cell class="text-right tabular-nums">{formatAmount(method.xp)}</Table.Cell>
                     <Table.Cell class="text-right tabular-nums"><XpCostCell {method} /></Table.Cell>
                     <Table.Cell class="text-right font-semibold tabular-nums"><XpPerXpCell {method} /></Table.Cell>
                 </Table.Row>

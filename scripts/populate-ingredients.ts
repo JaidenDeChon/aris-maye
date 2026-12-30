@@ -16,6 +16,7 @@ import type {
 } from '../src/lib/models/osrsbox-db-item';
 import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/wiki-page-title';
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
+import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
 
 /**
@@ -425,6 +426,13 @@ type ImportOptions = {
      * touching a document.
      */
     dryRun?: boolean;
+    /**
+     * Only fill in how many items each stored recipe makes, for items that already have recipes.
+     *
+     * Recipes, ingredient links and tree skills stay as they are, so nothing repaired since the last
+     * full import is undone and no later step has to run again.
+     */
+    outputsOnly?: boolean;
 };
 
 /**
@@ -612,8 +620,19 @@ async function mapWikiMethodToCreationSpecs(
         }
     }
 
+    const outputAmount = resolveOutputAmount(
+        [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name)),
+        wikiMethod.products.map((product) => ({ name: product.item.name, quantity: product.quantity })),
+        experienceGranted.map((xp) => xp.skillName),
+    );
+
     return {
-        specs: { requiredSkills, experienceGranted, ingredients },
+        specs: {
+            requiredSkills,
+            experienceGranted,
+            ingredients,
+            ...(outputAmount === undefined ? {} : { outputAmount }),
+        },
         consumesOwner,
     };
 }
@@ -779,6 +798,11 @@ export async function importCreationForItemTitle(identifier: string, options: Im
         return;
     }
 
+    if (options.outputsOnly) {
+        await saveOutputAmounts(owner, creationSpecs, options);
+        return;
+    }
+
     const hadExistingSpecs = owner.creationSpecs?.length ?? 0;
 
     if (options.dryRun) {
@@ -805,6 +829,40 @@ export async function importCreationForItemTitle(identifier: string, options: Im
 }
 
 /**
+ * Fills in how many items each of an item's stored recipes makes, and changes nothing else.
+ * @param owner - The item being imported.
+ * @param scraped - The recipes just read from the wiki.
+ * @param options - Import options; `dryRun` reports instead of writing.
+ */
+async function saveOutputAmounts(
+    owner: OsrsboxItemDocument,
+    scraped: GameItemCreationSpecs[],
+    options: ImportOptions,
+): Promise<void> {
+    const amounts = matchOutputAmounts(owner.creationSpecs ?? [], scraped);
+    const known = amounts.flatMap((amount, index) =>
+        amount === undefined ? [] : [[`creationSpecs.${index}.outputAmount`, amount] as const],
+    );
+
+    if (known.length < amounts.length) {
+        logWithProgress(
+            'warn',
+            `⚠️ [creation-importer] Couldn't tell how many "${owner.name}" ${amounts.length - known.length} of its ${amounts.length} recipe(s) make; they'll count as making 1.`,
+        );
+    }
+    if (!known.length) return;
+
+    if (!options.dryRun) {
+        await OsrsboxItemModel.updateOne({ _id: owner._id }, { $set: Object.fromEntries(known) }).exec();
+        recordAtlasRequest();
+    }
+    logWithProgress(
+        'log',
+        `${options.dryRun ? '🔍' : '✅'} [creation-importer] "${owner.name}": ${options.dryRun ? 'would record' : 'recorded'} output amount(s) ${amounts.map((amount) => amount ?? 'unknown').join(', ')}.`,
+    );
+}
+
+/**
  * Drops creation specs from an item whose wiki page documents no recipe for its variant.
  *
  * Returning early instead would leave the sibling's recipe in place forever, because this
@@ -820,7 +878,7 @@ async function clearCreationSpecsForOtherVariant(
 ): Promise<void> {
     const existing = owner.creationSpecs?.length ?? 0;
 
-    if (!existing) return;
+    if (!existing || options.outputsOnly) return;
 
     if (options.dryRun) {
         logWithProgress(
@@ -875,6 +933,10 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
 
     if (options.versionedOnly) {
         baseFilter.wiki_version = { $ne: null };
+    }
+
+    if (options.outputsOnly) {
+        baseFilter['creationSpecs.0'] = { $exists: true };
     }
 
     if (options.nameContains) {
@@ -998,6 +1060,7 @@ async function main() {
     let skipExisting = false;
     let versionedOnly = false;
     let dryRun = false;
+    let outputsOnly = false;
     let resumeFromId: string | undefined;
     let nameContains: string | undefined;
     const positionalArgs: string[] = [];
@@ -1021,6 +1084,11 @@ async function main() {
 
         if (arg === '--dry-run') {
             dryRun = true;
+            continue;
+        }
+
+        if (arg === '--outputs-only') {
+            outputsOnly = true;
             continue;
         }
 
@@ -1070,6 +1138,11 @@ async function main() {
                 'log',
                 '[creation-importer] Will skip items that already have creation specs (--skip-existing).',
             );
+        } else if (outputsOnly) {
+            logWithProgress(
+                'log',
+                '[creation-importer] Only filling in how many items each stored recipe makes (--outputs-only).',
+            );
         } else {
             logWithProgress(
                 'log',
@@ -1101,10 +1174,17 @@ async function main() {
                 logWithProgress('log', '[creation-importer] Dry run: nothing will be written.');
             }
             logWithProgress('log', '[creation-importer] Running in batch mode over all items...');
-            await importCreationForAllItems({ skipExisting, resumeFromId, nameContains, versionedOnly, dryRun });
+            await importCreationForAllItems({
+                skipExisting,
+                resumeFromId,
+                nameContains,
+                versionedOnly,
+                dryRun,
+                outputsOnly,
+            });
         } else {
             logWithProgress('log', `[creation-importer] Importing creation specs for "${arg}"...`);
-            await importCreationForItemTitle(arg, { skipExisting, dryRun });
+            await importCreationForItemTitle(arg, { skipExisting, dryRun, outputsOnly });
         }
     } catch (err) {
         logWithProgress('error', '🚨 [creation-importer] Unhandled error:', err);

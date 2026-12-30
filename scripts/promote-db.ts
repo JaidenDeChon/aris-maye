@@ -26,6 +26,7 @@
 //   bun run promote-db -- --apply               # rebuild osrsbox-dev, stop before prod
 //   bun run promote-db -- --apply --promote     # ...and push dev through to prod
 //   bun run promote-db -- --apply --versioned-only
+//   bun run promote-db -- --apply --outputs-only # only record how many items each recipe makes
 //   bun run promote-db -- --only=prod,prices --apply --promote
 //   bun run promote-db -- --verify-only
 //
@@ -45,6 +46,9 @@ const { EJSON } = mongoose.mongo.BSON;
 
 const PHASES = ['backup', 'rescrape', 'stores', 'cycles', 'tree-skills', 'prod', 'prices'] as const;
 type Phase = (typeof PHASES)[number];
+
+/** The phases `--outputs-only` needs. It changes no recipe, so nothing worked out from recipes is stale. */
+const OUTPUTS_ONLY_PHASES: readonly Phase[] = ['backup', 'rescrape', 'prod', 'prices'];
 
 const args = process.argv.slice(2);
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -81,6 +85,7 @@ const promote = flag('promote');
 const withCycles = flag('with-cycles');
 const verifyOnly = flag('verify-only');
 const versionedOnly = flag('versioned-only');
+const outputsOnly = flag('outputs-only');
 const allowMaster = flag('allow-master');
 const resumeFrom = value('resume-from');
 const only = phaseList('only');
@@ -188,7 +193,13 @@ async function withDb<T>(dbName: string, fn: (db: mongoose.mongo.Db) => Promise<
     }
 }
 
-type Counts = { total: number; withSpecs: number; versionedMultiSpec: number; selfReferential: number };
+type Counts = {
+    total: number;
+    withSpecs: number;
+    withOutputs: number;
+    versionedMultiSpec: number;
+    selfReferential: number;
+};
 
 /**
  * Counts the defects this rebuild exists to remove, plus the totals used as a sanity floor.
@@ -198,9 +209,10 @@ type Counts = { total: number; withSpecs: number; versionedMultiSpec: number; se
 async function verify(dbName: string): Promise<Counts> {
     return withDb(dbName, async (db) => {
         const items = db.collection('items');
-        const [total, withSpecs, versionedMultiSpec, selfReferential] = await Promise.all([
+        const [total, withSpecs, withOutputs, versionedMultiSpec, selfReferential] = await Promise.all([
             items.countDocuments({}),
             items.countDocuments({ 'creationSpecs.0': { $exists: true } }),
+            items.countDocuments({ 'creationSpecs.outputAmount': { $exists: true } }),
             items.countDocuments({ wiki_version: { $ne: null }, 'creationSpecs.1': { $exists: true } }),
             items
                 .aggregate([
@@ -228,7 +240,7 @@ async function verify(dbName: string): Promise<Counts> {
                 .toArray()
                 .then((rows) => (rows[0]?.n as number) ?? 0),
         ]);
-        return { total, withSpecs, versionedMultiSpec, selfReferential };
+        return { total, withSpecs, withOutputs, versionedMultiSpec, selfReferential };
     });
 }
 
@@ -241,6 +253,7 @@ function report(label: string, counts: Counts): void {
     say(label);
     say(`  Items ............................... ${counts.total}`);
     say(`  With creation specs ................. ${counts.withSpecs}`);
+    say(`  With a known output amount .......... ${counts.withOutputs}`);
     say(`  Versioned items with >1 spec ........ ${counts.versionedMultiSpec}`);
     say(`  Items listing themselves ............ ${counts.selfReferential}`);
 }
@@ -281,6 +294,7 @@ async function backup(dbName: string): Promise<{ file: string; documents: number
 
 function wanted(phase: Phase): boolean {
     if (skip.has(phase)) return false;
+    if (outputsOnly && !OUTPUTS_ONLY_PHASES.includes(phase)) return false;
     if (only) return only.has(phase);
     return true;
 }
@@ -338,14 +352,17 @@ async function main() {
             const scrapeArgs = ['--all'];
             if (!apply) scrapeArgs.push('--dry-run');
             if (versionedOnly) scrapeArgs.push('--versioned-only');
+            if (outputsOnly) scrapeArgs.push('--outputs-only');
             if (resumeFrom) scrapeArgs.push(`--resume-from=${resumeFrom}`);
             say('this is the long one — the wiki is the bottleneck, expect hours for a full pass');
             await run('scripts/populate-ingredients.ts', scrapeArgs, { VITE_MONGO_DB_DB_NAME: rebuildDb });
 
             // The scrape writes fresh ingredient links, so canonical repair follows it.
-            await run('scripts/repair-ingredient-links.ts', apply ? [] : ['--dry-run'], {
-                VITE_MONGO_DB_DB_NAME: rebuildDb,
-            });
+            if (!outputsOnly) {
+                await run('scripts/repair-ingredient-links.ts', apply ? [] : ['--dry-run'], {
+                    VITE_MONGO_DB_DB_NAME: rebuildDb,
+                });
+            }
         }
 
         if (wanted('stores')) {

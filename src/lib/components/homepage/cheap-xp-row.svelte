@@ -1,6 +1,7 @@
 <script lang="ts">
     import HomeItemRow from './home-item-row.svelte';
     import { formatGpPerXp, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
     import type { HomepageCheapXp } from '#lib/models/homepage.ts';
 
     /**
@@ -17,7 +18,7 @@
     item={row.item}
     value={profitable ? `+${formatGpPerXp(earnedPerXp)}` : formatGpPerXp(row.gpPerXp)}
     tone={profitable ? 'positive' : 'neutral'}
-    detail={`${row.xp.toLocaleString('en-US')} xp each`}
+    detail={`${formatAmount(row.xp)} xp each`}
 >
     <span class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
         <span class="flex items-center gap-1">

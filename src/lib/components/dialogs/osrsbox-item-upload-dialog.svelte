@@ -16,6 +16,7 @@
         experienceGranted: { skillName: string; experienceAmount: string }[];
         requiredSkills: { skillName: string; skillLevel: string }[];
         ingredients: { consumedDuringCreation: boolean; amount: string; itemId: string }[];
+        outputAmount: string;
     };
 
     type OsrsboxItemForm = {
@@ -95,6 +96,7 @@
             experienceGranted: { skillName: string; experienceAmount: number }[];
             requiredSkills: { skillName: string; skillLevel: number }[];
             ingredients: { consumedDuringCreation: boolean; amount: number; itemId: string | number }[];
+            outputAmount?: number;
         }[];
         highPrice?: number | null;
         highTime?: number | null;
@@ -110,6 +112,7 @@
         experienceGranted: [],
         requiredSkills: [],
         ingredients: [],
+        outputAmount: '',
     });
 
     const initialForm: OsrsboxItemForm = {
@@ -205,7 +208,12 @@
                     return null;
                 }
 
-                return { experienceGranted, requiredSkills, ingredients };
+                return {
+                    experienceGranted,
+                    requiredSkills,
+                    ingredients,
+                    outputAmount: toStringField((spec as any)?.outputAmount),
+                };
             })
             .filter(Boolean) as CreationSpecForm[];
     }
@@ -302,6 +310,7 @@
             experienceGranted: spec.experienceGranted.map((row) => ({ ...row })),
             requiredSkills: spec.requiredSkills.map((row) => ({ ...row })),
             ingredients: spec.ingredients.map((row) => ({ ...row })),
+            outputAmount: spec.outputAmount,
         };
     }
 
@@ -878,7 +887,9 @@
                     .filter(Boolean) as UploadPayload['creationSpecs'][number]['ingredients'];
 
                 const hasContent = experienceGranted.length || requiredSkills.length || ingredients.length;
-                return hasContent ? { experienceGranted, requiredSkills, ingredients } : null;
+                if (!hasContent) return null;
+                const outputAmount = toNumber(spec.outputAmount, `Spec ${specIndex + 1} makes`) ?? undefined;
+                return { experienceGranted, requiredSkills, ingredients, outputAmount };
             })
             .filter(Boolean) as UploadPayload['creationSpecs'];
 
@@ -1520,6 +1531,19 @@
                                                 </div>
                                             {/each}
                                         </div>
+                                    </div>
+
+                                    <div class="space-y-1 md:w-1/4">
+                                        <Label for="{uid}-output-amount" class="text-xs">Makes</Label>
+                                        <Input
+                                            id="{uid}-output-amount"
+                                            type="number"
+                                            inputmode="decimal"
+                                            min="0"
+                                            step="any"
+                                            placeholder="1"
+                                            bind:value={currentSpec.outputAmount}
+                                        />
                                     </div>
                                 </div>
                             {/if}
