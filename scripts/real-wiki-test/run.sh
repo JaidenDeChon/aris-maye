@@ -11,6 +11,7 @@ echo "::group::Seed"; bun scripts/real-wiki-test/seed.ts; echo "::endgroup::"
 
 export BUN_OPTIONS="--preload=$PWD/scripts/real-wiki-test/preload.ts"
 step() { echo "@@STEP $(date -u +%T) $*"; "$@"; echo "@@DONE exit $?"; }
+step bun scripts/real-wiki-test/raw-recipes.ts
 step bun run repair-missing-ingredients -- --db=osrsbox-dev
 step bun run repair-missing-ingredients -- --db=osrsbox-dev --apply
 step bun run promote-db -- --outputs-only --apply
