@@ -11,16 +11,15 @@ import logUpdate from 'log-update';
 import type {
     GameItemCreationSpecs,
     GameItemCreationExperienceGranted,
-    GameItemCreationIngredient,
-    MissingIngredient,
     SkillLevelDesignation,
 } from '../src/lib/models/osrsbox-db-item';
+import { linkMaterials, type ResolvedIngredient } from './link-materials';
 import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/wiki-page-title';
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
 import { sortPageRecipes, type SortedRecipes } from '../src/lib/helpers/own-recipes';
 import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
-import { buildIngredientLookupCandidates, withoutSection } from '../src/lib/helpers/wiki-ingredient-names';
+import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
 import { fetchWikiItemNumbers, itemNumbersForName, pickByNumber, type WikiItemNumbers } from './osrs-wiki-bucket';
 
 /**
@@ -476,7 +475,7 @@ async function resolveItemIdForName(
     name: string,
     owner: OsrsboxItemDocument,
     cache: Map<string, mongoose.Types.ObjectId>,
-): Promise<{ itemId: mongoose.Types.ObjectId | null; ignored: boolean }> {
+): Promise<ResolvedIngredient> {
     const { candidates, ignore } = buildIngredientLookupCandidates(name);
     const rawKey = name.trim();
 
@@ -593,31 +592,12 @@ async function mapWikiMethodToCreationSpecs(
 ): Promise<MappedCreationMethod> {
     const { requiredSkills, experienceGranted } = extractSkillRequirements(wikiMethod.requirements);
 
-    const ingredients: GameItemCreationIngredient[] = [];
-    const missingIngredients: MissingIngredient[] = [];
-    let consumesOwner = false;
-
     // 1) Normal materials (consumed = true/false based on wiki data)
-    for (const m of wikiMethod.materials) {
-        const { itemId, ignored } = await resolveItemIdForName(m.item.name, owner, cache);
-        if (ignored) continue;
-        if (!itemId) {
-            // A recipe stored without it would look cheaper than it is.
-            if (m.consumed) missingIngredients.push({ name: withoutSection(m.item.name), amount: m.quantity });
-            continue;
-        }
-
-        if (itemId.equals(owner._id)) {
-            consumesOwner = true;
-            continue;
-        }
-
-        ingredients.push({
-            consumedDuringCreation: m.consumed,
-            amount: m.quantity,
-            item: itemId,
-        });
-    }
+    const { ingredients, missingIngredients, consumesOwner } = await linkMaterials(
+        wikiMethod.materials,
+        owner._id,
+        (name) => resolveItemIdForName(name, owner, cache),
+    );
 
     // 2) Tools from requirements (consumed = false)
     for (const r of wikiMethod.requirements) {
