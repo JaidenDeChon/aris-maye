@@ -4,6 +4,8 @@ import type { CheapestXpGuide, XpMethod } from '#lib/models/guides.ts';
 import {
     alchPerLimit,
     cheapestPerSkill,
+    compareCalculatorMethods,
+    keepMixedDoses,
     levelBand,
     median,
     netCostPerXp,
@@ -100,6 +102,7 @@ describe('cheapestPerSkill', () => {
         item: item(id, `Item ${id}`, { creationProfit: -gpPerXp * xp }),
         level,
         xp,
+        actionXp: xp,
         gpPerXp,
     });
 
@@ -108,6 +111,7 @@ describe('cheapestPerSkill', () => {
             item: item(id, `Item ${id}`, { creationProfit: profit }),
             level: 1,
             xp,
+            actionXp: xp,
             gpPerXp: 0,
         });
         const guide: CheapestXpGuide = {
@@ -141,5 +145,48 @@ describe('cheapestPerSkill', () => {
         expect(result).toHaveLength(1);
         expect(result[0].skill).toBe('herblore');
         expect(result[0].method.item.id).toBe(3);
+    });
+});
+
+describe('compareCalculatorMethods', () => {
+    it('ranks free methods by XP per action, so arrows made 15 at a time beat a bow worth less XP', () => {
+        const free = (name: string, xp: number, actionXp: number) => ({
+            id: 1,
+            name,
+            level: 1,
+            xp,
+            actionXp,
+            netCost: -1,
+            gpPerXp: 0,
+        });
+        const methods = [free('Shortbow', 10, 10), free('Rune arrow', 13.8, 207)];
+        expect(methods.sort(compareCalculatorMethods)[0].name).toBe('Rune arrow');
+    });
+});
+
+describe('keepMixedDoses', () => {
+    const row = (name: string, xp: number, actionXp: number, xpSkill = 'herblore') => ({ name, xpSkill, xp, actionXp });
+
+    it('lists a potion once, at the dose mixing it makes', () => {
+        const rows = [
+            row('Prayer potion(4)', 87.5 / 0.75, 87.5),
+            row('Prayer potion(3)', 87.5, 87.5),
+            row('Prayer potion(1)', 87.5 / 3, 87.5),
+        ];
+        expect(keepMixedDoses(rows).map(({ name }) => name)).toEqual(['Prayer potion(3)']);
+    });
+
+    it('keeps every dose when the mixed one is not listed', () => {
+        const rows = [row('Attack mix(1)', 4, 8), row('Prayer potion(3)', 87.5, 87.5)];
+        expect(keepMixedDoses(rows)).toEqual(rows);
+    });
+
+    it('leaves items made in batches, and charged jewellery, alone', () => {
+        const rows = [
+            row('Bronze arrow', 1.3, 19.5, 'fletching'),
+            row('Games necklace(8)', 17.5, 17.5, 'magic'),
+            row('Games necklace(1)', 17.5, 17.5, 'magic'),
+        ];
+        expect(keepMixedDoses(rows)).toEqual(rows);
     });
 });

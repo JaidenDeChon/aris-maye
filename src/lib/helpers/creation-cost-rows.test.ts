@@ -110,3 +110,25 @@ describe('buildCostRows', () => {
         expect(totalCost(rows)).toBeNull();
     });
 });
+
+describe('recipes that make several', () => {
+    const bar = item({ id: 2349, name: 'Bronze bar', highPrice: 150 });
+    const arrowtips = item({
+        id: 39,
+        name: 'Bronze arrowtips',
+        highPrice: 12,
+        creationSpecs: [{ ...recipe({ item: bar }), outputAmount: 15 }],
+    });
+    const headless = item({ id: 53, name: 'Headless arrow', highPrice: 10 });
+    const arrows = { ...recipe({ item: headless, amount: 15 }, { item: arrowtips, amount: 15 }), outputAmount: 15 };
+
+    it('lists what one go uses', () => {
+        expect(totalCost(buildCostRows(arrows))).toBe(15 * 10 + 15 * 12);
+    });
+
+    it('charges a made ingredient for only as much of its recipe as it takes', () => {
+        const rows = buildCostRows(arrows, { shouldMake: makes(39) });
+        expect(rows.find((row) => row.item.name === 'Bronze bar')?.amount).toBe(1);
+        expect(totalCost(rows)).toBe(15 * 10 + 150);
+    });
+});
