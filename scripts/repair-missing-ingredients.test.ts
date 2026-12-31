@@ -82,7 +82,7 @@ const wikiItem = (id: number, name: string): WikiItemRow => ({
     page_name: name,
     item_name: name,
     item_id: [String(id)],
-    default_version: '',
+    default_version: true,
 });
 const WIKI_ITEMS = [
     wikiItem(ids.horn, 'Goat horn'),
@@ -172,8 +172,11 @@ describe('planRepairs', () => {
     it("adds a wiki item's default version when its name covers several of ours", () => {
         const doses = [item(20913, 'Elder (-)(1)'), item(20916, 'Elder (-)(4)')];
         const overload = item(20988, 'Overload (-)(4)', [recipe([], 60, 'Herblore')]);
-        const wikiItems = doses.map(({ id }) => ({ ...wikiItem(id, 'Elder (-)'), default_version: undefined }));
-        wikiItems[1].default_version = '';
+        const wikiItems = doses.map(({ id, name }) => ({
+            ...wikiItem(id, name),
+            page_name: 'Elder (-)',
+            default_version: id === doses[1].id,
+        }));
 
         const { incomplete } = planRepairs(
             [...doses, overload],

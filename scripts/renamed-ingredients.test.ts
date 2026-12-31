@@ -29,8 +29,8 @@ const DUST_PAGE = `<div class="recipe-table"><table><caption>Materials</caption>
 </tbody></table></div>`;
 
 const WIKI_ITEMS = [
-    { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: '' },
-    { page_name: 'Brand new herb', item_name: 'Brand new herb', item_id: ['99999'], default_version: '' },
+    { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: true },
+    { page_name: 'Brand new herb', item_name: 'Brand new herb', item_id: ['99999'], default_version: true },
 ];
 
 const stubWiki = (async (input: RequestInfo | URL) => {

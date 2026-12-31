@@ -14,12 +14,12 @@ const ROWS_PER_REQUEST = 5000;
 
 type BucketResponse<Row> = { bucket?: Row[]; error?: unknown };
 
-/** An item infobox. Only the default version of a page with several has `default_version`. */
+/** An item infobox. A page with several versions has one for each, and marks the one it opens on. */
 export type WikiItemRow = {
     page_name: string;
     item_name?: string;
     item_id?: string[];
-    default_version?: string;
+    default_version: boolean;
 };
 
 /** A recipe table. `production_json` holds the table itself, `uses_tool` is `['']` when it needs none. */
@@ -78,8 +78,6 @@ const nameKey = (name: string) => name.trim().toLowerCase();
 /** The game's item numbers in a row. Interface-only items have ones like "interface8330", which aren't. */
 const gameNumbers = ({ item_id = [] }: WikiItemRow) => item_id.filter((id) => /^\d+$/.test(id)).map(Number);
 
-const isDefaultVersion = ({ default_version }: WikiItemRow) => default_version !== undefined;
-
 /**
  * Lists the item numbers behind each name.
  *
@@ -95,10 +93,10 @@ export function indexItemNumbers(rows: WikiItemRow[]): WikiItemNumbers {
         index.set(nameKey(name), [...(index.get(nameKey(name)) ?? []), ...numbers]);
     };
 
-    const defaultsFirst = [...rows.filter(isDefaultVersion), ...rows.filter((row) => !isDefaultVersion(row))];
+    const defaultsFirst = rows.toSorted((a, b) => Number(b.default_version) - Number(a.default_version));
     for (const row of defaultsFirst) {
         add(byItemName, row.item_name, gameNumbers(row));
-        if (isDefaultVersion(row)) add(byPageName, row.page_name, gameNumbers(row));
+        if (row.default_version) add(byPageName, row.page_name, gameNumbers(row));
     }
 
     return new Map([...byPageName, ...byItemName]);
