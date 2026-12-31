@@ -32,6 +32,7 @@ import {
     type SnapshotCache,
 } from '#lib/services/snapshot-cache.server.ts';
 import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
+import { UNUSED_SHOPS } from '#lib/helpers/store-price.ts';
 import type {
     HomepageAlchPick,
     HomepageAlmostUnlocked,
@@ -391,12 +392,11 @@ export async function computeShopSales(
     >([
         { $match: { 'storePrices.0': { $exists: true }, placeholder: false, noted: false, stacked: null } },
         { $unwind: '$storePrices' },
-        // "Unused shops" is a wiki category the scraper picked up, not somewhere a player can sell.
         {
             $match: {
                 'storePrices.currency': null,
                 'storePrices.firstPrice': { $gt: 0 },
-                'storePrices.shop': { $ne: 'Unused shops' },
+                'storePrices.shop': { $ne: UNUSED_SHOPS },
             },
         },
         { $set: { alchValue: alchAfterRuneExpr(natureRunePrice) } },

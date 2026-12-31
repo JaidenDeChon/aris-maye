@@ -27,6 +27,13 @@ export function formatGpShort(value: number | null | undefined, signed = false):
     return `${sign}${formatGp(abs)}`;
 }
 
+/** How to colour a gp figure that can go either way: a gain, a loss, or neither. */
+export function gpTone(gp: number): 'positive' | 'negative' | 'neutral' {
+    if (gp > 0) return 'positive';
+    if (gp < 0) return 'negative';
+    return 'neutral';
+}
+
 /** A ratio such as 0.384 as "38%", or "1,240%" for the odd outlier. */
 export function formatRoi(value: number | null | undefined): string {
     if (typeof value !== 'number' || !Number.isFinite(value)) return '—';

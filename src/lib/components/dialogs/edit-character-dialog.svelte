@@ -30,15 +30,19 @@
         /** The character being edited; the dialog is open while this is set. */
         character: ICharacterProfile | null;
         onclose: () => void;
+        /** The tab the dialog opens on. */
+        startOn?: Tab;
     }
 
-    const { character, onclose }: Props = $props();
+    type Tab = 'skills' | 'supplies';
+
+    const { character, onclose, startOn = 'skills' }: Props = $props();
 
     const characterStore = $derived(getStoreRoot());
     const characters = $derived(characterStore?.characters ?? []);
     const characterId = $derived(character?.id ?? null);
 
-    let tab = $state<'skills' | 'supplies'>('skills');
+    let tab = $state<Tab>('skills');
 
     // Skills
 
@@ -55,7 +59,7 @@
     let draft = $state<ICharacterProfile | null>(null);
     let importLoading = $state(false);
 
-    // A fresh copy each time the dialog opens for a character, on the skills tab.
+    // A fresh copy each time the dialog opens for a character, on the tab it was asked to start on.
     let draftFor: ICharacterProfile['id'] | null = null;
     $effect(() => {
         if (!character) {
@@ -65,7 +69,7 @@
         if (draftFor === character.id) return;
         draftFor = character.id;
         draft = createDraft(character);
-        tab = 'skills';
+        tab = startOn;
         searchQuery = '';
     });
 

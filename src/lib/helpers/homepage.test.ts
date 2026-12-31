@@ -4,6 +4,7 @@ import {
     formatGpPerXp,
     formatGpShort,
     formatRoi,
+    gpTone,
     pickSkillToTrain,
     skillIcon,
     skillLabel,
@@ -34,6 +35,14 @@ function item(id: number, creationProfit: number): HomepageItem {
 function entry(id: number, profit: number, ...shortfalls: [string, number, number][]): HomepageAlmostUnlocked {
     return { item: item(id, profit), shortfalls: shortfalls.map(([skill, need, have]) => ({ skill, need, have })) };
 }
+
+describe('gpTone', () => {
+    it('tells a gain from a loss, and leaves zero plain', () => {
+        expect(gpTone(1)).toBe('positive');
+        expect(gpTone(-1)).toBe('negative');
+        expect(gpTone(0)).toBe('neutral');
+    });
+});
 
 describe('formatGpShort', () => {
     it('shortens trillions, such as a day of GE trading', () => {
