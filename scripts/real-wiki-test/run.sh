@@ -12,12 +12,12 @@ echo "::group::Seed"; bun scripts/real-wiki-test/seed.ts; echo "::endgroup::"
 export BUN_OPTIONS="--preload=$PWD/scripts/real-wiki-test/preload.ts"
 step() { echo "@@STEP $(date -u +%T) $*"; "$@"; echo "@@DONE exit $?"; }
 step bun scripts/real-wiki-test/raw-recipes.ts
-step bun run repair-missing-ingredients -- --db=osrsbox-dev
 step bun run repair-missing-ingredients -- --db=osrsbox-dev --apply
-step bun run promote-db -- --outputs-only --apply
+for name in Overload javelin venom flail; do
+    step bun run --env-file .env scripts/populate-ingredients.ts --all --outputs-only --name-contains "$name"
+done
 step bun run repair-missing-ingredients -- --db=osrsbox-prod --apply
 step bun run promote-db -- --outputs-only --only=prod --apply --promote
 step bun run repair-missing-ingredients -- --db=osrsbox-dev --apply
 echo "@@REQUESTS $(sort "${TEST_CACHE:-/tmp/real-wiki-cache}/requests.log" | uniq -c | tr '\n' ' ')"
 step bun scripts/real-wiki-test/dump.ts
-step bun scripts/real-wiki-test/pages.ts
