@@ -629,6 +629,7 @@ async function mapWikiMethodToCreationSpecs(
         [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name)),
         wikiMethod.products.map((product) => ({ name: product.item.name, quantity: product.quantity })),
         experienceGranted.map((xp) => xp.skillName),
+        owner.wiki_version,
     );
 
     return {

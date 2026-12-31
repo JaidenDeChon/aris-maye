@@ -26,9 +26,15 @@ describe('resolveOutputAmount', () => {
         expect(doses('Prayer potion(1)')).toBe(3);
     });
 
+    it('knows a potion by its version when the recipe gives no Herblore XP', () => {
+        // The apothecary's Strength potion, for a fee.
+        const outputs = [{ name: 'Strength potion(4)', quantity: 1 }];
+        expect(resolveOutputAmount(['Strength potion(2)'], outputs, [], '2 dose')).toBe(2);
+    });
+
     it('does not pour charges from one piece of jewellery to another', () => {
         expect(
-            resolveOutputAmount(['Games necklace(1)'], [{ name: 'Games necklace(8)', quantity: 1 }], ['Magic']),
+            resolveOutputAmount(['Games necklace(1)'], [{ name: 'Games necklace(8)', quantity: 1 }], ['Magic'], '1'),
         ).toBe(1);
     });
 
