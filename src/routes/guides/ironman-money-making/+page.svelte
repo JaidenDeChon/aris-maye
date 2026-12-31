@@ -6,6 +6,7 @@
     import GuideTable from '#lib/components/guides/guide-table.svelte';
     import RelatedGuides from '#lib/components/guides/related-guides.svelte';
     import * as Table from '#lib/components/ui/table/index.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
     import { formatGpPerXp, formatGpShort, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import { ironmanSeo } from '#lib/seo/guide-seo.ts';
 
@@ -134,7 +135,7 @@
                     </span>
                 </Table.Cell>
                 <Table.Cell><GuideItemCell item={row.item} /></Table.Cell>
-                <Table.Cell class="text-right tabular-nums">{row.xp.toLocaleString('en-US')}</Table.Cell>
+                <Table.Cell class="text-right tabular-nums">{formatAmount(row.xp)}</Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums">
                     {#if row.gpPerXp === 0}
                         <span class="text-positive">Gains value</span>

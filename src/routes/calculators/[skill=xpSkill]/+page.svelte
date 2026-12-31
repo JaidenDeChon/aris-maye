@@ -13,6 +13,7 @@
     import { Label } from '#lib/components/ui/label/index.ts';
     import { Switch } from '#lib/components/ui/switch/index.ts';
     import * as Table from '#lib/components/ui/table/index.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
     import { formatGpPerXp, formatGpShort } from '#lib/helpers/homepage.ts';
     import {
         cheapestUsable,
@@ -205,7 +206,7 @@
                     {/if}
                     {method.level}
                 </Table.Cell>
-                <Table.Cell class="text-right tabular-nums">{method.xp.toLocaleString('en-US')}</Table.Cell>
+                <Table.Cell class="text-right tabular-nums">{formatAmount(method.xp)}</Table.Cell>
                 <Table.Cell class="text-right tabular-nums">{totals.count.toLocaleString('en-US')}</Table.Cell>
                 <Table.Cell class="text-right tabular-nums">
                     {#if totals.count === 0}

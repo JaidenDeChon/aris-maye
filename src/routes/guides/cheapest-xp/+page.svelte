@@ -9,6 +9,7 @@
     import XpCostCell from '#lib/components/guides/xp-cost-cell.svelte';
     import XpPerXpCell from '#lib/components/guides/xp-per-xp-cell.svelte';
     import * as Table from '#lib/components/ui/table/index.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
     import { cheapestPerSkill } from '#lib/helpers/guides.ts';
     import { skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import { cheapestXpSeo } from '#lib/seo/guide-seo.ts';
@@ -51,7 +52,7 @@
                 </Table.Cell>
                 <Table.Cell><GuideItemCell item={method.item} /></Table.Cell>
                 <Table.Cell class="text-right tabular-nums">{method.level}</Table.Cell>
-                <Table.Cell class="text-right tabular-nums">{method.xp.toLocaleString('en-US')}</Table.Cell>
+                <Table.Cell class="text-right tabular-nums">{formatAmount(method.xp)}</Table.Cell>
                 <Table.Cell class="text-right tabular-nums"><XpCostCell {method} /></Table.Cell>
                 <Table.Cell class="text-right font-semibold tabular-nums"><XpPerXpCell {method} /></Table.Cell>
             </Table.Row>

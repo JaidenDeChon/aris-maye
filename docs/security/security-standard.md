@@ -56,16 +56,16 @@ route with none of them is a Blocker.
 
 Current routes:
 
-| Route                                                                                                             | Method | Who may call it                        |
-| ----------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------- |
-| `/api/osrsbox-items`                                                                                              | GET    | Anyone                                 |
-| `/api/osrsbox-items`                                                                                              | POST   | Dev only (`vite dev`)                  |
-| `/api/homepage/refresh`                                                                                           | POST   | Shared secret `HOMEPAGE_REFRESH_TOKEN` |
-| `/api/feedback`                                                                                                   | POST   | Turnstile check                        |
-| `/api/homepage`, `/status`, `/almost-unlocked`, `/best-xp`, `/market-pulse`                                       | GET    | Anyone                                 |
-| `/api/game-item`, `/api/game-items`, `/api/search-items`, `/api/game-item-full-tree`, `/api/game-item-timeseries` | GET    | Anyone                                 |
-| `/icons/items/[id].png`, `/og/**`, `/sitemap*.xml`, `/robots.txt`                                                 | GET    | Anyone                                 |
-| Netlify function `update-item-prices`                                                                             | cron   | Netlify's scheduler only (`@hourly`)   |
+| Route                                                                                                                                  | Method | Who may call it                        |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------- |
+| `/api/osrsbox-items`                                                                                                                   | GET    | Anyone                                 |
+| `/api/osrsbox-items`                                                                                                                   | POST   | Dev only (`vite dev`)                  |
+| `/api/homepage/refresh`                                                                                                                | POST   | Shared secret `HOMEPAGE_REFRESH_TOKEN` |
+| `/api/feedback`                                                                                                                        | POST   | Turnstile check                        |
+| `/api/homepage`, `/status`, `/almost-unlocked`, `/best-xp`, `/market-pulse`                                                            | GET    | Anyone                                 |
+| `/api/game-item`, `/api/game-items`, `/api/search-items`, `/api/game-item-full-tree`, `/api/game-item-timeseries`, `/api/bank-recipes` | GET    | Anyone                                 |
+| `/icons/items/[id].png`, `/og/**`, `/sitemap*.xml`, `/robots.txt`                                                                      | GET    | Anyone                                 |
+| Netlify function `update-item-prices`                                                                                                  | cron   | Netlify's scheduler only (`@hourly`)   |
 
 Update this table in the same PR that adds or changes a route.
 

@@ -8,7 +8,9 @@
     import { Label } from '#lib/components/ui/label/index.ts';
     import { Switch } from '#lib/components/ui/switch/index.ts';
     import { Separator } from '#lib/components/ui/separator/index.ts';
+    import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
     import type { Snippet } from 'svelte';
+    import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 
     const OSRS_WIKI_API = 'https://oldschool.runescape.wiki/api.php';
 
@@ -16,6 +18,7 @@
         experienceGranted: { skillName: string; experienceAmount: string }[];
         requiredSkills: { skillName: string; skillLevel: string }[];
         ingredients: { consumedDuringCreation: boolean; amount: string; itemId: string }[];
+        outputAmount: string;
     };
 
     type OsrsboxItemForm = {
@@ -95,6 +98,7 @@
             experienceGranted: { skillName: string; experienceAmount: number }[];
             requiredSkills: { skillName: string; skillLevel: number }[];
             ingredients: { consumedDuringCreation: boolean; amount: number; itemId: string | number }[];
+            outputAmount?: number;
         }[];
         highPrice?: number | null;
         highTime?: number | null;
@@ -110,6 +114,7 @@
         experienceGranted: [],
         requiredSkills: [],
         ingredients: [],
+        outputAmount: '',
     });
 
     const initialForm: OsrsboxItemForm = {
@@ -172,9 +177,9 @@
         if (!Array.isArray(specs)) return [];
 
         return specs
-            .map((spec) => {
-                const experienceGranted = Array.isArray((spec as any)?.experienceGranted)
-                    ? (spec as any).experienceGranted
+            .map((spec: Partial<GameItemCreationSpecs> | null) => {
+                const experienceGranted = Array.isArray(spec?.experienceGranted)
+                    ? spec.experienceGranted
                           .map((row: any) => ({
                               skillName: row?.skillName ?? '',
                               experienceAmount: toStringField(row?.experienceAmount ?? ''),
@@ -182,8 +187,8 @@
                           .filter((row: any) => row.skillName || row.experienceAmount)
                     : [];
 
-                const requiredSkills = Array.isArray((spec as any)?.requiredSkills)
-                    ? (spec as any).requiredSkills
+                const requiredSkills = Array.isArray(spec?.requiredSkills)
+                    ? spec.requiredSkills
                           .map((row: any) => ({
                               skillName: row?.skillName ?? '',
                               skillLevel: toStringField(row?.skillLevel ?? ''),
@@ -191,8 +196,8 @@
                           .filter((row: any) => row.skillName || row.skillLevel)
                     : [];
 
-                const ingredients = Array.isArray((spec as any)?.ingredients)
-                    ? (spec as any).ingredients
+                const ingredients = Array.isArray(spec?.ingredients)
+                    ? spec.ingredients
                           .map((row: any) => ({
                               consumedDuringCreation: Boolean(row?.consumedDuringCreation),
                               amount: toStringField(row?.amount ?? ''),
@@ -205,7 +210,12 @@
                     return null;
                 }
 
-                return { experienceGranted, requiredSkills, ingredients };
+                return {
+                    experienceGranted,
+                    requiredSkills,
+                    ingredients,
+                    outputAmount: toStringField(spec?.outputAmount),
+                };
             })
             .filter(Boolean) as CreationSpecForm[];
     }
@@ -302,6 +312,7 @@
             experienceGranted: spec.experienceGranted.map((row) => ({ ...row })),
             requiredSkills: spec.requiredSkills.map((row) => ({ ...row })),
             ingredients: spec.ingredients.map((row) => ({ ...row })),
+            outputAmount: spec.outputAmount,
         };
     }
 
@@ -878,7 +889,12 @@
                     .filter(Boolean) as UploadPayload['creationSpecs'][number]['ingredients'];
 
                 const hasContent = experienceGranted.length || requiredSkills.length || ingredients.length;
-                return hasContent ? { experienceGranted, requiredSkills, ingredients } : null;
+                if (!hasContent) return null;
+                const outputAmount = toNumber(spec.outputAmount, `Spec ${specIndex + 1} items per craft`) ?? undefined;
+                if (outputAmount !== undefined && !isOutputAmount(outputAmount)) {
+                    throw new Error(`"Spec ${specIndex + 1} items per craft" must be more than 0.`);
+                }
+                return { experienceGranted, requiredSkills, ingredients, outputAmount };
             })
             .filter(Boolean) as UploadPayload['creationSpecs'];
 
@@ -1517,6 +1533,19 @@
                                                 </div>
                                             {/each}
                                         </div>
+                                    </div>
+
+                                    <div class="space-y-1 md:w-1/4">
+                                        <Label for="{uid}-output-amount" class="text-xs">Items per craft</Label>
+                                        <Input
+                                            id="{uid}-output-amount"
+                                            type="number"
+                                            inputmode="decimal"
+                                            min="0"
+                                            step="any"
+                                            placeholder="1"
+                                            bind:value={currentSpec.outputAmount}
+                                        />
                                     </div>
                                 </div>
                             {/if}
