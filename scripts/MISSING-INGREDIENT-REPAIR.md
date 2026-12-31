@@ -6,15 +6,23 @@ The importer looks ingredients up by name. When the game renames an item, the wi
 and our item data the old one, so the ingredient wasn't found. The importer left it out and stored the
 rest of the recipe, which then cost too little.
 
-17 stored recipes were found this way on 30 December 2026:
+A run on real wiki pages on 31 December 2026 found 35 items with such a recipe. Most of their
+ingredients are ones we have under an older or longer name:
 
-| Recipes                                    | Missing ingredient     | Its name in our data |
-| ------------------------------------------ | ---------------------- | -------------------- |
-| 8 javelins, bronze to dragon and amethyst  | Javelin tips           | Javelin tips, by now |
-| Extended anti-venom+, all 4 doses          | Araxyte venom sac      | Araxyte venom sack   |
-| Fish food, Guam in a box, Seaweed in a box | Empty fish food box    | An empty box         |
-| Goat horn dust                             | Goat horn              | Desert goat horn     |
-| Raw fishcake                               | Ground giant crab meat | Ground crab meat     |
+| Items                                                  | Missing ingredient       | Its name in our data     |
+| ------------------------------------------------------ | ------------------------ | ------------------------ |
+| 8 javelins, bronze to dragon and amethyst              | Javelin tips             | Javelin tips, by now     |
+| Extended anti-venom+, all 4 doses                      | Araxyte venom sac        | Araxyte venom sack       |
+| Fish food, Guam in a box, Seaweed in a box             | Empty fish food box      | An empty box             |
+| Goat horn dust                                         | Goat horn                | Desert goat horn         |
+| Raw fishcake                                           | Ground giant crab meat   | Ground crab meat         |
+| Burnt crab meat                                        | Giant crab meat          | Crab meat                |
+| Candle lantern, all 4 versions, made with a lit candle | Lit candle               | Lit candle, by now       |
+| Granite cannonball                                     | Steel cannonball         | Steel cannonball, by now |
+| Dragon key                                             | Its 4 pieces             | All named the same       |
+| Overload (-) and (+), all 4 doses                      | Elder, twisted and kodai | With a dose, as (-)(4)   |
+| Ivandis flail, Blisterwood flail                       | Rod of Ivandis           | With charges, as (10)    |
+| Curator's medallion                                    | Digsite pendant          | With charges, as (5)     |
 
 ## The fix
 
@@ -22,7 +30,9 @@ An item keeps its number when it's renamed, and the wiki lists the number of eve
 
 - **The importer** looks up an ingredient it can't find by name by its item number. What it still can't
   match, it lists as the last thing it prints, with the items whose recipes take it.
-- **`repair-missing-ingredients`** compares every stored recipe with the wiki's and adds what's missing.
+- **`repair-missing-ingredients`** compares every stored recipe with those on the item's own wiki page and
+  adds what's missing. Another page can have an item of the same name: a flat-packed cape rack takes only
+  planks and gold leaf, while the built one takes a lesser cape rack too.
   It changes only the ingredients of those recipes and, where the added ones make a difference, the skill
   levels stored with a recipe.
 
@@ -47,8 +57,9 @@ Run it on `osrsbox-dev` first, then on `osrsbox-prod`.
 
 It lists these, and doesn't change them:
 
-- **Ingredients our data doesn't have.** Gryphon and Stymphike feathers are newer than our item data, so
-  the arrow and dart recipes that take them stay without. Those items show their first recipe, which uses
-  plain feathers and is complete.
+- **Ingredients our data doesn't have.** The Vial of blood's blood sacs and the Amulet of rancour's etched
+  araxyte fang are newer than our item data, so both items still look too cheap to make. The new feathers
+  are too, but the arrows, bolts and darts that take them show their first recipe, which uses plain
+  feathers and is complete.
 - **Recipes that could be more than one on the wiki.** It doesn't guess.
 - **Recipes that match nothing on the wiki.** It only counts them.
