@@ -14,7 +14,6 @@
 // which `restore-creation-specs` puts back. A recipe that changed since it was read is left alone, and
 // anything that fails ends the run with exit code 1.
 
-import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
@@ -38,10 +37,7 @@ import {
     type WikiItemRow,
     type WikiRecipe,
 } from './osrs-wiki-bucket';
-
-// The driver's own bson: a separate `bson` install can be another major, and bson refuses to
-// serialise values made by a different major (BSONVersionError).
-const { EJSON } = mongoose.mongo.BSON;
+import { backUpRecipes, mongoUri, parseRepairArgs } from './repair-cli';
 
 type StoredItem = {
     _id: mongoose.Types.ObjectId;
@@ -296,15 +292,6 @@ function fieldsToSet(recipeIndex: number, before: GameItemCreationSpecs, after: 
     return Object.fromEntries(fields.map((field) => [`creationSpecs.${recipeIndex}.${field}`, after[field]]));
 }
 
-/** Saves the recipes of the items about to change, in the form `restore-creation-specs` reads. */
-function backUp(items: StoredItem[], file: string): void {
-    const lines = items.map(({ _id, id, name, creationSpecs }) =>
-        EJSON.stringify({ _id, id, name, creationSpecs }, { relaxed: false }),
-    );
-    // `wx` fails rather than writing over an earlier backup.
-    fs.writeFileSync(file, `${lines.join('\n')}\n`, { encoding: 'utf8', flag: 'wx' });
-}
-
 function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) => void): void {
     const describe = ({ amount, name }: MissingIngredient) => `${amount} x ${name}`;
     const recipeName = ({ item, recipeIndex }: { item: StoredItem; recipeIndex: number }) =>
@@ -364,10 +351,7 @@ export async function repairMissingIngredients(
         return { plan, written: 0 };
     }
 
-    const file = path.join(backupDir, `creationSpecs-${db.databaseName}-${Date.now()}.jsonl`);
-    backUp([...new Set(changes.map(({ item }) => item))], file);
-    say(`Saved the recipes as they were to ${file}`);
-    say(`Undo with: bun run restore-creation-specs -- --db=${db.databaseName} --file=${file} --apply`);
+    backUpRecipes([...new Set(changes.map(({ item }) => item))], { dbName: db.databaseName, backupDir, say });
 
     const { matchedCount } = await collection.bulkWrite(
         changes.map(({ item, recipeIndex, before, after }) => ({
@@ -385,27 +369,9 @@ export async function repairMissingIngredients(
 }
 
 async function main() {
-    const args = process.argv.slice(2);
-    const unknown = args.filter((arg) => arg !== '--apply' && !arg.startsWith('--db='));
-    if (unknown.length) throw new Error(`Unknown option(s): ${unknown.join(' ')}`);
-
-    const user = process.env.VITE_MONGO_USERNAME;
-    const pw = process.env.VITE_MONGO_PASSWORD;
-    const cluster = process.env.VITE_MONGO_DB_CLUSTER_NAME;
-    const host = process.env.VITE_MONGO_DB_HOST;
-    if (!user || !pw || !cluster || !host) throw new Error('Missing MongoDB env vars.');
-
-    const apply = args.includes('--apply');
-    // Always named, never taken from .env: this writes, and one run is for dev and the next for prod.
-    const dbName = args.find((arg) => arg.startsWith('--db='))?.slice('--db='.length);
-    if (!dbName) throw new Error('Pass --db=<name>, for example --db=osrsbox-dev.');
-
+    const { apply, dbName } = parseRepairArgs(process.argv.slice(2));
     console.log(`${apply ? 'Repairing' : 'Checking'} ${dbName}, reading the wiki first...`);
-    const connection = await mongoose
-        .createConnection(`mongodb+srv://${user}:${pw}@${cluster}.${host}/${dbName}?retryWrites=true&w=majority`, {
-            dbName,
-        })
-        .asPromise();
+    const connection = await mongoose.createConnection(mongoUri(dbName), { dbName }).asPromise();
     try {
         await repairMissingIngredients(connection.db!, {
             apply,
