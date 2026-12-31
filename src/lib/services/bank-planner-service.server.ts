@@ -1,6 +1,7 @@
 import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
 import { MAX_ITEM_TREE_DEPTH } from '#lib/constants/item-tree.ts';
 import { consumedIngredients, toBankRecipes, type PlannerDoc } from '#lib/helpers/bank-recipes.ts';
+import { hasEveryIngredient } from '#lib/helpers/recipe-completeness.ts';
 import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
 import { INDEXABLE_ITEM_FILTER, getIronmanNatureRunePrice } from '#lib/services/game-item-mongo-service.server.ts';
 import { keepOnePerName } from '#lib/seo/primary-item.ts';
@@ -21,6 +22,7 @@ const PLANNER_FIELDS = {
     'creationSpecs.requiredSkills': 1,
     'creationSpecs.experienceGranted': 1,
     'creationSpecs.ingredients': 1,
+    'creationSpecs.missingIngredients': 1,
 } as const;
 
 function findDocs(filter: Record<string, unknown>): Promise<PlannerDoc[]> {
@@ -31,7 +33,7 @@ function findDocs(filter: Record<string, unknown>): Promise<PlannerDoc[]> {
 function isReachable(doc: PlannerDoc, available: ReadonlySet<string>): boolean {
     return (doc.creationSpecs ?? []).some((spec) => {
         const consumed = consumedIngredients(spec);
-        return consumed.length > 0 && consumed.every(({ item }) => available.has(item));
+        return hasEveryIngredient(spec) && consumed.length > 0 && consumed.every(({ item }) => available.has(item));
     });
 }
 

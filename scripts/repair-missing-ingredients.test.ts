@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import mongoose from 'mongoose';
+import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import type { WikiItemRow, WikiRecipe } from './osrs-wiki-bucket';
 import { changesFor, planRepairs, repairMissingIngredients } from './repair-missing-ingredients';
 
@@ -22,13 +23,17 @@ const takes = (id: number, amount: number, consumedDuringCreation = true) => ({
     amount,
     consumedDuringCreation,
 });
-const recipe = (ingredients: ReturnType<typeof takes>[], skillLevel?: number, skillName = 'Fletching') => ({
+const recipe = (
+    ingredients: ReturnType<typeof takes>[],
+    skillLevel?: number,
+    skillName = 'Fletching',
+): GameItemCreationSpecs => ({
     requiredSkills: skillLevel ? [{ skillName, skillLevel }] : [],
     experienceGranted: [],
     ingredients,
     treeMinSkills: skillLevel ? { [skillName.toLowerCase()]: skillLevel } : null,
 });
-const item = (id: number, name: string, creationSpecs: ReturnType<typeof recipe>[] = []) => ({
+const item = (id: number, name: string, creationSpecs: GameItemCreationSpecs[] = []) => ({
     _id: itemId(id),
     id,
     name,
@@ -186,17 +191,70 @@ describe('planRepairs', () => {
         expect(incomplete[0].missing).toMatchObject([{ name: 'Elder (-)', item: { id: doses[1].id } }]);
     });
 
+    it('notes what a recipe lacks when it could be several and lacks something as each', () => {
+        const gloves = item(1, 'Gloves (i)', [recipe([takes(ids.shaft, 1)])]);
+        const options = ['Arena points#Rewards', 'Zeal tokens'].map((points) =>
+            wikiRecipe('Gloves (i)', [
+                ['Javelin shaft', 1],
+                [points, 500],
+            ]),
+        );
+        const { incomplete, unclear } = planRepairs([gloves, ...storedItems()], options, WIKI_ITEMS);
+        expect(unclear).toEqual([]);
+        const [{ after }] = changesFor([gloves], { incomplete, unclear, compared: 1, unmatched: 0 });
+        expect(after.missingIngredients).toEqual([{ name: 'Arena points', amount: 500 }]);
+    });
+
+    it("doesn't take an ingredient for another item it's named after", () => {
+        const bolts = item(877, 'Bronze bolts', [recipe([takes(9375, 10)], 9)]);
+        const unfinished = item(9375, 'Bronze bolts (unf)');
+        const wiki = wikiRecipe('Bronze bolts', [['Bronze bolts (unf)', 10], ['Gryphon feather', 10]], ['Fletching', 9]); // prettier-ignore
+        const { incomplete } = planRepairs([bolts, unfinished], [wiki], WIKI_ITEMS);
+        expect(incomplete).toMatchObject([{ missing: [{ name: 'Gryphon feather', item: null }] }]);
+    });
+
     it('counts the recipes it could not compare', () => {
         expect(plan()).toMatchObject({ compared: 7, unmatched: 2, unclear: [] });
     });
 });
 
 describe('changesFor', () => {
+    const GRYPHON_FEATHERS = { name: 'Gryphon feather', amount: 10 };
+    const dartWith = (missingIngredients: { name: string; amount: number }[], items = storedItems()) => {
+        const dart = items.find(({ id }) => id === ids.dart)!;
+        dart.creationSpecs[1] = { ...dart.creationSpecs[1], missingIngredients };
+        return changesFor(items, planRepairs(items, WIKI_RECIPES, WIKI_ITEMS)).filter((it) => it.item.id === ids.dart);
+    };
+
+    it("keeps the name of an ingredient our data doesn't have, and changes nothing once it's kept", () => {
+        expect(dartWith([])).toMatchObject([
+            { recipeIndex: 1, after: { missingIngredients: [GRYPHON_FEATHERS], ingredients: [{ amount: 10 }] } },
+        ]);
+        expect(dartWith([GRYPHON_FEATHERS])).toEqual([]);
+    });
+
+    it('swaps the name for the item once our data has it', () => {
+        const feather = item(31235, 'Gryphon feather');
+        const [{ after }] = dartWith([GRYPHON_FEATHERS], [...storedItems(), feather]);
+        expect(after.missingIngredients).toBeUndefined();
+        expect(after.ingredients.map(({ item: id }) => String(id))).toEqual([ids.dartTip, feather.id].map((id) => String(itemId(id)))); // prettier-ignore
+    });
+
+    it('drops the name from a recipe that lacks nothing any more', () => {
+        const items = storedItems();
+        const dart = items.find(({ id }) => id === ids.dart)!;
+        dart.creationSpecs[0] = { ...dart.creationSpecs[0], missingIngredients: [GRYPHON_FEATHERS] };
+        const changes = changesFor(items, planRepairs(items, WIKI_RECIPES, WIKI_ITEMS));
+        const first = changes.find((it) => it.item.id === ids.dart && it.recipeIndex === 0);
+        expect(first?.after.missingIngredients).toBeUndefined();
+    });
+
     it('works the levels out again, for the repaired recipe and any made from it', () => {
         const changes = changesFor(storedItems(), plan()).map(({ item, after }) => [item.name, after.treeMinSkills]);
         expect(changes).toEqual([
             ['Dragon javelin', { fletching: 92 }],
             ['Goat horn dust', { hunter: 40 }],
+            ['Bronze dart', { fletching: 10 }],
             ['Prayer potion(4)', { herblore: 38 }],
             ['Medicine', { herblore: 5, hunter: 40 }],
         ]);
@@ -269,17 +327,37 @@ describe.skipIf(!reachable)('repairMissingIngredients', () => {
         // What the recipe makes is stored beside its ingredients once the gp fix is in, and has to survive.
         await items().updateOne({ id: ids.javelin }, { $set: { 'creationSpecs.0.outputAmount': 15, highPrice: 671 } });
         const before = await readAll();
-        expect((await repair()).written).toBe(4);
+        expect((await repair()).written).toBe(5);
 
         const after = await readAll();
         const changed = after.filter((doc, index) => !Bun.deepEquals(doc, before[index])).map(({ name }) => name);
-        expect(changed.sort()).toEqual(['Dragon javelin', 'Goat horn dust', 'Medicine', 'Prayer potion(4)']);
+        expect(changed.sort()).toEqual([
+            'Bronze dart',
+            'Dragon javelin',
+            'Goat horn dust',
+            'Medicine',
+            'Prayer potion(4)',
+        ]);
 
         const javelin = after.find(({ id }) => id === ids.javelin)!;
         expect(javelin).toEqual({
             ...before.find(({ id }) => id === ids.javelin)!,
             creationSpecs: [{ ...recipe([takes(ids.shaft, 15), takes(ids.tips, 15)], 92), outputAmount: 15 }],
         });
+        const [complete, lacking] = after.find(({ id }) => id === ids.dart)!.creationSpecs;
+        expect(complete).toEqual(recipe([takes(ids.dartTip, 10), takes(ids.feather, 10)], 10));
+        expect(lacking).toEqual({
+            ...recipe([takes(ids.dartTip, 10)], 10),
+            missingIngredients: [{ name: 'Gryphon feather', amount: 10 }],
+        });
+    });
+
+    it('removes the name it kept once our data has the item', async () => {
+        await repair();
+        await items().insertOne(item(31235, 'Gryphon feather'));
+        await repair();
+        const lacking = (await items().findOne({ id: ids.dart }))!.creationSpecs[1];
+        expect(lacking).toEqual(recipe([takes(ids.dartTip, 10), takes(31235, 10)], 10));
     });
 
     it('has nothing left to do the second time', async () => {
@@ -298,7 +376,9 @@ describe.skipIf(!reachable)('repairMissingIngredients', () => {
             .trim()
             .split('\n')
             .map((line) => mongoose.mongo.BSON.EJSON.parse(line));
-        expect(saved.map(({ id }) => id).sort()).toEqual([ids.medicine, ids.dose4, ids.hornDust, ids.javelin].sort());
+        expect(saved.map(({ id }) => id).sort()).toEqual(
+            [ids.medicine, ids.dose4, ids.hornDust, ids.javelin, ids.dart].sort(),
+        );
         for (const { id, creationSpecs } of saved) {
             expect(creationSpecs).toEqual(before.find((doc) => doc.id === id)!.creationSpecs);
         }

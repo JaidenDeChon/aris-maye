@@ -40,6 +40,39 @@ const owned =
         keys.includes(key);
 const makes = owned;
 
+describe('a recipe with something our item data lacks', () => {
+    // Blood sacs are newer than our item data, so the recipe only links the vial.
+    const vial = item({ id: 229, name: 'Vial', highPrice: 3 });
+    const vialOfBlood = { ...recipe({ item: vial }), missingIngredients: [{ name: 'Blood sac', amount: 50 }] };
+
+    it('lists it by name, with no price', () => {
+        const rows = buildCostRows(vialOfBlood);
+        expect(rows.map((row) => [row.item.name, row.amount, row.totalPrice])).toEqual([
+            ['Vial', 1, 3],
+            ['Blood sac', 50, null],
+        ]);
+    });
+
+    it("doesn't know the total until the reader has it", () => {
+        const rows = buildCostRows(vialOfBlood);
+        expect(totalCost(rows)).toBeNull();
+        expect(totalCost(rows, owned('missing:Blood sac'))).toBe(3);
+    });
+
+    it("doesn't know the total when it's needed for something made on the way", () => {
+        const untradeable = item({ id: 1, name: 'Bloody mixture', creationSpecs: [vialOfBlood] });
+        const rows = buildCostRows(recipe({ item: untradeable, amount: 2 }));
+        expect(rows.find((row) => row.item.name === 'Blood sac')?.amount).toBe(100);
+        expect(totalCost(rows)).toBeNull();
+    });
+
+    it("doesn't know the total when a linked item is gone", () => {
+        const gone = { ...recipe({ item: vial }) };
+        gone.ingredients.push({ consumedDuringCreation: true, amount: 1, item: null as never });
+        expect(totalCost(buildCostRows(gone))).toBeNull();
+    });
+});
+
 describe('buildCostRows', () => {
     it('buys priced intermediates by default and does not list what they are made from', () => {
         const rows = buildCostRows(longbow);

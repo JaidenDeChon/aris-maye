@@ -25,6 +25,7 @@ import {
     HOMEPAGE_SNAPSHOT_MAX_AGE_MS,
 } from '#lib/constants/homepage.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import { hasEveryIngredientExpr } from '#lib/helpers/recipe-completeness.ts';
 import { actionXpExpr, itemXpExpr, outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import {
     createSnapshotCache,
@@ -455,7 +456,7 @@ export async function computeShopSupplied(
                 },
             },
         },
-        { $match: { 'consumed.0': { $exists: true } } },
+        { $match: { 'consumed.0': { $exists: true }, $expr: hasEveryIngredientExpr('$primarySpec') } },
         {
             $lookup: {
                 from: 'items',

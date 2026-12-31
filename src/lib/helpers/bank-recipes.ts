@@ -2,8 +2,10 @@ import { geSaleAfterTax } from '#lib/constants/ge-tax.ts';
 import { FOUR_DOSE_POTIONS, MIXED_POTION_DOSES, RECIPE_BATCHES } from '#lib/constants/recipe-batches.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
 import { isCurrencyItem, resolveIronmanUnitValue, type PricedItem } from '#lib/helpers/ingredient-price.ts';
+import { hasEveryIngredient } from '#lib/helpers/recipe-completeness.ts';
 import { bestShopSale, type ShopBuyTerms } from '#lib/helpers/store-price.ts';
 import type { BankRecipes, PlannerIngredient, PlannerItem, PlannerRecipe, SkillXp } from '#lib/models/bank-planner.ts';
+import type { MissingIngredient } from '#lib/models/osrsbox-db-item.ts';
 
 /** The slice of an item document the planner reads. `_id` is what recipes name their ingredients by. */
 export type PlannerDoc = PricedItem & {
@@ -20,6 +22,7 @@ export type PlannerSpec = {
     requiredSkills?: { skillName?: string; skillLevel?: number }[] | null;
     experienceGranted?: { skillName?: string; experienceAmount?: number }[] | null;
     ingredients?: { item: unknown; amount?: number | null; consumedDuringCreation?: boolean | null }[] | null;
+    missingIngredients?: MissingIngredient[];
 };
 
 /** How item values are worked out: from the Grand Exchange, or an Ironman's way from alchs and shops. */
@@ -162,7 +165,8 @@ export function toBankRecipes(docs: PlannerDoc[], valuation: Valuation): BankRec
     const nameOf = (ref: string) => byRef.get(ref)?.name;
     const recipes = docs.flatMap((doc) => {
         const specs = doc.creationSpecs ?? [];
-        const isFaulty = (spec: PlannerSpec) => isMissingIngredient(spec, specs) || isWrongDose(doc, spec, nameOf);
+        const isFaulty = (spec: PlannerSpec) =>
+            !hasEveryIngredient(spec) || isMissingIngredient(spec, specs) || isWrongDose(doc, spec, nameOf);
         return specs
             .map((spec, index) => (isFaulty(spec) ? null : toRecipe(doc, spec, index, byRef)))
             .filter((recipe): recipe is PlannerRecipe => recipe !== null);

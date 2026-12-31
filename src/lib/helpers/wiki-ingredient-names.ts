@@ -1,6 +1,9 @@
 /** Folds a name for comparing: the wiki and our data can differ in case and in spaces around it. */
 export const nameKey = (name: string) => name.trim().toLowerCase();
 
+/** An ingredient's name without the section its link points at: "Incomplete stew#Potato" is "Incomplete stew". */
+export const withoutSection = (name: string) => name.split('#', 1)[0].trim();
+
 function shouldIgnoreIngredientName(name: string): boolean {
     return nameKey(name) === 'string jewellery';
 }

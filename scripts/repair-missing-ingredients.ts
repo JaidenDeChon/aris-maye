@@ -1,14 +1,16 @@
 // repair-missing-ingredients.ts
 //
-// Adds the ingredients that stored recipes lack, and changes nothing else.
+// Adds the ingredients that stored recipes lack, and notes the ones our data doesn't have.
 //
 // The importer looks ingredients up by name, and used to leave out any it didn't find. So a recipe read
 // after the game renamed an ingredient, but before our data had the new name, was stored without it:
 // Dragon javelins were priced as if they took only the shafts. This compares every stored recipe with
-// the wiki's, and matches ingredients by item number, which a rename doesn't change.
+// the wiki's, and matches ingredients by item number, which a rename doesn't change. An ingredient that's
+// newer than our data can't be added, so its name is kept on the recipe, and the site shows what the
+// recipe costs as unknown.
 //
-//   bun run repair-missing-ingredients -- --db=osrsbox-dev            # lists what it would add
-//   bun run repair-missing-ingredients -- --db=osrsbox-dev --apply    # adds it
+//   bun run repair-missing-ingredients -- --db=osrsbox-dev            # lists what it would change
+//   bun run repair-missing-ingredients -- --db=osrsbox-dev --apply    # changes it
 //
 // Before writing, it saves the recipes it's about to change to scripts/creationSpecs-<db>-<time>.jsonl,
 // which `restore-creation-specs` puts back. A recipe that changed since it was read is left alone, and
@@ -24,7 +26,8 @@ import {
     type WantedIngredient,
     type WantedRecipe,
 } from '../src/lib/helpers/missing-ingredients';
-import { buildIngredientLookupCandidates, nameKey } from '../src/lib/helpers/wiki-ingredient-names';
+import { hasEveryIngredient, missingIngredients } from '../src/lib/helpers/recipe-completeness';
+import { buildIngredientLookupCandidates, nameKey, withoutSection } from '../src/lib/helpers/wiki-ingredient-names';
 import { deriveWikiPageIdentity } from '../src/lib/helpers/wiki-page-title';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import {
@@ -54,6 +57,9 @@ type StoredItem = {
 
 /** An ingredient a recipe lacks, with the item to add, or null when our data doesn't have it. */
 export type MissingIngredient = { name: string; amount: number; consumed: boolean; item: StoredItem | null };
+
+/** Something a recipe uses up that our data doesn't have, so all we can keep is its name. */
+const isUnlinked = ({ item, consumed }: MissingIngredient) => consumed && !item;
 
 export type RecipeRepair = { item: StoredItem; recipeIndex: number; missing: MissingIngredient[] };
 
@@ -129,12 +135,21 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
         );
     };
 
+    /**
+     * The names an ingredient can go by, stopping at the first one we have an item for. "Bronze bolts (unf)"
+     * could be written "Bronze bolts", but not when both are items of their own.
+     */
+    const namesUpToOurs = (names: string[]): string[] => {
+        const ours = names.findIndex((name) => itemsByName.has(name));
+        return ours < 0 ? names : names.slice(0, ours + 1);
+    };
+
     const resolved = new Map<WantedIngredient, StoredItem | null>();
     const want = (name: string, amount: number, consumed: boolean): WantedIngredient[] => {
         const { candidates, ignore } = buildIngredientLookupCandidates(name);
         if (ignore) return [];
         const itemNumbers = itemNumbersForName(numbers, name);
-        const names = candidates.map(nameKey);
+        const names = namesUpToOurs(candidates.map(nameKey));
         const wanted: WantedIngredient = {
             name,
             amount,
@@ -207,10 +222,20 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
                 ...first.incomplete,
                 ...second.incomplete.map((it) => ({ ...it, recipeIndex: first.unknown[it.recipeIndex] })),
             ],
-            unclear: [...first.unclear, ...second.unclear.map((index) => first.unknown[index])],
+            unclear: [
+                ...first.unclear,
+                ...second.unclear.map((it) => ({ ...it, recipeIndex: first.unknown[it.recipeIndex] })),
+            ],
             unknown: second.unknown,
         };
     };
+
+    const withItem = (wanted: WantedIngredient): MissingIngredient => ({
+        name: wanted.name,
+        amount: wanted.amount,
+        consumed: wanted.consumed,
+        item: resolved.get(wanted) ?? null,
+    });
 
     const plan: RepairPlan = { incomplete: [], unclear: [], compared: 0, unmatched: 0 };
     for (const item of items) {
@@ -220,21 +245,48 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
         const { incomplete, unclear, unknown } = compare(item, stored);
         plan.compared += stored.length;
         plan.unmatched += unknown.length;
-        plan.unclear.push(...unclear.map((recipeIndex) => ({ item, recipeIndex })));
         for (const { recipeIndex, missing } of incomplete) {
-            plan.incomplete.push({
-                item,
-                recipeIndex,
-                missing: missing.map((wanted) => ({
-                    name: wanted.name,
-                    amount: wanted.amount,
-                    consumed: wanted.consumed,
-                    item: resolved.get(wanted) ?? null,
-                })),
-            });
+            plan.incomplete.push({ item, recipeIndex, missing: missing.map(withItem) });
         }
+        for (const { recipeIndex, options } of unclear) {
+            // Whichever of them it is, it lacks something it uses up, so what it costs is unknown. Name the
+            // first that could be why it was left out, and link nothing, since that would be a guess.
+            const usedUp = options.map((option) => option.filter(({ consumed }) => consumed).map(withItem));
+            if (usedUp.every(({ length }) => length)) {
+                const likeliest = usedUp.find((missing) => missing.some(isUnlinked)) ?? usedUp[0];
+                plan.incomplete.push({
+                    item,
+                    recipeIndex,
+                    missing: likeliest.map((it) => ({ ...it, item: null })),
+                });
+            } else {
+                plan.unclear.push({ item, recipeIndex });
+            }
+        }
+
+        // A recipe that has everything by now can still say it lacks something.
+        const unsettled = new Set([...unknown, ...[...incomplete, ...unclear].map((it) => it.recipeIndex)]);
+        stored.forEach((spec, recipeIndex) => {
+            if (unsettled.has(recipeIndex) || hasEveryIngredient(spec)) return;
+            plan.incomplete.push({ item, recipeIndex, missing: [] });
+        });
     }
     return plan;
+}
+
+/** A recipe with what our data has added to it, and the names of what it doesn't have. */
+function repairRecipe(spec: GameItemCreationSpecs, missing: MissingIngredient[]): GameItemCreationSpecs {
+    const added = missing.flatMap(({ item, amount, consumed }) =>
+        item ? [{ consumedDuringCreation: consumed, amount, item: item._id }] : [],
+    );
+    const unlinked = missing.filter(isUnlinked).map(({ name, amount }) => ({ name: withoutSection(name), amount }));
+    if (!added.length && Bun.deepEquals(unlinked, missingIngredients(spec))) return spec;
+
+    return {
+        ...spec,
+        ingredients: added.length ? [...(spec.ingredients ?? []), ...added] : spec.ingredients,
+        missingIngredients: unlinked.length ? unlinked : undefined,
+    };
 }
 
 /**
@@ -247,18 +299,10 @@ export function changesFor(items: StoredItem[], plan: RepairPlan): RecipeChange[
     const before = new Map(items.map((item) => [String(item._id), item.creationSpecs ?? []]));
     const after = new Map(before);
     for (const { item, recipeIndex, missing } of plan.incomplete) {
-        const added = missing.flatMap(({ item: ingredient, amount, consumed }) =>
-            ingredient ? [{ consumedDuringCreation: consumed, amount, item: ingredient._id }] : [],
-        );
-        if (!added.length) continue;
         const key = String(item._id);
         after.set(
             key,
-            after
-                .get(key)!
-                .map((spec, index) =>
-                    index === recipeIndex ? { ...spec, ingredients: [...(spec.ingredients ?? []), ...added] } : spec,
-                ),
+            after.get(key)!.map((spec, index) => (index === recipeIndex ? repairRecipe(spec, missing) : spec)),
         );
     }
 
@@ -284,10 +328,19 @@ export function changesFor(items: StoredItem[], plan: RepairPlan): RecipeChange[
     });
 }
 
-/** The fields that differ, so nothing else on the recipe is written. */
-function fieldsToSet(recipeIndex: number, before: GameItemCreationSpecs, after: GameItemCreationSpecs) {
-    const fields = (['ingredients', 'treeMinSkills'] as const).filter((field) => after[field] !== before[field]);
-    return Object.fromEntries(fields.map((field) => [`creationSpecs.${recipeIndex}.${field}`, after[field]]));
+/** Writes the fields that differ, so nothing else on the recipe is touched. */
+function updateFor({ recipeIndex, before, after }: RecipeChange) {
+    const changed = (['ingredients', 'treeMinSkills', 'missingIngredients'] as const).filter(
+        (field) => after[field] !== before[field],
+    );
+    const pathsTo = (fields: typeof changed) =>
+        Object.fromEntries(fields.map((field) => [`creationSpecs.${recipeIndex}.${field}`, after[field]]));
+    const kept = changed.filter((field) => after[field] !== undefined);
+    const dropped = changed.filter((field) => after[field] === undefined);
+    return {
+        ...(kept.length ? { $set: pathsTo(kept) } : {}),
+        ...(dropped.length ? { $unset: pathsTo(dropped) } : {}),
+    };
 }
 
 function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) => void): void {
@@ -308,15 +361,16 @@ function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) =
         }),
     );
     list(
-        "recipe(s) lack an ingredient our data doesn't have, most likely an item newer than it:",
+        "recipe(s) lack an ingredient our data doesn't have, so what they cost is unknown:",
         plan.incomplete.flatMap((repair) => {
-            const unknown = repair.missing.filter(({ item }) => !item);
+            const unknown = repair.missing.filter(isUnlinked);
             return unknown.length ? [`${recipeName(repair)}: ${unknown.map(describe).join(', ')}`] : [];
         }),
     );
     list('recipe(s) could be more than one on the wiki, and were left alone:', plan.unclear.map(recipeName));
 
-    const levelsOnly = changes.filter(({ before, after }) => before.ingredients === after.ingredients);
+    const repaired = new Set(plan.incomplete.map(({ item, recipeIndex }) => item.creationSpecs?.[recipeIndex]));
+    const levelsOnly = changes.filter(({ before }) => !repaired.has(before));
     if (levelsOnly.length) {
         list('other recipe(s) need different skill levels because of that:', levelsOnly.map(recipeName));
     }
@@ -325,7 +379,8 @@ function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) =
 export type RepairOptions = { apply: boolean; backupDir: string; say?: (line: string) => void };
 
 /**
- * Finds the stored recipes that lack an ingredient, lists them and, with `apply`, adds what's missing.
+ * Finds the stored recipes that lack an ingredient, lists them and, with `apply`, adds what's missing or
+ * notes that our data doesn't have it.
  * @returns The plan, and how many recipes were written.
  */
 export async function repairMissingIngredients(
@@ -345,17 +400,20 @@ export async function repairMissingIngredients(
     report(plan, changes, say);
 
     if (!apply || !changes.length) {
-        say(changes.length ? 'Nothing written. Pass --apply to add them.' : 'Nothing to change.');
+        say(changes.length ? 'Nothing written. Pass --apply to make these changes.' : 'Nothing to change.');
         return { plan, written: 0 };
     }
 
     backUpRecipes([...new Set(changes.map(({ item }) => item))], { dbName: db.databaseName, backupDir, say });
 
     const { matchedCount } = await collection.bulkWrite(
-        changes.map(({ item, recipeIndex, before, after }) => ({
+        changes.map((change) => ({
             updateOne: {
-                filter: { _id: item._id, [`creationSpecs.${recipeIndex}.ingredients`]: before.ingredients },
-                update: { $set: fieldsToSet(recipeIndex, before, after) },
+                filter: {
+                    _id: change.item._id,
+                    [`creationSpecs.${change.recipeIndex}.ingredients`]: change.before.ingredients,
+                },
+                update: updateFor(change),
             },
         })),
     );

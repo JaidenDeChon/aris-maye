@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
-import type { GameItemCreationSpecs } from '../osrsbox-db-item';
+import type { GameItemCreationSpecs, MissingIngredient } from '../osrsbox-db-item';
 import type { IOsrsboxItem } from '../osrsbox-db-item';
 
 import type { Types } from 'mongoose';
@@ -68,6 +68,14 @@ const creationRequiredSkillSchema = new Schema(
     { _id: false },
 );
 
+const missingIngredientSchema = new Schema<MissingIngredient>(
+    {
+        name: { type: String, required: true },
+        amount: { type: Number, required: true },
+    },
+    { _id: false },
+);
+
 const creationSpecsSchema = new Schema<GameItemCreationSpecs>(
     {
         experienceGranted: { type: [creationExperienceSchema], default: [] },
@@ -75,6 +83,7 @@ const creationSpecsSchema = new Schema<GameItemCreationSpecs>(
         ingredients: { type: [creationIngredientSchema], default: [] },
         treeMinSkills: { type: Schema.Types.Mixed, default: null },
         outputAmount: { type: Number, validate: isOutputAmount, default: undefined },
+        missingIngredients: { type: [missingIngredientSchema], default: undefined },
     },
     { _id: false },
 );

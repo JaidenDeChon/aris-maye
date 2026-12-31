@@ -14,9 +14,13 @@
  *
  * An ingredient with no usable price (an untradeable intermediate such as "Oak seedling (w)")
  * can only be made, so it is always walked when it has a recipe.
+ *
+ * What a recipe uses up that our item data doesn't have is listed too, by name and with no price, so
+ * the total is unknown until the reader says they have it.
  */
 import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
 import { resolveIngredientUnitPrice } from '#lib/helpers/ingredient-price.ts';
+import { missingIngredients } from '#lib/helpers/recipe-completeness.ts';
 import { outputAmount } from '#lib/helpers/recipe-output.ts';
 import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
@@ -72,10 +76,10 @@ export function buildCostRows(spec: GameItemCreationSpecs | null | undefined, op
 
     function walk(current: GameItemCreationSpecs, multiplier: number, depth: number, path: Set<CostRowKey>) {
         for (const ing of current.ingredients ?? []) {
-            if (!ing?.item) continue;
-            if (ing.consumedDuringCreation === false) continue;
+            if (!ing || ing.consumedDuringCreation === false) continue;
 
-            const item = ing.item as IOsrsboxItemWithMeta;
+            // A link to an item that's gone is still something to pay for, at a price we don't know.
+            const item = (ing.item ?? {}) as IOsrsboxItemWithMeta;
             const key = rowKeyFor(item);
             const amount = (ing.amount ?? 1) * multiplier;
             const unitPrice = resolveIngredientUnitPrice(item);
@@ -116,6 +120,27 @@ export function buildCostRows(spec: GameItemCreationSpecs | null | undefined, op
             // Only as much of the recipe as the amount takes: 15 arrowtips are one bar, not 15.
             walk(recipe, amount / outputAmount(recipe), depth + 1, path);
             path.delete(key);
+        }
+
+        for (const { name, amount } of missingIngredients(current)) {
+            const key = `missing:${name}`;
+            const existing = rows.get(key);
+            if (existing) {
+                existing.amount += amount * multiplier;
+                continue;
+            }
+            rows.set(key, {
+                key,
+                item: { name } as IOsrsboxItemWithMeta,
+                amount: amount * multiplier,
+                unitPrice: null,
+                totalPrice: null,
+                depth,
+                makeable: false,
+                made: false,
+                mustMake: false,
+                cyclic: false,
+            });
         }
     }
 

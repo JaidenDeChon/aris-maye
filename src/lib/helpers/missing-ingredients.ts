@@ -25,6 +25,9 @@ export type WantedRecipe = {
 
 export type MissingFromRecipe = { recipeIndex: number; missing: WantedIngredient[] };
 
+/** A recipe that could be several of the wiki's, with what it would lack to be each of them. */
+export type UnclearRecipe = { recipeIndex: number; options: WantedIngredient[][] };
+
 const levelsKey = (levels: WantedRecipe['levels']) =>
     levels
         .map(({ skillName, skillLevel }) => `${skillName.trim().toLowerCase()}:${skillLevel}`)
@@ -64,14 +67,14 @@ function missingFrom(stored: GameItemCreationSpecs, wanted: WantedRecipe): Wante
  *
  * Complete recipes claim their match first. Each one left is paired with a wiki recipe it is a part of,
  * and only when there's no doubt which: a recipe that could be part of more wiki recipes than there are
- * stored ones like it is reported as unclear instead.
+ * stored ones like it is reported as unclear instead, with the options no recipe before it took first.
  * @param stored - The item's stored recipes.
  * @param wanted - The wiki's recipes for the same item.
  */
 export function findMissingIngredients(
     stored: GameItemCreationSpecs[],
     wanted: WantedRecipe[],
-): { incomplete: MissingFromRecipe[]; unclear: number[]; unknown: number[] } {
+): { incomplete: MissingFromRecipe[]; unclear: UnclearRecipe[]; unknown: number[] } {
     const free = new Set(wanted);
     const candidates = new Map<number, Map<WantedRecipe, WantedIngredient[]>>();
     const unknown: number[] = [];
@@ -94,14 +97,17 @@ export function findMissingIngredients(
     }
 
     const incomplete: MissingFromRecipe[] = [];
-    const unclear: number[] = [];
+    const unclear: UnclearRecipe[] = [];
     const claimed = new Set<WantedRecipe>();
     for (const [index, options] of candidates) {
         const rivals = [...candidates.values()].filter((other) => [...options.keys()].some((key) => other.has(key)));
         const choice = [...options].find(([recipe]) => !claimed.has(recipe));
         const different = new Set([...options.values()].map(ingredientsKey));
         if (!choice || different.size > rivals.length) {
-            unclear.push(index);
+            const taken = (recipe: WantedRecipe) => Number(claimed.has(recipe));
+            const byLikelihood = [...options].toSorted(([a], [b]) => taken(a) - taken(b));
+            claimed.add(byLikelihood[0][0]);
+            unclear.push({ recipeIndex: index, options: byLikelihood.map(([, missing]) => missing) });
             continue;
         }
         claimed.add(choice[0]);

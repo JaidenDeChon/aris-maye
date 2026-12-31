@@ -160,13 +160,14 @@ describe('toBankRecipes', () => {
         expect(items).toContainEqual({ id: plank.id, name: 'Oak plank', value: 490 });
     });
 
-    it('drops recipes it has no document for, that use nothing up, or that use the item itself', () => {
+    it('drops recipes it has no item for, that use nothing up, or that use the item itself', () => {
         const logs = doc('Logs');
         const odd = doc('Odd item', {
             creationSpecs: [
                 spec({ Logs: 1, 'Unknown part': 1 }),
                 spec({}, { Crafting: 5 }, ['Logs']),
                 spec({ Logs: 1, 'Odd item': 1 }),
+                { ...spec({ Logs: 1 }), missingIngredients: [{ name: 'Blood sac', amount: 50 }] },
             ],
         });
         expect(toBankRecipes([logs, odd], { ironman: false }).recipes).toEqual([]);

@@ -61,6 +61,18 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
     const coinsObjectId = new mongoose.Types.ObjectId();
     const barObjectId = new mongoose.Types.ObjectId();
 
+    const UNKNOWN_PROFIT = { creationCost: null, creationProfit: null, creationRoi: null };
+    const profitOf = async (name: string) => {
+        const { items } = await getPaginatedGameItems({ page: 1, perPage: 10, sortOrder: 'desc', profitMode: true });
+        const item = items.find((it) => it.name === name) as Record<string, unknown> | undefined;
+        expect(item).toBeDefined();
+        return {
+            creationCost: item!.creationCost ?? null,
+            creationProfit: item!.creationProfit ?? null,
+            creationRoi: item!.creationRoi ?? null,
+        };
+    };
+
     beforeAll(async () => {
         ({ OsrsboxItemModel } = await import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts'));
         ({ getPaginatedGameItems } = await import('./game-item-mongo-service.server'));
@@ -144,6 +156,22 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
                     },
                 ],
             },
+            {
+                ...baseItem,
+                id: 22446,
+                name: 'Vial of blood',
+                tradeable_on_ge: true,
+                cost: 1,
+                highPrice: 9000,
+                creationSpecs: [
+                    {
+                        experienceGranted: [],
+                        requiredSkills: [],
+                        ingredients: [{ item: barObjectId, amount: 1, consumedDuringCreation: true }],
+                        missingIngredients: [{ name: 'Blood sac', amount: 50 }],
+                    },
+                ],
+            },
         ]);
     });
 
@@ -191,16 +219,35 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
         expect(page.items.some((item) => item.name === 'Oak sapling')).toBe(false);
     });
 
-    it('still prices a tradeable ingredient from cost when it has no live GE price', async () => {
+    it("doesn't know the cost when a tradeable ingredient has no GE price", async () => {
         await OsrsboxItemModel.updateOne({ _id: seedlingObjectId }, { $set: { tradeable_on_ge: true, cost: 40 } });
-
-        const page = await getPaginatedGameItems({ page: 1, perPage: 10, sortOrder: 'desc', profitMode: true });
-        const sapling = page.items.find((item) => item.name === 'Oak sapling') as Record<string, unknown> | undefined;
-
-        expect(sapling!.creationCost).toBe(40);
-        // 316 less the 2% GE tax (6) and the 40gp seedling.
-        expect(sapling!.creationProfit).toBe(270);
-
+        const sapling = await profitOf('Oak sapling');
         await OsrsboxItemModel.updateOne({ _id: seedlingObjectId }, { $set: { tradeable_on_ge: false, cost: 1 } });
+
+        expect(sapling).toEqual(UNKNOWN_PROFIT);
+    });
+
+    describe('for a recipe with an ingredient our item data lacks', () => {
+        it('has no cost, profit or ROI', async () => {
+            expect(await profitOf('Vial of blood')).toEqual(UNKNOWN_PROFIT);
+        });
+
+        it.each(['roi-desc', 'roi-value-desc'] as const)('is kept out of the %s sort', async (sortOrder) => {
+            const page = await getPaginatedGameItems({ page: 1, perPage: 10, sortOrder });
+            const names = page.items.map((item) => item.name);
+            expect(names).toContain('Bronze arrowtips');
+            expect(names).not.toContain('Vial of blood');
+        });
+
+        it.each(['roi-desc', 'desc'] as const)("isn't covered by the bank in the %s sort", async (sortOrder) => {
+            const page = await getPaginatedGameItems({
+                page: 1,
+                perPage: 10,
+                sortOrder,
+                suppliesActive: true,
+                supplies: { 2349: 1 },
+            });
+            expect(page.items.map((item) => item.name)).toEqual(['Bronze arrowtips']);
+        });
     });
 });

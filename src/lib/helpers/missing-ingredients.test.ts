@@ -50,8 +50,17 @@ describe('findMissingIngredients', () => {
     });
 
     it("doesn't guess when a recipe could be part of several", () => {
-        const recipes = [wanted(1, ['tip', 10], ['gryphon', 10]), wanted(1, ['tip', 10], ['stymphike', 10])];
-        expect(findMissingIngredients([stored(1, ['tip', 10])], recipes)).toEqual({ ...NOTHING, unclear: [0] });
+        const recipes = ['gryphon', 'stymphike', 'white'].map((feather) => wanted(1, ['tip', 10], [feather, 10]));
+        const { incomplete, unclear } = findMissingIngredients(
+            [stored(1, ['tip', 10]), stored(1, ['tip', 10])],
+            recipes,
+        );
+        expect(incomplete).toEqual([]);
+        // Each starts with one the other doesn't, so the two aren't put down to the same feather.
+        expect(unclear.map(({ options }) => options.map(([{ name }]) => name))).toEqual([
+            ['gryphon', 'stymphike', 'white'],
+            ['stymphike', 'white', 'gryphon'],
+        ]);
     });
 
     it('takes a recipe the wiki lists twice as one', () => {
