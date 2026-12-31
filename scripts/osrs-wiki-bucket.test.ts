@@ -26,12 +26,12 @@ function answerWith(...responses: unknown[]): number[] {
 }
 
 const ITEM_ROWS: WikiItemRow[] = [
-    { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: '' },
-    { page_name: 'Prayer potion', item_name: 'Prayer potion(3)', item_id: ['139'] },
-    { page_name: 'Prayer potion', item_name: 'Prayer potion(4)', item_id: ['2434'], default_version: '' },
-    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7521'] },
-    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7523'], default_version: '' },
-    { page_name: 'Teak portal', item_name: 'Teak portal', item_id: ['interface8328'], default_version: '' },
+    { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: true },
+    { page_name: 'Prayer potion', item_name: 'Prayer potion(3)', item_id: ['139'], default_version: false },
+    { page_name: 'Prayer potion', item_name: 'Prayer potion(4)', item_id: ['2434'], default_version: true },
+    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7521'], default_version: false },
+    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7523'], default_version: true },
+    { page_name: 'Teak portal', item_name: 'Teak portal', item_id: ['interface8328'], default_version: true },
 ];
 
 describe('indexItemNumbers', () => {
@@ -119,7 +119,12 @@ describe('parseRecipeRow', () => {
 });
 
 describe('fetchWikiItemNumbers', () => {
-    const row = (name: string, id: string) => ({ page_name: name, item_name: name, item_id: [id] });
+    const row = (name: string, id: string) => ({
+        page_name: name,
+        item_name: name,
+        item_id: [id],
+        default_version: false,
+    });
 
     it('reads on until the wiki has no more, however few rows it sends at once', async () => {
         const offsets = answerWith(
