@@ -292,6 +292,8 @@ once shop data lands.
 
 ### 4.4 Bank → XP planner (most novel; no new data)
 
+**Built:** `/calculators/bank-to-xp`. The math is in `src/lib/helpers/bank-planner.ts`.
+
 `useSupplies` already answers "what can I make with what's in my bank". The unanswered half is **"and
 what would that get me"**. Given the bank contents, the character's levels, and `experienceGranted`,
 compute total XP obtainable per skill from current supplies, plus the net gp delta of doing it.
