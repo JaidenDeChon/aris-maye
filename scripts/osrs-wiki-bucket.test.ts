@@ -40,6 +40,22 @@ describe('indexItemNumbers', () => {
 });
 
 describe('parseRecipeRow', () => {
+    it('reads a quantity whether the wiki stores it as text or as a number', () => {
+        const table = {
+            materials: [
+                { name: 'Coins', quantity: '1,250' },
+                { name: 'Feather', quantity: 15 },
+            ],
+            output: { name: 'Headless arrow' },
+        };
+        const row = { page_name: 'Headless arrow', production_json: JSON.stringify(table) };
+
+        expect(parseRecipeRow(row)?.materials).toEqual([
+            { name: 'Coins', quantity: 1250 },
+            { name: 'Feather', quantity: 15 },
+        ]);
+    });
+
     it('reads what goes in, what comes out, the levels and the tools', () => {
         const table = {
             materials: [{ name: 'Goat horn', quantity: '1,000' }],

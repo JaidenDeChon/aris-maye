@@ -102,8 +102,9 @@ export function itemNumbersForName(numbers: WikiItemNumbers, name: string): read
     return numbers.get(nameKey(name)) ?? [];
 }
 
+/** The wiki stores a quantity as text on some recipes and as a number on others. */
 type ProductionJson = {
-    materials?: { name?: string; quantity?: string }[];
+    materials?: { name?: string; quantity?: string | number }[];
     skills?: { name?: string; level?: string }[];
     output?: { name?: string };
 };
@@ -115,7 +116,7 @@ export function parseRecipeRow(row: WikiRecipeRow): WikiRecipe | null {
     const makes = table.output?.name?.trim();
     const materials = (table.materials ?? []).flatMap(({ name, quantity }) =>
         // As in the page scraper, a quantity that isn't a plain number counts as one.
-        name?.trim() ? [{ name: name.trim(), quantity: Number(quantity?.replaceAll(',', '')) || 1 }] : [],
+        name?.trim() ? [{ name: name.trim(), quantity: Number(String(quantity).replaceAll(',', '')) || 1 }] : [],
     );
     if (!makes) return null;
 
