@@ -44,6 +44,11 @@ describe('formatGpShort', () => {
         expect(formatGpShort(950)).toBe('950');
     });
 
+    it('keeps a decimal under 10, so a cheap item made in batches does not read as nothing', () => {
+        expect(formatGpShort(0.42, true)).toBe('+0.4');
+        expect(formatGpShort(-3)).toBe('-3');
+    });
+
     it('shortens thousands, millions and billions', () => {
         expect(formatGpShort(12_400)).toBe('12.4k');
         expect(formatGpShort(124_000)).toBe('124k');

@@ -35,7 +35,8 @@ in a plain "See all" link to `/items`, which opens with the visitor's saved filt
 
 ## Metrics
 
-All profit figures are after GE tax (see below). "Tradeable" means `tradeable_on_ge` with a price
+All profit figures are after GE tax (see below) and are for one item, so a recipe that makes 15 arrows
+spreads its cost over 15 (`scripts/RECIPE-OUTPUT-AMOUNTS.md`). "Tradeable" means `tradeable_on_ge` with a price
 under 24 hours old.
 
 ### 1. Stat strip
@@ -53,9 +54,9 @@ under 24 hours old.
 The existing `roi-value-desc` and `roi-desc` sorts, plus a new **GP per limit** ranking:
 `creationProfit × craftsPerLimit`.
 
-`craftsPerLimit` is how many times you can make the item before one of its **ingredients** hits its
+`craftsPerLimit` is how many of the item you can make before one of its **ingredients** hits its
 4-hour GE buy limit: the smallest `floor(buy_limit / amount)` across the ingredients you still have to
-buy. It's the ingredients' limits that matter, not the finished item's, because selling on the GE has
+buy, times how many the recipe makes. It's the ingredients' limits that matter, not the finished item's, because selling on the GE has
 no limit. Ingredients with no limit (coins) are ignored, and an item where nothing bought has a limit
 is left out. Main accounts only.
 

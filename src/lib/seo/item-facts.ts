@@ -1,4 +1,6 @@
 import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+import { formatAmount } from '#lib/helpers/format-number.ts';
+import { outputAmount } from '#lib/helpers/recipe-output.ts';
 import { skillLabel } from '#lib/helpers/homepage.ts';
 import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
@@ -6,11 +8,10 @@ export function hasRecipe(item: Pick<IOsrsboxItemWithMeta, 'creationSpecs'>): bo
     return (item.creationSpecs?.length ?? 0) > 0;
 }
 
-function formatXp(amount: number): string {
-    return amount.toLocaleString('en-US', { maximumFractionDigits: 1 });
-}
-
-/** The skill, level and XP of an item's main recipe, as shown in its title, description and share image. */
+/**
+ * The skill, level and XP of an item's main recipe, as shown in its title, description and share
+ * image. The XP is for making one, like the item page's.
+ */
 export function recipeFacts(item: IOsrsboxItemWithMeta) {
     const spec = getPrimaryCreationSpec(item);
     const requirement = spec?.requiredSkills?.find(
@@ -22,6 +23,6 @@ export function recipeFacts(item: IOsrsboxItemWithMeta) {
     return {
         skill: requirement ? skillLabel(requirement.skillName) : null,
         level: requirement?.skillLevel ?? null,
-        xp: xp ? `${formatXp(xp.experienceAmount)} ${skillLabel(xp.skillName)} XP` : null,
+        xp: xp ? `${formatAmount(xp.experienceAmount / outputAmount(spec))} ${skillLabel(xp.skillName)} XP` : null,
     };
 }

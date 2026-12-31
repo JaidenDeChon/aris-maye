@@ -2,6 +2,7 @@ import { dev } from '$app/env';
 import type { RequestHandler } from '@sveltejs/kit';
 import { Types } from 'mongoose';
 import { decodeIcon } from '#lib/helpers/icon-to-data-uri.ts';
+import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
 import { safeWikiUrl } from '#lib/helpers/safe-wiki-url.ts';
 import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
 
@@ -19,6 +20,7 @@ type IncomingSpec = {
         item?: string | number;
         itemId?: string | number;
     }[];
+    outputAmount?: number;
 };
 
 type IncomingPayload = {
@@ -303,7 +305,11 @@ async function normalizeCreationSpecs(specs: IncomingSpec[]) {
         }
 
         if (experienceGranted.length || requiredSkills.length || ingredients.length) {
-            results.push({ experienceGranted, requiredSkills, ingredients });
+            const outputAmount = toNumber(spec.outputAmount, `creationSpecs[${i}].outputAmount`) ?? undefined;
+            if (outputAmount !== undefined && !isOutputAmount(outputAmount)) {
+                throw new Error(`creationSpecs[${i}].outputAmount must be more than 0.`);
+            }
+            results.push({ experienceGranted, requiredSkills, ingredients, outputAmount });
         }
     }
 

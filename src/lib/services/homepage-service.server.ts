@@ -25,6 +25,7 @@ import {
     HOMEPAGE_SNAPSHOT_MAX_AGE_MS,
 } from '#lib/constants/homepage.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import { actionXpExpr, itemXpExpr, outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import {
     createSnapshotCache,
     mongoSnapshotCollection,
@@ -54,7 +55,7 @@ const SNAPSHOT_COLLECTION = 'homepage-snapshots';
  * the snapshot another preview's older code wrote, and the sections it adds would never appear. Each
  * version reads and writes its own document.
  */
-const SNAPSHOT_VERSION = 5;
+const SNAPSHOT_VERSION = 6;
 
 /** How long this server instance reuses a snapshot it already read, before asking Mongo again. */
 const MEMORY_CACHE_MS = 60 * 1000;
@@ -207,18 +208,16 @@ export async function computeCreationSections(
                     { $match: { 'primarySpec.experienceGranted.experienceAmount': { $gt: 0 } } },
                     {
                         $set: {
-                            xp: '$primarySpec.experienceGranted.experienceAmount',
+                            xp: itemXpExpr,
+                            actionXp: actionXpExpr,
                             // A creation that makes money costs nothing per XP; it pays you instead.
                             gpPerXp: {
-                                $divide: [
-                                    { $max: [0, { $multiply: ['$creationProfit', -1] }] },
-                                    '$primarySpec.experienceGranted.experienceAmount',
-                                ],
+                                $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr],
                             },
                         },
                     },
-                    // Among the free ones, the most XP per action wins.
-                    { $sort: { gpPerXp: 1, xp: -1, name: 1 } },
+                    // Among the free ones, the most XP per action wins, then the fullest potion.
+                    { $sort: { gpPerXp: 1, actionXp: -1, xp: -1, name: 1 } },
                     {
                         $group: {
                             _id: { $toLower: '$primarySpec.experienceGranted.skillName' },
@@ -559,7 +558,11 @@ export async function computeShopSupplied(
                 $expr: { $allElementsTrue: { $map: { input: '$shopCostRows', as: 'c', in: { $ne: ['$$c', null] } } } },
             },
         },
-        { $set: { creationCost: { $sum: '$shopCostRows' } } },
+        {
+            $set: {
+                creationCost: { $divide: [{ $sum: '$shopCostRows' }, outputAmountExpr('$primarySpec')] },
+            },
+        },
         { $set: { creationProfit: { $subtract: [alchAfterRuneExpr(natureRunePrice), '$creationCost'] } } },
         { $match: { creationProfit: { $gt: 0 } } },
         {
@@ -802,7 +805,13 @@ export async function getBestXp(
     if (!levels) return [];
     const natureRunePrice = ironman ? await getIronmanNatureRunePrice() : undefined;
 
-    const rows = await OsrsboxItemModel.aggregate<{ _id: string; item: RawItem; xp: number; gpPerXp: number | null }>([
+    const rows = await OsrsboxItemModel.aggregate<{
+        _id: string;
+        item: RawItem;
+        xp: number;
+        actionXp: number;
+        gpPerXp: number | null;
+    }>([
         { $match: baseCreationMatch(ironman) },
         { $match: { $expr: buildPlayerSkillMatchExpression(levels) } },
         { $unset: ['equipment', 'weapon'] },
@@ -812,24 +821,20 @@ export async function getBestXp(
         { $match: { 'primarySpec.experienceGranted.experienceAmount': { $gt: 0 } } },
         {
             $set: {
-                xp: '$primarySpec.experienceGranted.experienceAmount',
+                xp: itemXpExpr,
+                actionXp: actionXpExpr,
                 gpPerXp: {
                     $cond: [
                         { $eq: [{ $ifNull: ['$creationProfit', null] }, null] },
                         null,
-                        {
-                            $divide: [
-                                { $max: [0, { $multiply: ['$creationProfit', -1] }] },
-                                '$primarySpec.experienceGranted.experienceAmount',
-                            ],
-                        },
+                        { $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr] },
                     ],
                 },
             },
         },
-        // Most XP first; among equals, the one with a known cost, then the cheaper.
+        // Most XP per action first; among equals, the one with a known cost, then the cheaper.
         { $set: { costKnown: { $ne: ['$gpPerXp', null] } } },
-        { $sort: { xp: -1, costKnown: -1, gpPerXp: 1, name: 1 } },
+        { $sort: { actionXp: -1, costKnown: -1, gpPerXp: 1, name: 1 } },
         {
             $group: {
                 _id: { $toLower: '$primarySpec.experienceGranted.skillName' },
@@ -841,6 +846,7 @@ export async function getBestXp(
                     ),
                 },
                 xp: { $first: '$xp' },
+                actionXp: { $first: '$actionXp' },
                 gpPerXp: { $first: '$gpPerXp' },
             },
         },
@@ -852,10 +858,16 @@ export async function getBestXp(
         const skill = canonicalSkill(row._id);
         if (!skill) continue;
         const existing = bySkill.get(skill);
-        if (existing && existing.xp >= row.xp) continue;
-        bySkill.set(skill, { skill, item: toHomepageItem(row.item), xp: row.xp, gpPerXp: row.gpPerXp });
+        if (existing && existing.actionXp >= row.actionXp) continue;
+        bySkill.set(skill, {
+            skill,
+            item: toHomepageItem(row.item),
+            xp: row.xp,
+            actionXp: row.actionXp,
+            gpPerXp: row.gpPerXp,
+        });
     }
     return Array.from(bySkill.values())
-        .sort((a, b) => b.xp - a.xp)
+        .sort((a, b) => b.actionXp - a.actionXp)
         .slice(0, limit);
 }
