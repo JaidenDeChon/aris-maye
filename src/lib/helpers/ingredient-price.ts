@@ -1,11 +1,10 @@
 /**
  * What a crafter actually pays for one unit of an ingredient.
  *
- * The Grand Exchange price comes first. `cost` — OSRSBox's base game value — is only a
- * price for something you can actually buy at it, so it is used for GE-tradeable items
- * and for currency, and withheld otherwise: an untradeable intermediate like
- * "Oak seedling (w)" carries `cost: 1`, and spending that made saplings look like a
- * 31,500% return.
+ * That is its Grand Exchange price. `cost` — OSRSBox's base game value — is only a price for
+ * currency. Nobody sells anything else at it, so an item without a GE price has no known price: an
+ * untradeable intermediate like "Oak seedling (w)" carries `cost: 1`, and spending that made
+ * saplings look like a 31,500% return.
  */
 import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '#lib/constants/alchemy.ts';
 import type { IOsrsboxItem } from '#lib/models/osrsbox-db-item.ts';
@@ -51,7 +50,7 @@ export const currencyItemNames: readonly string[] = CURRENCY_ITEM_NAMES;
 export function resolveIngredientUnitPrice(item?: PricedItem | null): number | null {
     if (!item) return null;
 
-    const usableCost = item.tradeable_on_ge || isCurrencyItem(item.name) ? (item.cost ?? null) : null;
+    const usableCost = isCurrencyItem(item.name) ? (item.cost ?? null) : null;
     const price = item.highPrice ?? item.lowPrice ?? usableCost;
 
     return typeof price === 'number' ? price : null;

@@ -6,7 +6,7 @@
  * Bump whenever a guide snapshot's shape changes. Every deploy preview reads the same
  * `osrsbox-dev` database, so each version reads and writes its own documents.
  */
-export const GUIDE_SNAPSHOT_VERSION = 1;
+export const GUIDE_SNAPSHOT_VERSION = 2;
 
 export const GUIDE_SNAPSHOT_COLLECTION = 'guide-snapshots';
 

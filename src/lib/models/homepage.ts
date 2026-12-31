@@ -134,6 +134,8 @@ export type HomepageBestXp = {
     item: HomepageItem;
     /** XP for making one. */
     xp: number;
+    /** XP for one go at the recipe, which is more than `xp` when it makes several at once. */
+    actionXp: number;
     /**
      * What each XP costs: 0 when making it turns a profit, null when an ingredient has no value to
      * put on it.

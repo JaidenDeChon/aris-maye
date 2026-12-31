@@ -112,3 +112,24 @@ export function cheapestShopPrice(storePrices: readonly ShopSellTerms[] | null |
     }
     return cheapest;
 }
+
+/** The parts of a stored shop record that say what the shop pays a player. */
+export interface ShopBuyTerms {
+    shop: string;
+    firstPrice: number;
+    currency: string | null;
+}
+
+/** A wiki category the shop scraper picked up, not somewhere a player can sell. */
+export const UNUSED_SHOPS = 'Unused shops';
+
+/**
+ * The most any shop pays in coins for the first one of an item, or null when none buys it.
+ * @param storePrices - The item's stored shop records.
+ */
+export function bestShopSale(storePrices: readonly ShopBuyTerms[] | null | undefined): number | null {
+    const offers = (storePrices ?? [])
+        .filter((shop) => !shop.currency && shop.shop !== UNUSED_SHOPS && shop.firstPrice > 0)
+        .map((shop) => shop.firstPrice);
+    return offers.length ? Math.max(...offers) : null;
+}

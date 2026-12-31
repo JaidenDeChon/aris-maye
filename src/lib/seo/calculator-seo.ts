@@ -24,6 +24,14 @@ export function buildSkillCalculatorSeo(skill: XpGuideSkill): PageSeo {
     };
 }
 
+export const bankToXpSeo: PageSeo = {
+    title: 'OSRS Bank to XP Planner: What to Make With Your Bank',
+    description:
+        'See how much XP the supplies in your OSRS bank are worth, what to make with them at your levels, and what it does to your gp.',
+    canonicalPath: '/calculators/bank-to-xp',
+    robots: 'index',
+};
+
 export const geTaxCalculatorSeo: PageSeo = {
     title: 'OSRS GE Tax Calculator: What You Keep',
     description:

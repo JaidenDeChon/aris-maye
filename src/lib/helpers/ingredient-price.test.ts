@@ -18,8 +18,9 @@ describe('resolveIngredientUnitPrice', () => {
         expect(resolveIngredientUnitPrice({ name: 'Acorn', tradeable_on_ge: true, cost: 47, lowPrice: 120 })).toBe(120);
     });
 
-    it('uses cost for a tradeable item with no live price', () => {
-        expect(resolveIngredientUnitPrice({ name: 'Acorn', tradeable_on_ge: true, cost: 47 })).toBe(47);
+    it('reports no price for a tradeable item with no live price', () => {
+        // Its base value is what the game calls it worth, not what anyone sells it for.
+        expect(resolveIngredientUnitPrice({ name: 'Acorn', tradeable_on_ge: true, cost: 47 })).toBeNull();
     });
 
     it('reports no price for an untradeable ingredient', () => {
