@@ -10,6 +10,7 @@
     import { Separator } from '#lib/components/ui/separator/index.ts';
     import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
     import type { Snippet } from 'svelte';
+    import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 
     const OSRS_WIKI_API = 'https://oldschool.runescape.wiki/api.php';
 
@@ -176,9 +177,9 @@
         if (!Array.isArray(specs)) return [];
 
         return specs
-            .map((spec) => {
-                const experienceGranted = Array.isArray((spec as any)?.experienceGranted)
-                    ? (spec as any).experienceGranted
+            .map((spec: Partial<GameItemCreationSpecs> | null) => {
+                const experienceGranted = Array.isArray(spec?.experienceGranted)
+                    ? spec.experienceGranted
                           .map((row: any) => ({
                               skillName: row?.skillName ?? '',
                               experienceAmount: toStringField(row?.experienceAmount ?? ''),
@@ -186,8 +187,8 @@
                           .filter((row: any) => row.skillName || row.experienceAmount)
                     : [];
 
-                const requiredSkills = Array.isArray((spec as any)?.requiredSkills)
-                    ? (spec as any).requiredSkills
+                const requiredSkills = Array.isArray(spec?.requiredSkills)
+                    ? spec.requiredSkills
                           .map((row: any) => ({
                               skillName: row?.skillName ?? '',
                               skillLevel: toStringField(row?.skillLevel ?? ''),
@@ -195,8 +196,8 @@
                           .filter((row: any) => row.skillName || row.skillLevel)
                     : [];
 
-                const ingredients = Array.isArray((spec as any)?.ingredients)
-                    ? (spec as any).ingredients
+                const ingredients = Array.isArray(spec?.ingredients)
+                    ? spec.ingredients
                           .map((row: any) => ({
                               consumedDuringCreation: Boolean(row?.consumedDuringCreation),
                               amount: toStringField(row?.amount ?? ''),
@@ -213,7 +214,7 @@
                     experienceGranted,
                     requiredSkills,
                     ingredients,
-                    outputAmount: toStringField((spec as any)?.outputAmount),
+                    outputAmount: toStringField(spec?.outputAmount),
                 };
             })
             .filter(Boolean) as CreationSpecForm[];
