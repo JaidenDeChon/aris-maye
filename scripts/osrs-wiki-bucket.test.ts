@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test';
-import { fetchWikiItemNumbers, indexItemNumbers, itemNumbersForName, parseRecipeRow } from './osrs-wiki-bucket';
+import {
+    fetchWikiItemNumbers,
+    indexItemNumbers,
+    indexItemPages,
+    itemNumbersForName,
+    parseRecipeRow,
+    pickByNumber,
+    type WikiItemRow,
+} from './osrs-wiki-bucket';
 
 const realFetch = globalThis.fetch;
 afterEach(() => {
@@ -17,25 +25,46 @@ function answerWith(...responses: unknown[]): number[] {
     return offsets;
 }
 
+const ITEM_ROWS: WikiItemRow[] = [
+    { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: '' },
+    { page_name: 'Prayer potion', item_name: 'Prayer potion(3)', item_id: ['139'] },
+    { page_name: 'Prayer potion', item_name: 'Prayer potion(4)', item_id: ['2434'], default_version: '' },
+    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7521'] },
+    { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7523'], default_version: '' },
+    { page_name: 'Teak portal', item_name: 'Teak portal', item_id: ['interface8328'], default_version: '' },
+];
+
 describe('indexItemNumbers', () => {
-    const numbers = indexItemNumbers([
-        { page_name: 'Goat horn', item_name: 'Goat horn', item_id: ['9735'], default_version: '' },
-        { page_name: 'Prayer potion', item_name: 'Prayer potion(3)', item_id: ['139'] },
-        { page_name: 'Prayer potion', item_name: 'Prayer potion(4)', item_id: ['2434'], default_version: '' },
-        { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7521'], default_version: '' },
-        { page_name: 'Cooked crab', item_name: 'Cooked crab', item_id: ['7523'] },
-        { page_name: 'Teak portal', item_name: 'Teak portal', item_id: ['interface8328'], default_version: '' },
-    ]);
+    const numbers = indexItemNumbers(ITEM_ROWS);
 
     it.each([
         ['an item, whatever its case', 'GOAT horn', [9735]],
         ['one version of an item', 'Prayer potion(3)', [139]],
         ["a page, as its default version's", 'Prayer potion', [2434]],
-        ['a name several items share', 'Cooked crab', [7521, 7523]],
+        ['a name several items share, the default version first', 'Cooked crab', [7523, 7521]],
         ['something with no item number', 'Teak portal', []],
         ['a name the wiki lacks', 'Desert goat horn', []],
     ])('finds the numbers of %s', (_, name, expected) => {
         expect(itemNumbersForName(numbers, name)).toEqual(expected);
+    });
+});
+
+describe('indexItemPages', () => {
+    it("lists the page of every version, and nothing that isn't an item in the game", () => {
+        expect([...indexItemPages(ITEM_ROWS)]).toEqual([
+            [9735, 'Goat horn'],
+            [139, 'Prayer potion'],
+            [2434, 'Prayer potion'],
+            [7521, 'Cooked crab'],
+            [7523, 'Cooked crab'],
+        ]);
+    });
+});
+
+describe('pickByNumber', () => {
+    it('takes the first number we have, whatever order our items are in', () => {
+        expect(pickByNumber([5, 3, 2], [{ id: 2 }, { id: 3 }])).toEqual({ id: 3 });
+        expect(pickByNumber([5], [{ id: 2 }])).toBeNull();
     });
 });
 

@@ -40,8 +40,11 @@ export type WikiRecipe = {
     tools: string[];
 };
 
-/** Item numbers by lower-case item name. One name can cover several. */
+/** Item numbers by lower-case item name. One name can cover several, its default version's first. */
 export type WikiItemNumbers = ReadonlyMap<string, readonly number[]>;
+
+/** The title of each item's page, by item number. */
+export type WikiItemPages = ReadonlyMap<number, string>;
 
 /**
  * Reads a whole bucket.
@@ -72,6 +75,11 @@ async function fetchBucket<Row>(bucket: string, fields: (keyof Row & string)[]):
 
 const nameKey = (name: string) => name.trim().toLowerCase();
 
+/** The game's item numbers in a row. Interface-only items have ones like "interface8330", which aren't. */
+const gameNumbers = ({ item_id = [] }: WikiItemRow) => item_id.filter((id) => /^\d+$/.test(id)).map(Number);
+
+const isDefaultVersion = ({ default_version }: WikiItemRow) => default_version !== undefined;
+
 /**
  * Lists the item numbers behind each name.
  *
@@ -87,19 +95,32 @@ export function indexItemNumbers(rows: WikiItemRow[]): WikiItemNumbers {
         index.set(nameKey(name), [...(index.get(nameKey(name)) ?? []), ...numbers]);
     };
 
-    for (const row of rows) {
-        // Interface-only items have numbers like "interface8330", which aren't the game's item numbers.
-        const numbers = (row.item_id ?? []).filter((id) => /^\d+$/.test(id)).map(Number);
-        add(byItemName, row.item_name, numbers);
-        if (row.default_version !== undefined) add(byPageName, row.page_name, numbers);
+    const defaultsFirst = [...rows.filter(isDefaultVersion), ...rows.filter((row) => !isDefaultVersion(row))];
+    for (const row of defaultsFirst) {
+        add(byItemName, row.item_name, gameNumbers(row));
+        if (isDefaultVersion(row)) add(byPageName, row.page_name, gameNumbers(row));
     }
 
     return new Map([...byPageName, ...byItemName]);
 }
 
+/** Lists the page each item number is on, which is where a renamed item is found again. */
+export function indexItemPages(rows: WikiItemRow[]): WikiItemPages {
+    return new Map(rows.flatMap((row) => gameNumbers(row).map((number) => [number, row.page_name] as const)));
+}
+
 /** The item numbers a wiki name stands for, none when the wiki has no such item. */
 export function itemNumbersForName(numbers: WikiItemNumbers, name: string): readonly number[] {
     return numbers.get(nameKey(name)) ?? [];
+}
+
+/** The first of a name's item numbers that we have, so a name for several versions means its default. */
+export function pickByNumber<Item extends { id: number }>(
+    numbers: readonly number[],
+    items: readonly Item[],
+): Item | null {
+    const number = numbers.find((wanted) => items.some(({ id }) => id === wanted));
+    return items.find(({ id }) => id === number) ?? null;
 }
 
 /** The wiki stores a quantity as text on some recipes and as a number on others. */
@@ -131,11 +152,14 @@ export function parseRecipeRow(row: WikiRecipeRow): WikiRecipe | null {
     };
 }
 
+/** Reads every item infobox on the wiki. */
+export function fetchWikiItems(): Promise<WikiItemRow[]> {
+    return fetchBucket<WikiItemRow>('infobox_item', ['page_name', 'item_name', 'item_id', 'default_version']);
+}
+
 /** Reads the item number behind every item name on the wiki. */
 export async function fetchWikiItemNumbers(): Promise<WikiItemNumbers> {
-    return indexItemNumbers(
-        await fetchBucket<WikiItemRow>('infobox_item', ['page_name', 'item_name', 'item_id', 'default_version']),
-    );
+    return indexItemNumbers(await fetchWikiItems());
 }
 
 /** Reads every recipe on the wiki. */
