@@ -27,6 +27,7 @@
         "remove-duplicate-items": "bun run --env-file .env scripts/remove-duplicate-items.ts",
         "normalize-wiki-names": "bun run --env-file .env scripts/normalize-wiki-names.ts",
         "repair-ingredient-links": "bun run --env-file .env scripts/repair-ingredient-links.ts",
+        "repair-missing-ingredients": "bun run --env-file .env scripts/repair-missing-ingredients.ts",
         "populate-store-prices": "bun run --env-file .env scripts/populate-store-prices.ts",
         "promote-db": "bun run --env-file .env scripts/promote-db.ts",
         "restore-creation-specs": "bun run --env-file .env scripts/restore-creation-specs.ts",
