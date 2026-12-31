@@ -87,7 +87,7 @@ type WikiParseResponse = { parse?: { text?: WikiParseText; sections?: { index: s
 /**
  * Generic helper to call the MediaWiki API with JSON output.
  */
-async function wikiApi(params: Record<string, string>): Promise<WikiParseResponse> {
+export async function wikiApi<Response = WikiParseResponse>(params: Record<string, string>): Promise<Response> {
     const url = new URL(OSRS_WIKI_API);
 
     Object.entries({
@@ -106,7 +106,7 @@ async function wikiApi(params: Record<string, string>): Promise<WikiParseRespons
         await throttleWikiRequest();
 
         const res = await fetch(url.toString(), { headers: { 'User-Agent': USER_AGENT } });
-        if (res.ok) return (await res.json()) as WikiParseResponse;
+        if (res.ok) return (await res.json()) as Response;
 
         lastError = new Error(`OSRS wiki API error: ${res.status} ${res.statusText}`);
 

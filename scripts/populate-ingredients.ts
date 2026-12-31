@@ -18,6 +18,8 @@ import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
 import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
+import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
+import { fetchWikiItemNumbers, itemNumbersForName, pickByNumber, type WikiItemNumbers } from './osrs-wiki-bucket';
 
 /**
  * ====================================================================================================================
@@ -44,6 +46,8 @@ const progressState = {
     recentRequests: [] as number[],
 };
 let itemIdLookupMap: Map<string, mongoose.Types.ObjectId> | null = null;
+/** The wiki's item numbers, read once, and only when a name can't be found. */
+let wikiItemNumbers: Promise<WikiItemNumbers> | null = null;
 const wikiPageVersionCache = new Map<string, string[]>();
 let isShuttingDown = false;
 const originalConsole = {
@@ -94,6 +98,7 @@ async function performCleanup(params?: {
 
     logUpdate.done();
     progressState.active = false;
+    reportUnresolvedIngredients();
 
     if (exitAfter) process.exit(exitCode);
 }
@@ -159,6 +164,8 @@ const ownerNotFoundErrors: string[] = [];
 const noWikiMethodsErrors: string[] = [];
 const creationSpecsEmptyErrors: string[] = [];
 const unresolvedIngredientErrors: string[] = [];
+/** The items whose recipes lack each ingredient that couldn't be matched. */
+const itemsByUnresolvedIngredient = new Map<string, Set<string>>();
 
 function logOwnerNotFound(identifier: string) {
     ownerNotFoundErrors.push(`identifier="${identifier}"`);
@@ -180,6 +187,24 @@ function logUnresolvedIngredient(owner: OsrsboxItemDocument, ingredientName: str
     unresolvedIngredientErrors.push(
         `_id=${owner._id.toString()} | name="${owner.name}" | ingredient="${ingredientName}"`,
     );
+    const items = itemsByUnresolvedIngredient.get(ingredientName) ?? new Set();
+    itemsByUnresolvedIngredient.set(ingredientName, items.add(owner.name));
+}
+
+/**
+ * Lists every ingredient that couldn't be matched, as the last thing a run says.
+ *
+ * The recipes that take them are stored without them, so they look cheaper than they are.
+ */
+function reportUnresolvedIngredients() {
+    if (!itemsByUnresolvedIngredient.size) return;
+    logWithProgress(
+        'warn',
+        `🚨 [creation-importer] ${itemsByUnresolvedIngredient.size} ingredient(s) match no item we have, so the recipes that take them cost too little. Most likely they're newer than our item data:`,
+    );
+    for (const [ingredient, items] of itemsByUnresolvedIngredient) {
+        logWithProgress('warn', `🚨 [creation-importer]   ${ingredient}: ${[...items].join(', ')}`);
+    }
 }
 
 /**
@@ -287,60 +312,6 @@ async function getVersionsForWikiPage(pageTitle: string | null | undefined): Pro
 
 function escapeRegex(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function shouldIgnoreIngredientName(name: string): boolean {
-    return name.trim().toLowerCase() === 'string jewellery';
-}
-
-function buildIngredientLookupCandidates(rawName: string): { candidates: string[]; ignore: boolean } {
-    const trimmed = rawName.trim();
-    const lower = trimmed.toLowerCase();
-    const candidates: string[] = [];
-
-    // Default ambiguous "Axe" to a bronze axe but keep the raw name as a fallback.
-    if (lower === 'axe') {
-        candidates.push('Bronze axe');
-    }
-
-    // Pendant of Ates (inert) should map to Pendant of ates
-    if (lower.startsWith('pendant of ates')) {
-        candidates.push('Pendant of ates');
-    }
-
-    // "___ tribal mask" -> "Tribal mask (___)"
-    const tribalMatch = trimmed.match(/^(.*)\s+tribal mask$/i);
-    if (tribalMatch) {
-        const descriptor = tribalMatch[1]?.trim();
-        if (descriptor) {
-            const displayDescriptor = descriptor.charAt(0).toUpperCase() + descriptor.slice(1);
-            candidates.push(`Tribal mask (${descriptor})`);
-            candidates.push(`Tribal mask (${displayDescriptor})`);
-        }
-    }
-
-    candidates.push(trimmed);
-
-    // Some wiki ingredient strings include explanatory parentheses that aren't part of the in-game name.
-    if (lower.startsWith('herb tea mix')) {
-        candidates.push('Herb tea mix');
-    }
-
-    const parentheticalMatch = trimmed.match(/^(.*)\s+\([^)]+\)$/);
-    if (parentheticalMatch) {
-        const base = parentheticalMatch[1]?.trim();
-        if (base) candidates.push(base);
-    }
-
-    const deduped: string[] = [];
-    for (const c of candidates) {
-        if (!deduped.includes(c)) deduped.push(c);
-    }
-
-    return {
-        candidates: deduped,
-        ignore: shouldIgnoreIngredientName(trimmed),
-    };
 }
 
 function isCursorNotFoundError(err: unknown): boolean {
@@ -467,6 +438,27 @@ async function findItemByDisplayName(name: string): Promise<OsrsboxItemDocument 
 }
 
 /**
+ * Finds an item the wiki knows by a name we don't, by its item number.
+ *
+ * That's what a rename looks like: the wiki has the new name, our data the old one, and the number is
+ * the same in both.
+ *
+ * Throws when the wiki's item numbers can't be read. The item being imported then keeps the recipes it
+ * has and is reported as failed, and the run goes on: carrying on without the ingredient would store the
+ * very recipe this exists to prevent.
+ * @param name - The ingredient as the wiki writes it.
+ * @returns The item's `_id`, or null when we don't have it.
+ */
+async function findItemIdByWikiNumber(name: string): Promise<mongoose.Types.ObjectId | null> {
+    wikiItemNumbers ??= fetchWikiItemNumbers();
+    const numbers = itemNumbersForName(await wikiItemNumbers, name);
+    if (!numbers.length) return null;
+
+    recordAtlasRequest();
+    return pickByNumber(numbers, await OsrsboxItemModel.find({ id: { $in: [...numbers] } }).exec())?._id ?? null;
+}
+
+/**
  * Resolve an item name from the wiki parser to an OsrsboxItemDocument._id,
  * with a small cache to avoid repeated lookups.
  */
@@ -510,6 +502,12 @@ async function resolveItemIdForName(
                 return { itemId: doc._id, ignored: false };
             }
         }
+    }
+
+    const renamed = await findItemIdByWikiNumber(name);
+    if (renamed) {
+        cache.set(rawKey, renamed);
+        return { itemId: renamed, ignored: false };
     }
 
     logWithProgress(
