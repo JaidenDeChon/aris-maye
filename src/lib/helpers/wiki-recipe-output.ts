@@ -14,6 +14,12 @@ export type WikiOutput = { name: string; quantity: number };
 /** The skill whose items can be poured from one bottle to another. Charges on jewellery can't. */
 const DECANTABLE_SKILL = 'herblore';
 
+/**
+ * How the wiki names a potion's versions, such as "3 dose". The apothecary makes some potions for a
+ * fee, which gives no Herblore XP to know them by.
+ */
+const DOSE_VERSION = /^\d+ dose$/i;
+
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 /**
@@ -21,16 +27,18 @@ const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().t
  * @param itemNames - The item's in-game name, and its wiki name when that differs.
  * @param outputs - What the recipe makes.
  * @param xpSkills - The skills it gives XP in.
+ * @param wikiVersion - Which version of its wiki page the item is, on a page with several.
  */
 export function resolveOutputAmount(
     itemNames: string[],
     outputs: WikiOutput[],
     xpSkills: string[],
+    wikiVersion?: string | null,
 ): number | undefined {
     const named = outputs.find((output) => itemNames.some((name) => sameName(name, output.name)));
     if (named) return named.quantity;
 
-    if (xpSkills.some((skill) => sameName(skill, DECANTABLE_SKILL))) {
+    if (DOSE_VERSION.test(wikiVersion ?? '') || xpSkills.some((skill) => sameName(skill, DECANTABLE_SKILL))) {
         const wanted = itemNames.map(parseDoses).find((doses) => doses !== null);
         for (const output of outputs) {
             const made = parseDoses(output.name);

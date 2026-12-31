@@ -21,8 +21,9 @@ Each entry in `creationSpecs` has an `outputAmount`: how many of **this** item o
 | Prayer potion(4) | 1 Prayer potion(3)      | 0.75           |
 | Prayer potion(1) | 1 Prayer potion(3)      | 3              |
 
-Only Herblore items are split by dose, because potions can be poured from one vial to another.
-Charges on jewellery can't, so a Games necklace(1) isn't counted as an eighth of a Games necklace(8).
+Only potions are split by dose, because they can be poured from one vial to another. They are the
+items made with Herblore, and those whose version on the wiki is a dose, like "3 dose". Charges on
+jewellery can't be moved, so a Games necklace(1) isn't counted as an eighth of a Games necklace(8).
 
 `src/lib/helpers/wiki-recipe-output.ts` works the amount out during an import, and
 `src/lib/helpers/recipe-output.ts` reads it. A recipe with no amount counts as making one.
