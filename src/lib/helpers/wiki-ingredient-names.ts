@@ -1,5 +1,8 @@
+/** Folds a name for comparing: the wiki and our data can differ in case and in spaces around it. */
+export const nameKey = (name: string) => name.trim().toLowerCase();
+
 function shouldIgnoreIngredientName(name: string): boolean {
-    return name.trim().toLowerCase() === 'string jewellery';
+    return nameKey(name) === 'string jewellery';
 }
 
 /**

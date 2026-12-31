@@ -7,6 +7,7 @@
  * Item numbers are what survive a rename. The game renamed "Desert goat horn" to "Goat horn", but it is
  * still item 9735, both on the wiki and in our data.
  */
+import { nameKey } from '../src/lib/helpers/wiki-ingredient-names';
 import { wikiApi } from './osrs-wiki-creation';
 
 /** The most rows the wiki returns at once. */
@@ -72,8 +73,6 @@ async function fetchBucket<Row>(bucket: string, fields: (keyof Row & string)[]):
     if (!rows.length) throw new Error(`OSRS wiki returned no ${bucket} data.`);
     return rows;
 }
-
-const nameKey = (name: string) => name.trim().toLowerCase();
 
 /** The game's item numbers in a row. Interface-only items have ones like "interface8330", which aren't. */
 const gameNumbers = ({ item_id = [] }: WikiItemRow) => item_id.filter((id) => /^\d+$/.test(id)).map(Number);

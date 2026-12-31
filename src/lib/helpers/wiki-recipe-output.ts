@@ -6,6 +6,7 @@
  * as the share of one that 3 doses fill.
  */
 import { parseDoses } from '#lib/helpers/recipe-output.ts';
+import { nameKey } from '#lib/helpers/wiki-ingredient-names.ts';
 import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 
 /** One thing a recipe makes, as the wiki lists it. */
@@ -20,7 +21,7 @@ const DECANTABLE_SKILL = 'herblore';
  */
 const DOSE_VERSION = /^\d+ dose$/i;
 
-const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const sameName = (a: string, b: string) => nameKey(a) === nameKey(b);
 
 /** Whether an item's doses can be poured from one vial to another. */
 const canDecant = (skills: string[], wikiVersion?: string | null) =>

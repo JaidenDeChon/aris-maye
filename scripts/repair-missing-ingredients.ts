@@ -24,7 +24,7 @@ import {
     type WantedIngredient,
     type WantedRecipe,
 } from '../src/lib/helpers/missing-ingredients';
-import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
+import { buildIngredientLookupCandidates, nameKey } from '../src/lib/helpers/wiki-ingredient-names';
 import { deriveWikiPageIdentity } from '../src/lib/helpers/wiki-page-title';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import {
@@ -88,8 +88,6 @@ const ITEM_FIELDS = {
     tradeable_on_ge: 1,
     creationSpecs: 1,
 };
-
-const nameKey = (name: string) => name.trim().toLowerCase();
 
 function groupBy<Key, Value>(values: Value[], keysOf: (value: Value) => Key[]): Map<Key, Value[]> {
     const groups = new Map<Key, Value[]>();

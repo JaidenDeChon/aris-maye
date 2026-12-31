@@ -6,6 +6,7 @@
  * the first of those looked like the serum's own recipe, for a fraction of what it takes.
  */
 import type { SkillLevelDesignation } from '#lib/models/osrsbox-db-item.ts';
+import { nameKey } from '#lib/helpers/wiki-ingredient-names.ts';
 import { makesAnotherDose } from '#lib/helpers/wiki-recipe-output.ts';
 
 /** The parts of a wiki recipe that tell which item it makes, and from what. */
@@ -22,8 +23,6 @@ export type PageOwner = {
     /** Which version of the page it is, on a page with several. */
     wikiVersion?: string | null;
 };
-
-const nameKey = (name: string) => name.trim().toLowerCase();
 
 const levelsKey = (levels: SkillLevelDesignation[]) =>
     levels
