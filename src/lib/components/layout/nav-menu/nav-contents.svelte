@@ -14,6 +14,7 @@
         GraduationCap,
         Shield,
         Calculator,
+        PiggyBank,
         Receipt,
         Shirt,
     } from '@lucide/svelte';
@@ -89,6 +90,12 @@
             href: resolve('calculators'),
             icon: Calculator,
             exact: true,
+        },
+
+        {
+            title: 'Bank to XP',
+            href: resolve('calculators/bank-to-xp'),
+            icon: PiggyBank,
         },
 
         {

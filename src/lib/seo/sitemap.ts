@@ -30,6 +30,7 @@ export function sitemapUrls(itemIds: number[], base: string = SITE_URL): string[
         ...GUIDE_PAGES.map((guide) => guide.path),
         ...XP_GUIDE_SKILLS.map((skill) => `/guides/cheapest-xp/${skill.slug}`),
         '/calculators',
+        '/calculators/bank-to-xp',
         ...XP_GUIDE_SKILLS.map((skill) => `/calculators/${skill.slug}`),
         '/calculators/ge-tax',
         '/transmog-dressing-room',

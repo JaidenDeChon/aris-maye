@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'bun:test';
 import { XP_GUIDE_SKILLS, findXpGuideSkill } from '#lib/constants/guides.ts';
 import { DESCRIPTION_MAX, DESCRIPTION_MIN, TITLE_MAX } from './fit-text';
-import { buildSkillCalculatorSeo, calculatorsHubSeo, geTaxCalculatorSeo } from './calculator-seo';
+import { bankToXpSeo, buildSkillCalculatorSeo, calculatorsHubSeo, geTaxCalculatorSeo } from './calculator-seo';
 import { buildCheapestXpSkillSeo } from './guide-seo';
 
 const all = [
     ['hub', calculatorsHubSeo],
+    ['bank to XP', bankToXpSeo],
     ['ge tax', geTaxCalculatorSeo],
     ...XP_GUIDE_SKILLS.map((skill) => [skill.slug, buildSkillCalculatorSeo(skill)] as const),
 ] as const;
@@ -40,6 +41,7 @@ describe('calculator SEO', () => {
 
     it('is canonical to the bare path', () => {
         expect(calculatorsHubSeo.canonicalPath).toBe('/calculators');
+        expect(bankToXpSeo.canonicalPath).toBe('/calculators/bank-to-xp');
         expect(geTaxCalculatorSeo.canonicalPath).toBe('/calculators/ge-tax');
         expect(buildSkillCalculatorSeo(findXpGuideSkill('Herblore')!).canonicalPath).toBe('/calculators/herblore');
     });

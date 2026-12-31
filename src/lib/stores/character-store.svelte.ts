@@ -1,12 +1,7 @@
 // src/lib/stores/character-store.svelte.ts
 import { LocalStorageStoreNames } from '#lib/constants/enums/local-storage-store-names.ts';
 import type { CharacterProfile } from '#lib/models/player-stats.ts';
-import {
-    DEFAULT_ACCOUNT_TYPE,
-    canUseGrandExchange,
-    normalizeAccountType,
-    type AccountType,
-} from '#lib/models/account-type.ts';
+import { canUseGrandExchange, normalizeAccountType, type AccountType } from '#lib/models/account-type.ts';
 import { LocalStorage } from '#lib/services/persisted-store.svelte.ts';
 import type { Outfit } from '#lib/transmog/outfit.ts';
 
@@ -48,15 +43,18 @@ export function getActiveCharacter() {
     return _store.current.activeCharacter;
 }
 
+// live proxied profile of the active character, or undefined when none is selected.
+export function getActiveProfile(): CharacterProfile | undefined {
+    const activeId = _store.current.activeCharacter;
+    if (activeId === undefined || activeId === null) return undefined;
+    return _store.current.characters.find((c) => String(c.id) === String(activeId));
+}
+
 // live proxied account type of the active character.
 // Falls back to the default when no character is selected, so a visitor with no profile keeps
 // seeing Grand Exchange prices exactly as before.
 export function getActiveAccountType(): AccountType {
-    const activeId = _store.current.activeCharacter;
-    if (activeId === undefined || activeId === null) return DEFAULT_ACCOUNT_TYPE;
-
-    const active = _store.current.characters.find((c) => String(c.id) === String(activeId));
-    return normalizeAccountType(active?.accountType);
+    return normalizeAccountType(getActiveProfile()?.accountType);
 }
 
 /** Whether the active character's account type is an Ironman one, ignoring any toggle. */
