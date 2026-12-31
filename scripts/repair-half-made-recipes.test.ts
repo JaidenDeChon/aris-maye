@@ -1,6 +1,6 @@
 /**
- * Coverage for leaving out the recipes that make a half-made version of an item: in an import, and in the
- * repair of recipes already stored.
+ * Coverage for leaving out the recipes that make something else, a half-made version of an item or another
+ * item of the same name: in an import, and in the repair of recipes already stored.
  *
  * Writes to a real MongoDB, with the wiki's answers made up here. Set TEST_MONGO_URI to point at a throwaway
  * instance, as in game-item-creation-cost.test.ts. Skipped when no such instance is reachable.
@@ -11,8 +11,13 @@ import os from 'node:os';
 import path from 'node:path';
 import mongoose from 'mongoose';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
-import { importCreationForItemTitle, type PageRecipes } from './populate-ingredients';
-import { keepOwnRecipes, repairHalfMadeRecipes } from './repair-half-made-recipes';
+import type { PageRecipes } from './populate-ingredients';
+
+// The wiki reader takes its waiting time between requests once, when it loads. There's no wiki to spare here.
+process.env.WIKI_MIN_REQUEST_MS = '0';
+const { importCreationForItemTitle } = await import('./populate-ingredients');
+const { keepOwnRecipes, leaveOutNamesakes, repairHalfMadeRecipes } = await import('./repair-half-made-recipes');
+delete process.env.WIKI_MIN_REQUEST_MS;
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
 const TEST_DB = 'aris-maye-test-half-made';
@@ -29,11 +34,19 @@ const ids = {
     weed: 1526,
     nails: 10937,
     cocktail: 500,
+    key: 22087,
+    fakeKey: 22092,
+    keyPiece: 22093,
+    burntCrab: 7520,
+    giantCrab: 7518,
 };
 
 const CRAFT_XP = 1;
 const SERUM_LEVEL = 65;
 const COCKTAIL_LEVEL = 5;
+const KEY_LEVEL = 70;
+const GIANT_CRAB_LEVEL = 21;
+const RED_CRAB_LEVEL = 48;
 
 const spec = (ingredients: number[], skillLevel = SERUM_LEVEL): GameItemCreationSpecs => ({
     experienceGranted: [{ skillName: 'Herblore', experienceAmount: CRAFT_XP }],
@@ -53,7 +66,7 @@ describe('keepOwnRecipes', () => {
         fromScratch: [total],
         fromHalfMade: [lastStep],
         others: [step1, step2],
-        makesOnlyVariants: false,
+        makesOnlyOthers: false,
     };
 
     it('removes the recipes of half-made versions, and puts the one from scratch first', () => {
@@ -67,6 +80,31 @@ describe('keepOwnRecipes', () => {
 
     it('never leaves an item with no recipe', () => {
         expect(keepOwnRecipes([step1, step2], page)).toBeNull();
+    });
+});
+
+const key = spec([ids.keyPiece], KEY_LEVEL);
+const giantCrab = spec([ids.giantCrab], GIANT_CRAB_LEVEL);
+/** Raw red crab meat is newer than our data, so the recipe was stored without it. */
+const redCrab = spec([], RED_CRAB_LEVEL);
+
+describe('leaveOutNamesakes', () => {
+    it("removes another item's recipe and keeps the item's own", () => {
+        expect(leaveOutNamesakes([giantCrab, redCrab], [giantCrab], [redCrab])).toEqual([giantCrab]);
+    });
+
+    it("gives an item its own recipe when it only had another's", () => {
+        expect(leaveOutNamesakes([redCrab], [giantCrab], [redCrab])).toEqual([giantCrab]);
+    });
+
+    it("keeps one that lacks an ingredient when it could be the item's own", () => {
+        const unfinished = spec([], GIANT_CRAB_LEVEL);
+        const namesake = spec([ids.keyPiece], GIANT_CRAB_LEVEL);
+        expect(leaveOutNamesakes([unfinished], [giantCrab], [namesake])).toEqual([unfinished]);
+    });
+
+    it('keeps a recipe the wiki does not have', () => {
+        expect(leaveOutNamesakes([key], [giantCrab], [redCrab])).toEqual([key]);
     });
 });
 
@@ -89,11 +127,11 @@ const row = (name: string) =>
     `<tr><td><a href="/w/x" title="${name}"><img src="x.png" /></a></td><td><a href="/w/x">${name}</a></td><td>1</td><td>1</td></tr>`;
 
 /** A recipe as the wiki lays one out: what goes in, a total, then what comes out. */
-const recipeHtml = (makes: string, inputs: string[]) =>
+const recipeHtml = (makes: string, inputs: string[], level = SERUM_LEVEL) =>
     `<div class="recipe-table">
         <table><caption>Requirements</caption><tbody>
             <tr><th>Skill</th><th>Level</th><th>XP</th></tr>
-            <tr><td><span data-skill="Herblore">Herblore</span></td><td>${SERUM_LEVEL}</td><td>${CRAFT_XP}</td></tr>
+            <tr><td><span data-skill="Herblore">Herblore</span></td><td>${level}</td><td>${CRAFT_XP}</td></tr>
         </tbody></table>
         <table><caption>Materials</caption><tbody>
             <tr><th colspan="2">Item</th><th>Quantity</th><th>Cost</th></tr>
@@ -110,16 +148,46 @@ const SERUM_PAGE = [
     recipeHtml('Sanfew serum(4)', ['Super restore(4)', 'Unicorn horn dust', 'Snake weed', 'Nail beast nails']),
 ].join('');
 
-/** Answers the importer's two wiki requests, or fails them all when the wiki is down. */
+const WIKI_PAGES: Record<string, string> = {
+    'Sanfew serum': SERUM_PAGE,
+    'Dragon key': recipeHtml('Dragon key', ['Dragon key piece'], KEY_LEVEL),
+    'Burnt giant crab meat': recipeHtml('Burnt giant crab meat', ['Giant crab meat'], GIANT_CRAB_LEVEL),
+    'Burnt crab meat': recipeHtml('Burnt crab meat', ['Raw red crab meat'], RED_CRAB_LEVEL),
+};
+
+const wikiItem = (page_name: string, item_name: string, id: number) => ({
+    page_name,
+    item_name,
+    item_id: [String(id)],
+    default_version: true,
+});
+
+/** Items that share a name on the wiki. The crab was renamed, and a newer one has its old name. */
+const NEW_BURNT_CRAB = 31701;
+const WIKI_ITEMS = [
+    wikiItem('Sanfew serum', 'Sanfew serum(4)', ids.serum),
+    wikiItem('Dragon key', 'Dragon key', ids.key),
+    wikiItem('Dragon key (unobtainable item)', 'Dragon key', ids.fakeKey),
+    wikiItem('Burnt giant crab meat', 'Burnt giant crab meat', ids.burntCrab),
+    wikiItem('Burnt crab meat', 'Burnt crab meat', NEW_BURNT_CRAB),
+];
+
+/** Answers the importer's wiki requests, or fails them all when the wiki is down. */
 function stubWiki({ down = false } = {}): typeof fetch {
     return (async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
         if (url.hostname !== 'oldschool.runescape.wiki') throw new Error(`Unexpected request to ${url.hostname}`);
         if (down) return new Response('', { status: 404 });
-        if (url.searchParams.get('page') !== 'Sanfew serum') return Response.json({ error: { code: 'missingtitle' } });
+        if (url.searchParams.get('action') === 'bucket') {
+            return Response.json({
+                bucket: url.searchParams.get('query')?.includes('.offset(0)') ? WIKI_ITEMS : [],
+            });
+        }
+        const text = WIKI_PAGES[url.searchParams.get('page') ?? ''];
+        if (!text) return Response.json({ error: { code: 'missingtitle' } });
         const sections = [{ index: '1', line: 'Creation' }];
         return Response.json({
-            parse: url.searchParams.get('prop') === 'sections' ? { sections } : { text: SERUM_PAGE },
+            parse: url.searchParams.get('prop') === 'sections' ? { sections } : { text },
         });
     }) as typeof fetch;
 }
@@ -168,6 +236,20 @@ const storedItems = () => [
     item(ids.weed, 'Snake weed'),
     item(ids.nails, 'Nail beast nails'),
     item(ids.cocktail, 'Cocktail', [spec([ids.serum], COCKTAIL_LEVEL)]),
+    // The importer reads the names of the ingredients once, so these are here for the tests further down.
+    item(ids.keyPiece, 'Dragon key piece'),
+    item(ids.giantCrab, 'Giant crab meat'),
+];
+
+/** Items with the recipe of another one of the same name, next to that one. */
+const storedNamesakes = () => [
+    item(ids.key, 'Dragon key', [key]),
+    {
+        ...item(ids.fakeKey, 'Dragon key', [key]),
+        wiki_name: 'Dragon key (unobtainable item)',
+        wiki_url: 'https://oldschool.runescape.wiki/w/Dragon_key_(unobtainable_item)',
+    },
+    item(ids.burntCrab, 'Burnt crab meat', [giantCrab, redCrab]),
 ];
 
 describe.skipIf(!reachable)('against a database', () => {
@@ -241,6 +323,44 @@ describe.skipIf(!reachable)('against a database', () => {
                 creationSpecs: [step1, step2, lastStep, total],
             },
         ]);
+    });
+
+    describe('with items that share their name', () => {
+        beforeEach(async () => {
+            await collection().insertMany(storedNamesakes());
+        });
+
+        it("doesn't import another item's recipe, and clears one stored earlier", async () => {
+            await importCreationForItemTitle(String(itemId(ids.fakeKey)));
+            expect(await recipesOf(ids.fakeKey)).toEqual([]);
+
+            await importCreationForItemTitle(String(itemId(ids.key)));
+            expect(ingredientsOf(await recipesOf(ids.key))).toEqual(ingredientsOf([key]));
+        });
+
+        it('imports a renamed item from its own page', async () => {
+            await importCreationForItemTitle(String(itemId(ids.burntCrab)));
+            expect(ingredientsOf(await recipesOf(ids.burntCrab))).toEqual(ingredientsOf([giantCrab]));
+        });
+
+        it("removes the other items' recipes, and changes nothing the second time", async () => {
+            expect((await repair(true)).written).toBe(3);
+            expect(await recipesOf(ids.fakeKey)).toEqual([]);
+            expect(await recipesOf(ids.burntCrab)).toEqual([giantCrab]);
+            expect(await recipesOf(ids.key)).toEqual([key]);
+            expect(lines).toContain(`  Dragon key (item ${ids.fakeKey}): remove 1 of 1`);
+
+            expect((await repair(true)).written).toBe(0);
+        });
+
+        it("gives an item its own recipe when it only had another's", async () => {
+            await collection().updateOne({ id: ids.burntCrab }, { $set: { creationSpecs: [redCrab] } });
+            await repair(true);
+            expect(ingredientsOf(await recipesOf(ids.burntCrab))).toEqual(ingredientsOf([giantCrab]));
+            expect(lines).toContain(
+                `  Burnt crab meat (item ${ids.burntCrab}): remove 1 of 1, and add 1 from its own page`,
+            );
+        });
     });
 
     it('touches nothing when a page cannot be read', async () => {

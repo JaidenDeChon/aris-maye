@@ -20,7 +20,13 @@ import { sortPageRecipes, type SortedRecipes } from '../src/lib/helpers/own-reci
 import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
 import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
-import { fetchWikiItemNumbers, itemNumbersForName, pickByNumber, type WikiItemNumbers } from './osrs-wiki-bucket';
+import {
+    fetchWikiItemIndex,
+    itemNumbersForName,
+    pickByNumber,
+    splitLookupTitles,
+    type WikiItemIndex,
+} from './osrs-wiki-bucket';
 
 /**
  * ====================================================================================================================
@@ -48,7 +54,7 @@ const progressState = {
 };
 let itemIdLookupMap: Map<string, mongoose.Types.ObjectId> | null = null;
 /** The wiki's item numbers, read once, and only when a name can't be found. */
-let wikiItemNumbers: Promise<WikiItemNumbers> | null = null;
+let wikiItemIndex: Promise<WikiItemIndex> | null = null;
 const wikiPageVersionCache = new Map<string, string[]>();
 let isShuttingDown = false;
 const originalConsole = {
@@ -439,20 +445,27 @@ async function findItemByDisplayName(name: string): Promise<OsrsboxItemDocument 
 }
 
 /**
+ * What the wiki knows about every item, read once.
+ *
+ * Throws when it can't be read. The item being imported then keeps the recipes it has and is reported as
+ * failed, and the run goes on: carrying on without it would store another item's recipe, or one without
+ * an ingredient.
+ */
+function readWikiItemIndex(): Promise<WikiItemIndex> {
+    wikiItemIndex ??= fetchWikiItemIndex();
+    return wikiItemIndex;
+}
+
+/**
  * Finds an item the wiki knows by a name we don't, by its item number.
  *
  * That's what a rename looks like: the wiki has the new name, our data the old one, and the number is
  * the same in both.
- *
- * Throws when the wiki's item numbers can't be read. The item being imported then keeps the recipes it
- * has and is reported as failed, and the run goes on: carrying on without the ingredient would store the
- * very recipe this exists to prevent.
  * @param name - The ingredient as the wiki writes it.
  * @returns The item's `_id`, or null when we don't have it.
  */
 async function findItemIdByWikiNumber(name: string): Promise<mongoose.Types.ObjectId | null> {
-    wikiItemNumbers ??= fetchWikiItemNumbers();
-    const numbers = itemNumbersForName(await wikiItemNumbers, name);
+    const numbers = itemNumbersForName((await readWikiItemIndex()).numbers, name);
     if (!numbers.length) return null;
 
     recordAtlasRequest();
@@ -654,25 +667,105 @@ function looksLikeObjectId(value: string): boolean {
 /** The recipes on an item's wiki page, as they'd be stored for it. */
 export type PageRecipes = SortedRecipes<GameItemCreationSpecs> & {
     pageTitle: string;
-    /** Every recipe on the page makes another version of the item. */
-    makesOnlyVariants: boolean;
+    /** The wiki has recipes under the item's name, and every one of them makes something else. */
+    makesOnlyOthers: boolean;
 };
+
+export type PageReadOptions = {
+    /** What the item was asked for by, tried as a page title too. */
+    identifier?: string;
+    /** Reads a page's recipes by its title. */
+    fetchMethods?: typeof getCreationMethodsForItem;
+};
+
+/** The titles to try for an item, split into its own and those about another item of the same name. */
+async function lookupTitlesFor(owner: OsrsboxItemDocument, identifier = owner.name) {
+    return splitLookupTitles(owner.id, buildWikiLookupTitles(owner, identifier), await readWikiItemIndex());
+}
+
+/** Whether another item goes by one of an item's names on the wiki, so that its recipes could be mixed up. */
+export async function hasNamesake(owner: OsrsboxItemDocument): Promise<boolean> {
+    return (await lookupTitlesFor(owner)).namesakes.length > 0;
+}
+
+/** A recipe as the wiki has it, and as it'd be stored. */
+type MappedRecipe = { method: WikiCreationMethod; specs: GameItemCreationSpecs };
+
+/**
+ * Turns a page's recipes into the ones to store, leaving out those that say nothing and those that use the
+ * item up.
+ */
+async function mapMethods(
+    methods: WikiCreationMethod[],
+    owner: OsrsboxItemDocument,
+    pageTitle: string,
+): Promise<{ mapped: MappedRecipe[]; discardedConsumingOwner: number }> {
+    const cache = new Map<string, mongoose.Types.ObjectId>();
+    const mapped: MappedRecipe[] = [];
+    let discardedConsumingOwner = 0;
+
+    for (const method of methods) {
+        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(method, owner, cache);
+
+        if (consumesOwner) {
+            discardedConsumingOwner += 1;
+            logWithProgress(
+                'log',
+                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${method.methodName}"); it belongs to another variant of "${pageTitle}".`,
+            );
+            continue;
+        }
+
+        // If a method has no skills and no ingredients, it's probably junk – skip it.
+        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
+        const hasIngredients = specs.ingredients.length > 0;
+
+        if (!hasSkills && !hasIngredients) {
+            logWithProgress(
+                'warn',
+                `[creation-importer] Skipping method for "${owner.name}" with no skills or ingredients (methodName="${method.methodName}")`,
+            );
+            continue;
+        }
+
+        mapped.push({ method, specs });
+    }
+
+    return { mapped, discardedConsumingOwner };
+}
+
+/**
+ * Reads the recipes for the other items that go by an item's name. They used to be stored on it when its
+ * own page had none.
+ */
+export async function readNamesakeRecipes(
+    owner: OsrsboxItemDocument,
+    { identifier, fetchMethods = getCreationMethodsForItem }: PageReadOptions = {},
+): Promise<GameItemCreationSpecs[]> {
+    const { namesakes } = await lookupTitlesFor(owner, identifier);
+    const recipes: GameItemCreationSpecs[] = [];
+    for (const title of namesakes) {
+        const { mapped } = await mapMethods(await fetchMethods(title), owner, title);
+        recipes.push(...mapped.map(({ specs }) => specs));
+    }
+    return recipes;
+}
 
 /**
  * Reads the recipes on an item's wiki page.
  * @param owner - The item.
- * @param options.identifier - What the item was asked for by, tried as a page title too.
- * @param options.fetchMethods - Reads a page's recipes by its title.
- * @returns The recipes, or null when the item has no page with any.
+ * @returns The recipes, or null when the wiki has none under any of the item's names.
  */
 export async function readPageRecipes(
     owner: OsrsboxItemDocument,
-    { identifier = owner.name, fetchMethods = getCreationMethodsForItem } = {},
+    options: PageReadOptions = {},
 ): Promise<PageRecipes | null> {
-    // Decide what titles to try on the wiki. The derived page title comes first:
-    // OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
+    const { identifier = owner.name, fetchMethods = getCreationMethodsForItem } = options;
+
+    // The page the wiki lists the item's number on comes first, or the one its `wiki_url` points at when the
+    // wiki doesn't list it. OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
     // and 404s, so trusting it here used to leave ~8,300 items without creationSpecs.
-    const lookupTitles = buildWikiLookupTitles(owner, identifier);
+    const { own: lookupTitles } = await lookupTitlesFor(owner, identifier);
     const baseTitle = lookupTitles[0] ?? owner.name;
 
     let wikiMethods: WikiCreationMethod[] = [];
@@ -687,6 +780,11 @@ export async function readPageRecipes(
     }
 
     if (!wikiMethods.length) {
+        const others = await readNamesakeRecipes(owner, options);
+        if (others.length) {
+            return { pageTitle: baseTitle, fromScratch: [], fromHalfMade: [], others, makesOnlyOthers: true };
+        }
+
         logWithProgress(
             'warn',
             `⚠️ [creation-importer] No creation methods from wiki for "${baseTitle}" (tried: ${lookupTitles.join(' | ')}, identifier="${identifier}")`,
@@ -702,16 +800,18 @@ export async function readPageRecipes(
     // A versioned item's URL anchors it at one panel of a shared page, but the wiki API
     // only serves whole sections, so `wikiMethods` holds every variant's recipe. Storing
     // all of them hands the item a primary spec belonging to whichever variant the wiki
-    // lists first. Only narrow when the page actually came from this item's own
-    // `wiki_url` — a fallback title is a different page, and its panel labels say
-    // nothing about this item's version.
-    const derivedPageTitle = deriveWikiPageIdentity(owner).wikiPageTitle;
-    const scrapedOwnPage = !!derivedPageTitle && resolvedTitle.toLowerCase() === derivedPageTitle.toLowerCase();
+    // lists first. Only narrow when they came from this item's own page — a fallback title
+    // is a different page, and its panel labels say nothing about this item's version.
+    const scrapedOwnPage = resolvedTitle === baseTitle;
     // Sibling lookup is a collection scan, so it is only worth paying for an item that has
-    // a version to compare them against.
+    // a version to compare them against. Our data can still have the page under an older title.
     const variantMethods =
         scrapedOwnPage && owner.wiki_version
-            ? selectMethodsForVersion(wikiMethods, owner.wiki_version, await getVersionsForWikiPage(derivedPageTitle))
+            ? selectMethodsForVersion(
+                  wikiMethods,
+                  owner.wiki_version,
+                  await getVersionsForWikiPage(deriveWikiPageIdentity(owner).wikiPageTitle),
+              )
             : wikiMethods;
 
     if (variantMethods.length !== wikiMethods.length) {
@@ -726,40 +826,10 @@ export async function readPageRecipes(
     // poisoning. Any specs it is carrying came from a sibling and have to go, otherwise
     // the item keeps costing itself at a poison vial.
     if (!variantMethods.length) {
-        return { pageTitle: resolvedTitle, fromScratch: [], fromHalfMade: [], others: [], makesOnlyVariants: true };
+        return { pageTitle: resolvedTitle, fromScratch: [], fromHalfMade: [], others: [], makesOnlyOthers: true };
     }
 
-    const cache = new Map<string, mongoose.Types.ObjectId>();
-    const mapped: { method: WikiCreationMethod; specs: GameItemCreationSpecs }[] = [];
-    let discardedConsumingOwner = 0;
-
-    for (const m of variantMethods) {
-        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(m, owner, cache);
-
-        if (consumesOwner) {
-            discardedConsumingOwner += 1;
-            logWithProgress(
-                'log',
-                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${m.methodName}"); it belongs to another variant of "${resolvedTitle}".`,
-            );
-            continue;
-        }
-
-        // If a method has no skills and no ingredients, it's probably junk – skip it.
-        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
-        const hasIngredients = specs.ingredients.length > 0;
-
-        if (!hasSkills && !hasIngredients) {
-            logWithProgress(
-                'warn',
-                `[creation-importer] Skipping method for "${identifier}" with no skills or ingredients (methodName="${m.methodName}")`,
-            );
-            continue;
-        }
-
-        mapped.push({ method: m, specs });
-    }
-
+    const { mapped, discardedConsumingOwner } = await mapMethods(variantMethods, owner, resolvedTitle);
     const { fromScratch, fromHalfMade, others } = sortPageRecipes(
         { names: ownerNames(owner), wikiVersion: owner.wiki_version },
         mapped,
@@ -769,13 +839,13 @@ export async function readPageRecipes(
             materials: method.materials.map((material) => material.item.name),
         }),
     );
-    const specsOf = (recipes: typeof mapped) => recipes.map(({ specs }) => specs);
+    const specsOf = (recipes: MappedRecipe[]) => recipes.map(({ specs }) => specs);
     return {
         pageTitle: resolvedTitle,
         fromScratch: specsOf(fromScratch),
         fromHalfMade: specsOf(fromHalfMade),
         others: specsOf(others),
-        makesOnlyVariants: !mapped.length && discardedConsumingOwner > 0,
+        makesOnlyOthers: !mapped.length && discardedConsumingOwner > 0,
     };
 }
 
@@ -831,16 +901,16 @@ export async function importCreationForItemTitle(identifier: string, options: Im
     if (page.others.length) {
         logWithProgress(
             'log',
-            `[creation-importer] Left out ${page.others.length} recipe(s) on "${page.pageTitle}" that make something other than "${owner.name}".`,
+            `[creation-importer] Left out ${page.others.length} recipe(s) that make something other than "${owner.name}" (page "${page.pageTitle}").`,
         );
     }
     const creationSpecs = [...page.fromScratch, ...page.fromHalfMade];
 
     if (!creationSpecs.length) {
-        // Nothing on the page makes this item, so any recipe it's carrying came from a sibling and has to go,
-        // otherwise the plain dagger keeps costing itself at a poison vial.
-        if (page.makesOnlyVariants) {
-            await clearCreationSpecsForOtherVariant(owner, page.pageTitle, options);
+        // No recipe under its name makes this item, so any it's carrying came from a sibling or a namesake and
+        // has to go, otherwise the plain dagger keeps costing itself at a poison vial.
+        if (page.makesOnlyOthers) {
+            await clearCreationSpecsOfOthers(owner, page.pageTitle, options);
             return;
         }
 
@@ -917,15 +987,16 @@ async function saveOutputAmounts(
 }
 
 /**
- * Drops creation specs from an item whose wiki page documents no recipe for its variant.
+ * Drops creation specs from an item whose wiki page documents no recipe for it, when the wiki has one for
+ * another variant of it or another item of the same name.
  *
- * Returning early instead would leave the sibling's recipe in place forever, because this
+ * Returning early instead would leave the other's recipe in place forever, because this
  * importer only ever overwrites `creationSpecs` and never clears them.
  * @param owner - The item being imported.
  * @param pageTitle - The page that was scraped, for the log line.
  * @param options - Import options; `dryRun` reports instead of writing.
  */
-async function clearCreationSpecsForOtherVariant(
+async function clearCreationSpecsOfOthers(
     owner: OsrsboxItemDocument,
     pageTitle: string,
     options: ImportOptions,
@@ -937,7 +1008,7 @@ async function clearCreationSpecsForOtherVariant(
     if (options.dryRun) {
         logWithProgress(
             'log',
-            `🔍 [creation-importer] Would clear ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for version "${owner.wiki_version}" (dry run).`,
+            `🔍 [creation-importer] Would clear ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for it (dry run).`,
         );
         return;
     }
@@ -947,7 +1018,7 @@ async function clearCreationSpecsForOtherVariant(
 
     logWithProgress(
         'log',
-        `🧹 [creation-importer] Cleared ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for version "${owner.wiki_version}".`,
+        `🧹 [creation-importer] Cleared ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for it.`,
     );
 }
 

@@ -66,12 +66,20 @@ const WIKI_PAGES: Record<string, string> = {
     ),
 };
 
-/** Answers the importer's two wiki requests, or fails them all when the wiki is down. */
+/** The one item the importer needs to know about: without any, it takes the wiki to be broken. */
+const WIKI_ITEMS = [{ page_name: 'Bronze arrow', item_name: 'Bronze arrow', item_id: ['882'], default_version: true }];
+
+/** Answers the importer's wiki requests, or fails them all when the wiki is down. */
 function stubWiki(down: boolean): typeof fetch {
     return (async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
         if (url.hostname !== 'oldschool.runescape.wiki') throw new Error(`Unexpected request to ${url.hostname}`);
         if (down) return new Response('', { status: 404 });
+        if (url.searchParams.get('action') === 'bucket') {
+            return Response.json({
+                bucket: url.searchParams.get('query')?.includes('.offset(0)') ? WIKI_ITEMS : [],
+            });
+        }
         const text = WIKI_PAGES[url.searchParams.get('page') ?? ''];
         if (!text) return Response.json({ error: { code: 'missingtitle' } });
         const sections = [{ index: '1', line: 'Creation' }];
@@ -167,7 +175,10 @@ describe.skipIf(!reachable)('--outputs-only', () => {
     beforeAll(async () => {
         // The importer reads this once, when it loads.
         process.env.WIKI_MIN_REQUEST_MS = '0';
-        ({ importCreationForAllItems } = await import('./populate-ingredients'));
+        // A copy of its own, since the importer reads the wiki's items once and other tests make up others.
+        ({ importCreationForAllItems } = (await import(
+            `./populate-ingredients?${'outputs-only'}`
+        )) as typeof import('./populate-ingredients'));
         dev = mongoose.connection.db!;
         prod = mongoose.connection.useDb(PROD_DB).db!;
     });

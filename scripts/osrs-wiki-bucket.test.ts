@@ -1,11 +1,13 @@
 import { afterEach, describe, expect, it } from 'bun:test';
 import {
-    fetchWikiItemNumbers,
+    fetchWikiItemIndex,
     indexItemNumbers,
     indexItemPages,
+    indexPagesByName,
     itemNumbersForName,
     parseRecipeRow,
     pickByNumber,
+    splitLookupTitles,
     type WikiItemRow,
 } from './osrs-wiki-bucket';
 
@@ -58,6 +60,81 @@ describe('indexItemPages', () => {
             [7521, 'Cooked crab'],
             [7523, 'Cooked crab'],
         ]);
+    });
+});
+
+describe('splitLookupTitles', () => {
+    const rows: WikiItemRow[] = [
+        ...ITEM_ROWS,
+        { page_name: 'Dragon key', item_name: 'Dragon key', item_id: ['22087'], default_version: true },
+        {
+            page_name: 'Dragon key (unobtainable item)',
+            item_name: 'Dragon key',
+            item_id: ['22092'],
+            default_version: true,
+        },
+        {
+            page_name: 'Prayer potion (Last Man Standing)',
+            item_name: 'Prayer potion(4)',
+            item_id: ['20393'],
+            default_version: true,
+        },
+        {
+            page_name: 'Burnt giant crab meat',
+            item_name: 'Burnt giant crab meat',
+            item_id: ['7520'],
+            default_version: true,
+        },
+        { page_name: 'Burnt crab meat', item_name: 'Burnt crab meat', item_id: ['31701'], default_version: true },
+        { page_name: 'Oak chair (flatpack)', item_name: 'Oak chair', item_id: ['8502'], default_version: true },
+        {
+            page_name: 'Oak chair (interface item)',
+            item_name: 'Oak chair',
+            item_id: ['interface8312'],
+            default_version: true,
+        },
+    ];
+    const index = {
+        numbers: indexItemNumbers(rows),
+        pages: indexItemPages(rows),
+        pagesByName: indexPagesByName(rows),
+    };
+
+    it.each([
+        [
+            'tells an item from another of the same name',
+            22092,
+            ['Dragon key (unobtainable item)', 'Dragon key'],
+            { own: ['Dragon key (unobtainable item)'], namesakes: ['Dragon key'] },
+        ],
+        ['knows the item the plain name is about', 22087, ['Dragon key'], { own: ['Dragon key'], namesakes: [] }],
+        [
+            "takes a dose's name for the real potion's",
+            20393,
+            ['Prayer potion (Last Man Standing)', 'Prayer potion(4)', 'Prayer potion'],
+            { own: ['Prayer potion (Last Man Standing)'], namesakes: ['Prayer potion(4)', 'Prayer potion'] },
+        ],
+        [
+            'finds a renamed item by its number, when another item has its old name now',
+            7520,
+            ['Burnt crab meat'],
+            { own: ['Burnt giant crab meat'], namesakes: ['Burnt crab meat'] },
+        ],
+        [
+            'keeps a name whose page is about furniture, not an item',
+            8502,
+            ['Oak chair (flatpack)', 'Oak chair'],
+            { own: ['Oak chair (flatpack)', 'Oak chair'], namesakes: [] },
+        ],
+        [
+            "starts from our own title when the wiki doesn't list the number",
+            99999,
+            ['Oak stool', 'Dragon key'],
+            { own: ['Oak stool'], namesakes: ['Dragon key'] },
+        ],
+        ['has nothing to split without a title', 99999, [], { own: [], namesakes: [] }],
+    ])('%s', (_, number, titles, expected) => {
+        expect(splitLookupTitles(number, titles, index)).toEqual(expected);
     });
 });
 
@@ -118,7 +195,7 @@ describe('parseRecipeRow', () => {
     });
 });
 
-describe('fetchWikiItemNumbers', () => {
+describe('fetchWikiItemIndex', () => {
     const row = (name: string, id: string) => ({
         page_name: name,
         item_name: name,
@@ -132,18 +209,18 @@ describe('fetchWikiItemNumbers', () => {
             { bucket: [row('Yew logs', '1515')] },
             { bucket: [] },
         );
-        const numbers = await fetchWikiItemNumbers();
+        const { numbers } = await fetchWikiItemIndex();
         expect(offsets).toEqual([0, 2, 3]);
         expect(itemNumbersForName(numbers, 'Yew logs')).toEqual([1515]);
     });
 
     it('stops when the wiki reports an error in a normal response', async () => {
         answerWith({ error: 'Field item_id not found in bucket infobox_item' });
-        await expect(fetchWikiItemNumbers()).rejects.toThrow('Field item_id not found');
+        await expect(fetchWikiItemIndex()).rejects.toThrow('Field item_id not found');
     });
 
     it('stops when the wiki sends nothing', async () => {
         answerWith({ bucket: [] });
-        await expect(fetchWikiItemNumbers()).rejects.toThrow('returned no infobox_item data');
+        await expect(fetchWikiItemIndex()).rejects.toThrow('returned no infobox_item data');
     });
 });

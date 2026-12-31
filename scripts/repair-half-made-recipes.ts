@@ -6,23 +6,33 @@
 // used to store those on the finished item as well. The site shows an item's first recipe, so a Sanfew serum
 // was priced as if a super restore and unicorn horn dust were all it takes.
 //
+// It also used to store the recipe of another item with the same name when an item's own page had none. The
+// game has a Dragon key that can't be obtained, and it got the recipe of the one that can.
+//
 //   bun run repair-half-made-recipes -- --db=osrsbox-dev            # lists what it would remove
 //   bun run repair-half-made-recipes -- --db=osrsbox-dev --apply    # removes it
 //
-// It reads the wiki page of every item with more than one recipe, which takes several minutes, and writes
-// only once it has read them all. Before writing, it saves the recipes it's about to change to
-// scripts/creationSpecs-<db>-<time>.jsonl, which `restore-creation-specs` puts back. An item whose recipes
-// changed since they were read is left alone, and anything that fails ends the run with exit code 1.
+// It reads the wiki page of every item that has several recipes or shares its name with another item, which
+// takes ten minutes or more, and writes only once it has read them all. Before writing, it saves the recipes
+// it's about to change to scripts/creationSpecs-<db>-<time>.jsonl, which `restore-creation-specs` puts back.
+// An item whose recipes changed since they were read is left alone, and anything that fails ends the run
+// with exit code 1.
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { computeTreeMinSkills } from '../src/lib/helpers/creation-tree-skills';
-import { recipeSignature } from '../src/lib/helpers/wiki-recipe-output';
+import { isPartOfRecipe, recipeSignature } from '../src/lib/helpers/wiki-recipe-output';
 import { OsrsboxItemModel, type OsrsboxItemDocument } from '../src/lib/models/mongo-schemas/osrsbox-db-item-schema';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import { getCreationMethodsForItem } from './osrs-wiki-creation';
-import { prepareItemLookup, readPageRecipes, type PageRecipes } from './populate-ingredients';
+import {
+    hasNamesake,
+    prepareItemLookup,
+    readNamesakeRecipes,
+    readPageRecipes,
+    type PageRecipes,
+} from './populate-ingredients';
 import { backUpRecipes, mongoUri, parseRepairArgs } from './repair-cli';
 
 type StoredItem = Pick<OsrsboxItemDocument, 'id' | 'name' | 'wiki_name' | 'wiki_url' | 'wiki_version'> & {
@@ -38,7 +48,7 @@ export type ItemRepair = { item: StoredItem; after: GameItemCreationSpecs[] };
 export type RepairPlan = {
     /** Items with a recipe to remove. */
     repairs: ItemRepair[];
-    /** Items whose page has recipes for something else, but which store none of the page's own recipes. */
+    /** Items that may have a recipe for something else, but which store none that's known to be right. */
     unclear: StoredItem[];
 };
 
@@ -64,7 +74,31 @@ export function keepOwnRecipes(stored: GameItemCreationSpecs[], page: PageRecipe
     return [...kept.filter((spec) => !startsHalfMade(spec)), ...kept.filter(startsHalfMade)];
 }
 
-/** Compares every item that has several recipes with its wiki page. */
+/** Whether a recipe is one of these, perhaps with an ingredient left out. */
+const isAmong = (recipes: GameItemCreationSpecs[]) => (spec: GameItemCreationSpecs) =>
+    recipes.some((recipe) => isPartOfRecipe(spec, recipe));
+
+/**
+ * Leaves out an item's stored recipes that make another item of the same name.
+ *
+ * One that lacks an ingredient can be part of a recipe for either, and then it's taken for the item's own.
+ * @param stored - The item's recipes.
+ * @param own - The recipes that make it, as an import would store them.
+ * @param namesakes - The recipes that make the other items.
+ * @returns The recipes to keep. When all of them make another item, that's the ones that make this one.
+ */
+export function leaveOutNamesakes(
+    stored: GameItemCreationSpecs[],
+    own: GameItemCreationSpecs[],
+    namesakes: GameItemCreationSpecs[],
+): GameItemCreationSpecs[] {
+    const isOwn = isAmong(own);
+    const isNamesakes = isAmong(namesakes);
+    const kept = stored.filter((spec) => isOwn(spec) || !isNamesakes(spec));
+    return kept.length ? kept : own;
+}
+
+/** Compares every item that has several recipes, or a namesake, with its wiki page. */
 async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
     const pages = new Map<string, ReturnType<typeof getCreationMethodsForItem>>();
     // The doses of a potion share a page, so each is read once.
@@ -78,15 +112,31 @@ async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
     await prepareItemLookup();
     for (const item of items) {
         const stored = item.creationSpecs ?? [];
-        // With a single recipe there would be nothing left.
-        if (stored.length <= 1) continue;
+        if (!stored.length) continue;
 
-        const page = await readPageRecipes(OsrsboxItemModel.hydrate(item), { fetchMethods });
-        if (!page?.others.length) continue;
+        const owner = OsrsboxItemModel.hydrate(item);
+        const sharesName = await hasNamesake(owner);
+        // A single recipe can only be wrong when it could be a namesake's.
+        if (stored.length <= 1 && !sharesName) continue;
 
-        const after = keepOwnRecipes(stored, page);
+        const page = await readPageRecipes(owner, { fetchMethods });
+        if (!page) continue;
+
+        const own = [...page.fromScratch, ...page.fromHalfMade];
+        // Its own page has no recipe and a namesake's does, so that's where all of these came from. An import
+        // would store none either.
+        if (page.makesOnlyOthers && page.others.length) {
+            plan.repairs.push({ item, after: own });
+            continue;
+        }
+
+        const mayBeNamesakes = sharesName && !stored.every(isAmong(own));
+        const namesakes = mayBeNamesakes ? await readNamesakeRecipes(owner, { fetchMethods }) : [];
+        const kept = leaveOutNamesakes(stored, own, namesakes);
+        const after = page.others.length ? keepOwnRecipes(kept, page) : kept;
+
         if (!after) plan.unclear.push(item);
-        else if (after.length < stored.length) plan.repairs.push({ item, after });
+        else if (after.length < stored.length || kept === own) plan.repairs.push({ item, after });
     }
     return plan;
 }
@@ -108,6 +158,7 @@ export function withSkillLevels(items: StoredItem[], repairs: ItemRepair[]): Ite
         const stored = before.get(key)!;
         const repaired = after.get(key)!.map((spec, index) => {
             const levels = levelsAfter.get(key)![index];
+            // A recipe read from the wiki just now has no levels yet.
             const oldLevels = levelsBefore.get(key)![stored.indexOf(spec)];
             return Bun.deepEquals(levels, oldLevels) ? spec : { ...spec, treeMinSkills: levels };
         });
@@ -126,8 +177,11 @@ function report({ repairs, unclear }: RepairPlan, changes: ItemRepair[], say: (l
     list(
         'item(s) have a recipe that makes something else:',
         repairs.map(({ item, after }) => {
-            const stored = item.creationSpecs?.length ?? 0;
-            return `${itemName(item)}: remove ${stored - after.length} of ${stored}`;
+            const stored = item.creationSpecs ?? [];
+            const kept = after.filter((spec) => stored.includes(spec)).length;
+            const added = after.length - kept;
+            const removed = `${itemName(item)}: remove ${stored.length - kept} of ${stored.length}`;
+            return added ? `${removed}, and add ${added} from its own page` : removed;
         }),
     );
     if (unclear.length) {
@@ -195,7 +249,7 @@ export async function repairHalfMadeRecipes({
 
 async function main() {
     const { apply, dbName } = parseRepairArgs(process.argv.slice(2));
-    console.log(`${apply ? 'Repairing' : 'Checking'} ${dbName}. Reading the wiki takes several minutes...`);
+    console.log(`${apply ? 'Repairing' : 'Checking'} ${dbName}. Reading the wiki takes ten minutes or more...`);
     await mongoose.connect(mongoUri(dbName), { dbName });
     try {
         await repairHalfMadeRecipes({ apply, backupDir: path.dirname(fileURLToPath(import.meta.url)) });

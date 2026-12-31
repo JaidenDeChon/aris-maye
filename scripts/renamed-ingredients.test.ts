@@ -4,12 +4,16 @@
  * Runs against a real MongoDB, with the wiki's answers made up here. Set TEST_MONGO_URI to point at a
  * throwaway instance, as in game-item-creation-cost.test.ts. Skipped when no such instance is reachable.
  */
-import { afterAll, beforeEach, describe, expect, it } from 'bun:test';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'bun:test';
 import mongoose from 'mongoose';
-import { importCreationForItemTitle } from './populate-ingredients';
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
 const TEST_DB = 'aris-maye-test-renames';
+
+type Importer = typeof import('./populate-ingredients');
+
+/** The importer reads the wiki's items once, so each made-up wiki needs a copy of it that hasn't yet. */
+const freshImporter = (copy: string): Promise<Importer> => import(`./populate-ingredients?${copy}`);
 
 const reachable = await mongoose.connect(TEST_MONGO_URI, { dbName: TEST_DB, serverSelectionTimeoutMS: 1500 }).then(
     () => true,
@@ -78,6 +82,11 @@ const material = (_id: mongoose.Types.ObjectId, id: number, name: string) => ({
 describe.skipIf(!reachable)('importing a recipe with a renamed ingredient', () => {
     const realFetch = globalThis.fetch;
     const items = () => mongoose.connection.db!.collection('items');
+    let importCreationForItemTitle: Importer['importCreationForItemTitle'];
+
+    beforeAll(async () => {
+        ({ importCreationForItemTitle } = await freshImporter('renamed'));
+    });
 
     beforeEach(async () => {
         globalThis.fetch = stubWiki;
@@ -113,8 +122,7 @@ describe.skipIf(!reachable)('importing a recipe with a renamed ingredient', () =
                 ? Response.json({ error: 'down' })
                 : stubWiki(input)) as typeof fetch;
 
-        // A fresh copy of the importer, since the first test's has already read the numbers.
-        const importer = (await import(`./populate-ingredients?fresh`)) as typeof import('./populate-ingredients');
+        const importer = await freshImporter('renamed-down');
         await expect(importer.importCreationForItemTitle('Goat horn dust')).rejects.toThrow('down');
         expect((await items().findOne({ _id: dustId }))?.creationSpecs).toEqual(stored);
     });

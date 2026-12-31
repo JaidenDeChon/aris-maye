@@ -47,6 +47,12 @@ export type WikiItemNumbers = ReadonlyMap<string, readonly number[]>;
 /** The title of each item's page, by item number. */
 export type WikiItemPages = ReadonlyMap<number, string>;
 
+/** The pages an item can be found on, by a lower-case name: the page's own title, or that of an item on it. */
+export type WikiPagesByName = ReadonlyMap<string, ReadonlySet<string>>;
+
+/** What the wiki knows about the game's items, looked up by number and by name. */
+export type WikiItemIndex = { numbers: WikiItemNumbers; pages: WikiItemPages; pagesByName: WikiPagesByName };
+
 /**
  * Reads a whole bucket.
  *
@@ -106,6 +112,51 @@ export function indexItemPages(rows: WikiItemRow[]): WikiItemPages {
     return new Map(rows.flatMap((row) => gameNumbers(row).map((number) => [number, row.page_name] as const)));
 }
 
+/** Lists the item pages behind each name. "Rope" is an item on five pages, one for each kind of rope. */
+export function indexPagesByName(rows: WikiItemRow[]): WikiPagesByName {
+    const pagesByName = new Map<string, Set<string>>();
+    for (const row of rows) {
+        if (!gameNumbers(row).length) continue;
+        for (const name of [row.page_name, row.item_name]) {
+            if (!name) continue;
+            const pages = pagesByName.get(nameKey(name)) ?? new Set();
+            pagesByName.set(nameKey(name), pages.add(row.page_name));
+        }
+    }
+    return pagesByName;
+}
+
+/**
+ * Tells the page titles that can be about an item from those about another item of the same name.
+ *
+ * The game has several items called "Dragon key", and only one of them is made from four key pieces. The
+ * others have pages of their own, such as "Dragon key (unobtainable item)", which say nothing about making
+ * one. Looking those up by name finds the recipe for the first.
+ *
+ * A title that no item goes by is kept. A flat-packed "Oak chair" is made from the same planks as the chair
+ * built in a house, whose page is about furniture rather than an item.
+ * @param itemNumber - The item's number.
+ * @param titles - The titles it could be looked up by, likeliest first.
+ * @param index - The wiki's items.
+ * @returns The item's own titles, its page first, and the ones that are about another item.
+ */
+export function splitLookupTitles(
+    itemNumber: number,
+    titles: string[],
+    { pages, pagesByName }: WikiItemIndex,
+): { own: string[]; namesakes: string[] } {
+    const ownPage = pages.get(itemNumber) ?? titles[0];
+    if (!ownPage) return { own: [], namesakes: [] };
+
+    const others = titles.filter((title) => nameKey(title) !== nameKey(ownPage));
+    const isNamesake = (title: string) =>
+        [...(pagesByName.get(nameKey(title)) ?? [])].some((page) => nameKey(page) !== nameKey(ownPage));
+    return {
+        own: [ownPage, ...others.filter((title) => !isNamesake(title))],
+        namesakes: others.filter(isNamesake),
+    };
+}
+
 /** The item numbers a wiki name stands for, none when the wiki has no such item. */
 export function itemNumbersForName(numbers: WikiItemNumbers, name: string): readonly number[] {
     return numbers.get(nameKey(name)) ?? [];
@@ -154,9 +205,10 @@ export function fetchWikiItems(): Promise<WikiItemRow[]> {
     return fetchBucket<WikiItemRow>('infobox_item', ['page_name', 'item_name', 'item_id', 'default_version']);
 }
 
-/** Reads the item number behind every item name on the wiki. */
-export async function fetchWikiItemNumbers(): Promise<WikiItemNumbers> {
-    return indexItemNumbers(await fetchWikiItems());
+/** Reads every item on the wiki, ready to be looked up. */
+export async function fetchWikiItemIndex(): Promise<WikiItemIndex> {
+    const rows = await fetchWikiItems();
+    return { numbers: indexItemNumbers(rows), pages: indexItemPages(rows), pagesByName: indexPagesByName(rows) };
 }
 
 /** Reads every recipe on the wiki. */

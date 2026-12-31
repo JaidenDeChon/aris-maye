@@ -81,6 +81,34 @@ export function recipeSignature(spec: GameItemCreationSpecs): string {
     ]);
 }
 
+const levelsKey = ({ requiredSkills }: GameItemCreationSpecs) =>
+    (requiredSkills ?? [])
+        .map(({ skillName, skillLevel }) => `${nameKey(skillName)}:${skillLevel}`)
+        .sort()
+        .join();
+
+const xpKey = ({ experienceGranted }: GameItemCreationSpecs) =>
+    (experienceGranted ?? [])
+        .map(({ skillName, experienceAmount }) => `${nameKey(skillName)}:${experienceAmount}`)
+        .sort()
+        .join();
+
+/**
+ * Whether a recipe is another one, perhaps with some ingredients left out. Recipes used to be stored
+ * without the ingredients whose names weren't found.
+ */
+export function isPartOfRecipe(part: GameItemCreationSpecs, whole: GameItemCreationSpecs): boolean {
+    if (levelsKey(part) !== levelsKey(whole) || xpKey(part) !== xpKey(whole)) return false;
+    return (part.ingredients ?? []).every((ingredient) =>
+        (whole.ingredients ?? []).some(
+            (other) =>
+                String(other.item) === String(ingredient.item) &&
+                other.amount === ingredient.amount &&
+                (other.consumedDuringCreation !== false) === (ingredient.consumedDuringCreation !== false),
+        ),
+    );
+}
+
 /**
  * Finds the output amount of each stored recipe among freshly scraped ones, so amounts can be added
  * without rewriting the recipes.

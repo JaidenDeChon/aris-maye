@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test';
-import { matchOutputAmounts, resolveOutputAmount } from './wiki-recipe-output';
+import { isPartOfRecipe, matchOutputAmounts, resolveOutputAmount } from './wiki-recipe-output';
 import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 
 const HERBLORE = ['Herblore'];
@@ -70,5 +70,24 @@ describe('matchOutputAmounts', () => {
     it('leaves a recipe unknown when the scraped ones disagree or are missing', () => {
         expect(matchOutputAmounts([spec('repaired', 5)], [spec('a', 5, 15), spec('b', 10, 30)])).toEqual([undefined]);
         expect(matchOutputAmounts([spec('logs', 5)], [])).toEqual([undefined]);
+    });
+});
+
+describe('isPartOfRecipe', () => {
+    const spec = (items: string[], skillLevel = 48, amount = 1): GameItemCreationSpecs => ({
+        experienceGranted: [],
+        requiredSkills: [{ skillName: 'Cooking', skillLevel }],
+        ingredients: items.map((item) => ({ item: item as never, amount, consumedDuringCreation: true })),
+    });
+
+    it('recognises a recipe, with or without all its ingredients', () => {
+        expect(isPartOfRecipe(spec(['crab', 'salt']), spec(['salt', 'crab']))).toBe(true);
+        expect(isPartOfRecipe(spec([]), spec(['crab']))).toBe(true);
+    });
+
+    it('tells apart recipes with other ingredients, amounts or levels', () => {
+        expect(isPartOfRecipe(spec(['crab', 'salt']), spec(['crab']))).toBe(false);
+        expect(isPartOfRecipe(spec(['crab'], 48, 2), spec(['crab']))).toBe(false);
+        expect(isPartOfRecipe(spec([], 21), spec(['crab']))).toBe(false);
     });
 });
