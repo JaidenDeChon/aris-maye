@@ -16,6 +16,7 @@ import type {
 } from '../src/lib/models/osrsbox-db-item';
 import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/wiki-page-title';
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
+import { sortPageRecipes, type SortedRecipes } from '../src/lib/helpers/own-recipes';
 import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
 import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
@@ -458,6 +459,14 @@ async function findItemIdByWikiNumber(name: string): Promise<mongoose.Types.Obje
     return pickByNumber(numbers, await OsrsboxItemModel.find({ id: { $in: [...numbers] } }).exec())?._id ?? null;
 }
 
+/** Reads every item's name once, so that looking up an ingredient takes no query. */
+export async function prepareItemLookup(): Promise<void> {
+    if (itemIdLookupMap) return;
+    logWithProgress('log', '[creation-importer] Building item name lookup map...');
+    itemIdLookupMap = await buildItemIdLookupMap();
+    logWithProgress('log', `[creation-importer] Item lookup map ready (${itemIdLookupMap.size} keys).`);
+}
+
 /**
  * Resolve an item name from the wiki parser to an OsrsboxItemDocument._id,
  * with a small cache to avoid repeated lookups.
@@ -571,6 +580,11 @@ type MappedCreationMethod = {
     consumesOwner: boolean;
 };
 
+/** An item's in-game name, and its wiki name when it has one. */
+function ownerNames(owner: OsrsboxItemDocument): string[] {
+    return [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name));
+}
+
 async function mapWikiMethodToCreationSpecs(
     wikiMethod: WikiCreationMethod,
     owner: OsrsboxItemDocument,
@@ -626,7 +640,7 @@ async function mapWikiMethodToCreationSpecs(
     }
 
     const outputAmount = resolveOutputAmount(
-        [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name)),
+        ownerNames(owner),
         wikiMethod.products.map((product) => ({ name: product.item.name, quantity: product.quantity })),
         experienceGranted.map((xp) => xp.skillName),
         owner.wiki_version,
@@ -647,6 +661,134 @@ async function mapWikiMethodToCreationSpecs(
 
 function looksLikeObjectId(value: string): boolean {
     return /^[0-9a-fA-F]{24}$/.test(value);
+}
+
+/** The recipes on an item's wiki page, as they'd be stored for it. */
+export type PageRecipes = SortedRecipes<GameItemCreationSpecs> & {
+    pageTitle: string;
+    /** Every recipe on the page makes another version of the item. */
+    makesOnlyVariants: boolean;
+};
+
+/**
+ * Reads the recipes on an item's wiki page.
+ * @param owner - The item.
+ * @param options.identifier - What the item was asked for by, tried as a page title too.
+ * @param options.fetchMethods - Reads a page's recipes by its title.
+ * @returns The recipes, or null when the item has no page with any.
+ */
+export async function readPageRecipes(
+    owner: OsrsboxItemDocument,
+    { identifier = owner.name, fetchMethods = getCreationMethodsForItem } = {},
+): Promise<PageRecipes | null> {
+    // Decide what titles to try on the wiki. The derived page title comes first:
+    // OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
+    // and 404s, so trusting it here used to leave ~8,300 items without creationSpecs.
+    const lookupTitles = buildWikiLookupTitles(owner, identifier);
+    const baseTitle = lookupTitles[0] ?? owner.name;
+
+    let wikiMethods: WikiCreationMethod[] = [];
+    let resolvedTitle = baseTitle;
+
+    for (const title of lookupTitles) {
+        wikiMethods = await fetchMethods(title);
+        if (wikiMethods.length) {
+            resolvedTitle = title;
+            break;
+        }
+    }
+
+    if (!wikiMethods.length) {
+        logWithProgress(
+            'warn',
+            `⚠️ [creation-importer] No creation methods from wiki for "${baseTitle}" (tried: ${lookupTitles.join(' | ')}, identifier="${identifier}")`,
+        );
+        logNoWikiMethods(owner, identifier, baseTitle);
+        return null;
+    }
+
+    if (resolvedTitle !== baseTitle) {
+        logWithProgress('log', `[creation-importer] Resolved "${baseTitle}" via fallback title "${resolvedTitle}"`);
+    }
+
+    // A versioned item's URL anchors it at one panel of a shared page, but the wiki API
+    // only serves whole sections, so `wikiMethods` holds every variant's recipe. Storing
+    // all of them hands the item a primary spec belonging to whichever variant the wiki
+    // lists first. Only narrow when the page actually came from this item's own
+    // `wiki_url` — a fallback title is a different page, and its panel labels say
+    // nothing about this item's version.
+    const derivedPageTitle = deriveWikiPageIdentity(owner).wikiPageTitle;
+    const scrapedOwnPage = !!derivedPageTitle && resolvedTitle.toLowerCase() === derivedPageTitle.toLowerCase();
+    // Sibling lookup is a collection scan, so it is only worth paying for an item that has
+    // a version to compare them against.
+    const variantMethods =
+        scrapedOwnPage && owner.wiki_version
+            ? selectMethodsForVersion(wikiMethods, owner.wiki_version, await getVersionsForWikiPage(derivedPageTitle))
+            : wikiMethods;
+
+    if (variantMethods.length !== wikiMethods.length) {
+        logWithProgress(
+            'log',
+            `[creation-importer] Narrowed "${resolvedTitle}" from ${wikiMethods.length} to ${variantMethods.length} method(s) for version "${owner.wiki_version}".`,
+        );
+    }
+
+    // Every method on the page belongs to a named sibling, so this variant is not made
+    // here at all — the plain "Abyssal dagger" is a drop, and the page only documents
+    // poisoning. Any specs it is carrying came from a sibling and have to go, otherwise
+    // the item keeps costing itself at a poison vial.
+    if (!variantMethods.length) {
+        return { pageTitle: resolvedTitle, fromScratch: [], fromHalfMade: [], others: [], makesOnlyVariants: true };
+    }
+
+    const cache = new Map<string, mongoose.Types.ObjectId>();
+    const mapped: { method: WikiCreationMethod; specs: GameItemCreationSpecs }[] = [];
+    let discardedConsumingOwner = 0;
+
+    for (const m of variantMethods) {
+        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(m, owner, cache);
+
+        if (consumesOwner) {
+            discardedConsumingOwner += 1;
+            logWithProgress(
+                'log',
+                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${m.methodName}"); it belongs to another variant of "${resolvedTitle}".`,
+            );
+            continue;
+        }
+
+        // If a method has no skills and no ingredients, it's probably junk – skip it.
+        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
+        const hasIngredients = specs.ingredients.length > 0;
+
+        if (!hasSkills && !hasIngredients) {
+            logWithProgress(
+                'warn',
+                `[creation-importer] Skipping method for "${identifier}" with no skills or ingredients (methodName="${m.methodName}")`,
+            );
+            continue;
+        }
+
+        mapped.push({ method: m, specs });
+    }
+
+    const { fromScratch, fromHalfMade, others } = sortPageRecipes(
+        { names: ownerNames(owner), wikiVersion: owner.wiki_version },
+        mapped,
+        ({ method, specs }) => ({
+            makes: method.products.map((product) => product.item.name),
+            levels: specs.requiredSkills,
+            materials: method.materials.map((material) => material.item.name),
+        }),
+    );
+    const specsOf = (recipes: typeof mapped) => recipes.map(({ specs }) => specs);
+    return {
+        pageTitle: resolvedTitle,
+        fromScratch: specsOf(fromScratch),
+        fromHalfMade: specsOf(fromHalfMade),
+        others: specsOf(others),
+        makesOnlyVariants: !mapped.length && discardedConsumingOwner > 0,
+    };
 }
 
 /**
@@ -695,104 +837,22 @@ export async function importCreationForItemTitle(identifier: string, options: Im
         return;
     }
 
-    // Decide what titles to try on the wiki. The derived page title comes first:
-    // OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
-    // and 404s, so trusting it here used to leave ~8,300 items without creationSpecs.
-    const lookupTitles = buildWikiLookupTitles(owner, identifier);
-    const baseTitle = lookupTitles[0] ?? owner.name;
+    const page = await readPageRecipes(owner, { identifier });
+    if (!page) return;
 
-    let wikiMethods: WikiCreationMethod[] = [];
-    let resolvedTitle = baseTitle;
-
-    for (const title of lookupTitles) {
-        wikiMethods = await getCreationMethodsForItem(title);
-        if (wikiMethods.length) {
-            resolvedTitle = title;
-            break;
-        }
-    }
-
-    if (!wikiMethods.length) {
-        logWithProgress(
-            'warn',
-            `⚠️ [creation-importer] No creation methods from wiki for "${baseTitle}" (tried: ${lookupTitles.join(' | ')}, identifier="${identifier}")`,
-        );
-        logNoWikiMethods(owner, identifier, baseTitle);
-        return;
-    }
-
-    if (resolvedTitle !== baseTitle) {
-        logWithProgress('log', `[creation-importer] Resolved "${baseTitle}" via fallback title "${resolvedTitle}"`);
-    }
-
-    // A versioned item's URL anchors it at one panel of a shared page, but the wiki API
-    // only serves whole sections, so `wikiMethods` holds every variant's recipe. Storing
-    // all of them hands the item a primary spec belonging to whichever variant the wiki
-    // lists first. Only narrow when the page actually came from this item's own
-    // `wiki_url` — a fallback title is a different page, and its panel labels say
-    // nothing about this item's version.
-    const derivedPageTitle = deriveWikiPageIdentity(owner).wikiPageTitle;
-    const scrapedOwnPage = !!derivedPageTitle && resolvedTitle.toLowerCase() === derivedPageTitle.toLowerCase();
-    // Sibling lookup is a collection scan, so it is only worth paying for an item that has
-    // a version to compare them against.
-    const variantMethods =
-        scrapedOwnPage && owner.wiki_version
-            ? selectMethodsForVersion(wikiMethods, owner.wiki_version, await getVersionsForWikiPage(derivedPageTitle))
-            : wikiMethods;
-
-    if (variantMethods.length !== wikiMethods.length) {
+    if (page.others.length) {
         logWithProgress(
             'log',
-            `[creation-importer] Narrowed "${resolvedTitle}" from ${wikiMethods.length} to ${variantMethods.length} method(s) for version "${owner.wiki_version}".`,
+            `[creation-importer] Left out ${page.others.length} recipe(s) on "${page.pageTitle}" that make something other than "${owner.name}".`,
         );
     }
-
-    // Every method on the page belongs to a named sibling, so this variant is not made
-    // here at all — the plain "Abyssal dagger" is a drop, and the page only documents
-    // poisoning. Any specs it is carrying came from a sibling and have to go, otherwise
-    // the item keeps costing itself at a poison vial.
-    if (!variantMethods.length) {
-        await clearCreationSpecsForOtherVariant(owner, resolvedTitle, options);
-        return;
-    }
-
-    const cache = new Map<string, mongoose.Types.ObjectId>();
-    const creationSpecs: GameItemCreationSpecs[] = [];
-    let discardedConsumingOwner = 0;
-
-    for (const m of variantMethods) {
-        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(m, owner, cache);
-
-        if (consumesOwner) {
-            discardedConsumingOwner += 1;
-            logWithProgress(
-                'log',
-                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${m.methodName}"); it belongs to another variant of "${resolvedTitle}".`,
-            );
-            continue;
-        }
-
-        // If a method has no skills and no ingredients, it's probably junk – skip it.
-        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
-        const hasIngredients = specs.ingredients.length > 0;
-
-        if (!hasSkills && !hasIngredients) {
-            logWithProgress(
-                'warn',
-                `[creation-importer] Skipping method for "${identifier}" with no skills or ingredients (methodName="${m.methodName}")`,
-            );
-            continue;
-        }
-
-        creationSpecs.push(specs);
-    }
+    const creationSpecs = [...page.fromScratch, ...page.fromHalfMade];
 
     if (!creationSpecs.length) {
-        // Nothing survived, and what was dropped was dropped because it makes a sibling
-        // rather than this item. That is the same finding as the version filter reaching
-        // zero, so it clears inherited specs for the same reason.
-        if (discardedConsumingOwner) {
-            await clearCreationSpecsForOtherVariant(owner, resolvedTitle, options);
+        // Nothing on the page makes this item, so any recipe it's carrying came from a sibling and has to go,
+        // otherwise the plain dagger keeps costing itself at a poison vial.
+        if (page.makesOnlyVariants) {
+            await clearCreationSpecsForOtherVariant(owner, page.pageTitle, options);
             return;
         }
 
@@ -930,11 +990,7 @@ export async function importCreationForAllItems(
 
     const baseFilter: Record<string, unknown> = {};
 
-    if (!itemIdLookupMap) {
-        logWithProgress('log', '[creation-importer] Building item name lookup map...');
-        itemIdLookupMap = await buildItemIdLookupMap();
-        logWithProgress('log', `[creation-importer] Item lookup map ready (${itemIdLookupMap.size} keys).`);
-    }
+    await prepareItemLookup();
 
     if (options.skipExisting) {
         baseFilter.$or = [{ creationSpecs: { $exists: false } }, { creationSpecs: { $size: 0 } }];

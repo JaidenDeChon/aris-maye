@@ -22,6 +22,25 @@ const DOSE_VERSION = /^\d+ dose$/i;
 
 const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
+/** Whether an item's doses can be poured from one vial to another. */
+const canDecant = (skills: string[], wikiVersion?: string | null) =>
+    DOSE_VERSION.test(wikiVersion ?? '') || skills.some((skill) => sameName(skill, DECANTABLE_SKILL));
+
+/**
+ * Whether a recipe makes another dose of the same potion as an item.
+ * @param item - The item's names, and which version of its wiki page it is.
+ * @param recipe - What the recipe makes, and the levels it needs.
+ */
+export function makesAnotherDose(
+    { names, wikiVersion }: { names: string[]; wikiVersion?: string | null },
+    { makes, levels }: { makes: string[]; levels: { skillName: string }[] },
+): boolean {
+    const skills = levels.map(({ skillName }) => skillName);
+    if (!canDecant(skills, wikiVersion)) return false;
+    const potions = names.map((name) => parseDoses(name)?.potion).filter((potion) => potion !== undefined);
+    return makes.some((name) => potions.includes(parseDoses(name)?.potion ?? ''));
+}
+
 /**
  * How many of an item one go at a wiki recipe makes, or undefined when the wiki doesn't say.
  * @param itemNames - The item's in-game name, and its wiki name when that differs.
@@ -38,7 +57,7 @@ export function resolveOutputAmount(
     const named = outputs.find((output) => itemNames.some((name) => sameName(name, output.name)));
     if (named) return named.quantity;
 
-    if (DOSE_VERSION.test(wikiVersion ?? '') || xpSkills.some((skill) => sameName(skill, DECANTABLE_SKILL))) {
+    if (canDecant(xpSkills, wikiVersion)) {
         const wanted = itemNames.map(parseDoses).find((doses) => doses !== null);
         for (const output of outputs) {
             const made = parseDoses(output.name);
@@ -52,7 +71,7 @@ export function resolveOutputAmount(
 }
 
 /** Everything about a recipe but what it makes, to tell whether two are the same one. */
-function recipeSignature(spec: GameItemCreationSpecs): string {
+export function recipeSignature(spec: GameItemCreationSpecs): string {
     return JSON.stringify([
         (spec.experienceGranted ?? []).map((xp) => `${xp.skillName}:${xp.experienceAmount}`).sort(),
         (spec.ingredients ?? [])
