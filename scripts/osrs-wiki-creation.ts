@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { firstWikiNumber, withoutCommas } from '../src/lib/helpers/wiki-number';
 
 /**
  * Base URL for the OSRS wiki API.
@@ -223,12 +224,6 @@ function normalizeWhitespace(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
 }
 
-/** The first number in a cell, or undefined when it has none. The wiki writes "2,000" for two thousand. */
-function firstNumber(text: string): number | undefined {
-    const match = text.replaceAll(',', '').match(/\d+(?:\.\d+)?/);
-    return match ? Number(match[0]) : undefined;
-}
-
 /**
  * Reads a recipe table's quantity cell: "15", "1,000", or the middle of a range such as "1–3".
  * Footnote markers don't count, and a cell with no number in it means one.
@@ -236,7 +231,7 @@ function firstNumber(text: string): number | undefined {
 function parseQuantity($cell: cheerio.Cheerio): number {
     const $content = $cell.clone();
     $content.find('sup').remove();
-    const text = $content.text().replace(/,/g, '');
+    const text = withoutCommas($content.text());
     const match = text.match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/);
     if (!match) return 1;
     const low = Number(match[1]);
@@ -411,8 +406,8 @@ function parseRequirementsTable($: cheerio.CheerioAPI, $table: cheerio.Cheerio):
             const levelCell = $cells.eq(1).text();
             const xpCell = $cells.eq(2).text();
 
-            const level = firstNumber(levelCell);
-            const xp = firstNumber(xpCell);
+            const level = firstWikiNumber(levelCell);
+            const xp = firstWikiNumber(xpCell);
 
             reqs.push({
                 skill,

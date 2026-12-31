@@ -8,6 +8,7 @@
  * still item 9735, both on the wiki and in our data.
  */
 import { nameKey } from '../src/lib/helpers/wiki-ingredient-names';
+import { parseWikiNumber } from '../src/lib/helpers/wiki-number';
 import { wikiApi } from './osrs-wiki-creation';
 
 /** The most rows the wiki returns at once. */
@@ -187,21 +188,21 @@ export function parseRecipeRow(row: WikiRecipeRow): WikiRecipe | null {
     const makes = table.output?.name?.trim();
     const materials = (table.materials ?? []).flatMap(({ name, quantity }) =>
         // As in the page scraper, a quantity that isn't a plain number counts as one.
-        name?.trim() ? [{ name: name.trim(), quantity: Number(String(quantity).replaceAll(',', '')) || 1 }] : [],
+        name?.trim() ? [{ name: name.trim(), quantity: parseWikiNumber(quantity) || 1 }] : [],
     );
     if (!makes) return null;
 
     return {
         page: row.page_name,
         makes,
-        levels: (table.skills ?? []).flatMap(({ name, level }) =>
-            name && Number.isFinite(Number(level)) ? [{ skillName: name, skillLevel: Number(level) }] : [],
-        ),
-        xp: (table.skills ?? []).flatMap(({ name, experience }) =>
-            name && experience?.trim() && Number.isFinite(Number(experience))
-                ? [{ skillName: name, experienceAmount: Number(experience) }]
-                : [],
-        ),
+        levels: (table.skills ?? []).flatMap(({ name, level }) => {
+            const skillLevel = parseWikiNumber(level);
+            return name && skillLevel !== undefined ? [{ skillName: name, skillLevel }] : [];
+        }),
+        xp: (table.skills ?? []).flatMap(({ name, experience }) => {
+            const experienceAmount = parseWikiNumber(experience);
+            return name && experienceAmount !== undefined ? [{ skillName: name, experienceAmount }] : [];
+        }),
         materials,
         tools: (row.uses_tool ?? []).map((tool) => tool.trim()).filter(Boolean),
     };

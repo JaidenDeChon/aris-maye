@@ -185,7 +185,7 @@ describe('parseRecipeRow', () => {
     });
 
     it('leaves out XP that is described in words', () => {
-        const skills = ['4×Construction level', 'Varies', '', '2000'].map((experience) => ({
+        const skills = ['4×Construction level', 'Varies', '', '2,000'].map((experience) => ({
             name: 'Construction',
             level: '1',
             experience,
