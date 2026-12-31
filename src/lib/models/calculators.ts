@@ -10,6 +10,8 @@ export type CalculatorMethod = {
     level: number;
     /** XP for making one. */
     xp: number;
+    /** XP for one go at the recipe, which is more than `xp` when it makes several at once. */
+    actionXp: number;
     /** What making one costs after selling it. Negative when it pays. */
     netCost: number;
     /** What each XP costs. Zero when making it turns a profit. */

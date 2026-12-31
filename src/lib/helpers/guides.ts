@@ -1,4 +1,5 @@
 import { XP_LEVEL_BANDS } from '#lib/constants/guides.ts';
+import { parseDoses } from '#lib/helpers/recipe-output.ts';
 import type { HomepageAlchPick } from '#lib/models/homepage.ts';
 import type { CalculatorMethod } from '#lib/models/calculators.ts';
 import type { CheapestXpGuide, MarketSummary, XpMethod } from '#lib/models/guides.ts';
@@ -48,8 +49,9 @@ export function netCostPerXp(method: Pick<XpMethod, 'item' | 'xp'>): number {
 }
 
 /**
- * Cheapest XP first. Every method that pays counts as free, and among those the most XP each wins,
- * the same rule as the homepage. Ranking by what a method pays instead would turn a training list
+ * Cheapest XP first. Every method that pays counts as free, and among those the most XP per action
+ * wins, the same rule as the homepage. It's per action because that's what sets how fast a skill
+ * trains: 15 arrows at 1.3 XP each come from one action. Ranking by what a method pays instead would turn a training list
  * into a money-making one, led by things like a 3rd age axe that pays a fortune for 5 XP.
  */
 export function compareXpMethods(a: XpMethod, b: XpMethod): number {
@@ -61,8 +63,31 @@ export function compareCalculatorMethods(a: CalculatorMethod, b: CalculatorMetho
     return compareXpCost(a, b) || a.name.localeCompare(b.name);
 }
 
-function compareXpCost(a: { gpPerXp: number; xp: number }, b: { gpPerXp: number; xp: number }): number {
-    return a.gpPerXp - b.gpPerXp || b.xp - a.xp;
+type RankedXp = { gpPerXp: number; actionXp: number };
+
+function compareXpCost(a: RankedXp, b: RankedXp): number {
+    return a.gpPerXp - b.gpPerXp || b.actionXp - a.actionXp;
+}
+
+/**
+ * Leaves out the doses of a potion that mixing it doesn't make, when the one it does make is listed.
+ *
+ * Every dose of a potion has the same recipe, so a training list would otherwise show the same
+ * method four times. Only the mixed dose gets exactly one item, and so the full XP, from one go.
+ */
+export function keepMixedDoses<T extends { name: string; xpSkill: string; xp: number; actionXp: number }>(
+    rows: T[],
+): T[] {
+    const potionKey = (row: T) => {
+        const potion = parseDoses(row.name)?.potion;
+        return potion === undefined ? null : `${potion}:${row.xpSkill}`;
+    };
+    const isMixed = (row: T) => row.xp === row.actionXp;
+    const mixed = new Set(rows.filter(isMixed).map(potionKey));
+    return rows.filter((row) => {
+        const key = potionKey(row);
+        return key === null || isMixed(row) || !mixed.has(key);
+    });
 }
 
 /** Each skill's single cheapest method across its level bands, for the cheapest-XP overview. */

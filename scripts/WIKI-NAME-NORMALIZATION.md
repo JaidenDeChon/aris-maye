@@ -145,6 +145,9 @@ variants of `Abyssal dagger`, `Black knife`, `Black spear`, `Dragon knife`, `Dar
 A page whose labels stop matching keeps everything rather than losing it, so the failure
 mode is "too much", never "too little".
 
+An item whose own page has no recipe isn't given one from another item of the same name either. See
+`scripts/HALF-MADE-RECIPE-REPAIR.md`.
+
 Pages that label by something other than a version are untouched: `Candle lantern`
 ("White candle", "Black candle"), `Crystal bow` ("Crafting", "Ilfeen"), and the many
 Creation sections that are plain subsections with no labels at all — `Oak seedling` among

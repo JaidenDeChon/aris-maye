@@ -87,7 +87,7 @@ type WikiParseResponse = { parse?: { text?: WikiParseText; sections?: { index: s
 /**
  * Generic helper to call the MediaWiki API with JSON output.
  */
-async function wikiApi(params: Record<string, string>): Promise<WikiParseResponse> {
+export async function wikiApi<Response = WikiParseResponse>(params: Record<string, string>): Promise<Response> {
     const url = new URL(OSRS_WIKI_API);
 
     Object.entries({
@@ -106,7 +106,7 @@ async function wikiApi(params: Record<string, string>): Promise<WikiParseRespons
         await throttleWikiRequest();
 
         const res = await fetch(url.toString(), { headers: { 'User-Agent': USER_AGENT } });
-        if (res.ok) return (await res.json()) as WikiParseResponse;
+        if (res.ok) return (await res.json()) as Response;
 
         lastError = new Error(`OSRS wiki API error: ${res.status} ${res.statusText}`);
 
@@ -221,6 +221,21 @@ type CaptionTable = {
 
 function normalizeWhitespace(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Reads a recipe table's quantity cell: "15", "1,000", or the middle of a range such as "1–3".
+ * Footnote markers don't count, and a cell with no number in it means one.
+ */
+function parseQuantity($cell: cheerio.Cheerio): number {
+    const $content = $cell.clone();
+    $content.find('sup').remove();
+    const text = $content.text().replace(/,/g, '');
+    const match = text.match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/);
+    if (!match) return 1;
+    const low = Number(match[1]);
+    const high = match[2] === undefined ? low : Number(match[2]);
+    return (low + high) / 2 || 1;
 }
 
 function extractCaptionTables($: cheerio.CheerioAPI, root?: cheerio.Cheerio): CaptionTable[] {
@@ -545,11 +560,7 @@ function parseMaterialsAndInlineProducts(
 
         const href = link.attr('href') || undefined;
 
-        const qtyText = $qtyCell
-            .text()
-            .replace(/[^0-9]/g, '')
-            .trim();
-        const quantity = qtyText ? Number(qtyText) : 1;
+        const quantity = parseQuantity($qtyCell);
 
         // Detect if this row represents the product (selflink or same name as page title)
         const selfLink = $itemCell.find('a.mw-selflink').first();
@@ -581,12 +592,12 @@ function parseMaterialsAndInlineProducts(
         if (isProductRow) {
             products.push({
                 item: { name, href },
-                quantity: quantity || 1,
+                quantity,
             });
         } else {
             materials.push({
                 item: { name, href },
-                quantity: quantity || 1,
+                quantity,
                 consumed: true,
             });
         }
@@ -636,11 +647,7 @@ function parseProductsTable($: cheerio.CheerioAPI, $table: cheerio.Cheerio): Cre
 
         const href = link.attr('href');
 
-        const qtyText = $qtyCell
-            .text()
-            .replace(/[^0-9]/g, '')
-            .trim();
-        const quantity = qtyText ? Number(qtyText) : 1;
+        const quantity = parseQuantity($qtyCell);
 
         products.push({
             item: { name, href },
