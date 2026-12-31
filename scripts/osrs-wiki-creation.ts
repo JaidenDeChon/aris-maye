@@ -223,6 +223,12 @@ function normalizeWhitespace(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
 }
 
+/** The first number in a cell, or undefined when it has none. The wiki writes "2,000" for two thousand. */
+function firstNumber(text: string): number | undefined {
+    const match = text.replaceAll(',', '').match(/\d+(?:\.\d+)?/);
+    return match ? Number(match[0]) : undefined;
+}
+
 /**
  * Reads a recipe table's quantity cell: "15", "1,000", or the middle of a range such as "1–3".
  * Footnote markers don't count, and a cell with no number in it means one.
@@ -405,11 +411,8 @@ function parseRequirementsTable($: cheerio.CheerioAPI, $table: cheerio.Cheerio):
             const levelCell = $cells.eq(1).text();
             const xpCell = $cells.eq(2).text();
 
-            const levelMatch = levelCell.match(/(\d+)/);
-            const xpMatch = xpCell.match(/([\d.]+)/);
-
-            const level = levelMatch ? Number(levelMatch[1]) : undefined;
-            const xp = xpMatch ? Number(xpMatch[1]) : undefined;
+            const level = firstNumber(levelCell);
+            const xp = firstNumber(xpCell);
 
             reqs.push({
                 skill,

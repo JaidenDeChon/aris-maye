@@ -26,9 +26,19 @@ ingredients are ones we have under an older or longer name:
 | Curator's medallion                                    | Digsite pendant          | With charges, as (5)           |
 | Blade of saeldor (c)                                   | The blade it recolours   | With its clan, as (c) (Amlodd) |
 
+### XP cut off at a comma
+
+The importer also stopped reading XP at the first comma, so a recipe that gives 2,000 XP was stored with 2.
+In the same run that was 113 items, 18 of them on the Grand Exchange, such as Dragonfire shield, Chromium
+ingot and the Torva armour. Most of the others are built in a house or made from crystal.
+
 ## The fix
 
-An item keeps its number when it's renamed, and the wiki lists the number of every item. So:
+The importer now reads "2,000" as two thousand. The wiki's list of recipes has the number without a comma, so
+`repair-missing-ingredients` corrects a stored amount when it's exactly what comes before the comma, and
+leaves any other difference alone.
+
+For ingredients, an item keeps its number when it's renamed, and the wiki lists the number of every item. So:
 
 - **The importer** looks up an ingredient it can't find by name by its item number. What it still can't
   match, it lists as the last thing it prints, with the items whose recipes take it. It also keeps the
@@ -37,8 +47,8 @@ An item keeps its number when it's renamed, and the wiki lists the number of eve
   adds what's missing. Another page can have an item of the same name: a flat-packed cape rack takes only
   planks and gold leaf, while the built one takes a lesser cape rack too.
   An ingredient our data doesn't have goes in `missingIngredients`, as in the importer, and comes out again
-  once our data has it. The repair changes only those two lists and, where an added ingredient makes a
-  difference, the skill levels stored with a recipe.
+  once our data has it. The repair changes only those two lists, XP that was cut off and, where an added
+  ingredient makes a difference, the skill levels stored with a recipe.
 - **The site** treats what a recipe costs as unknown while `missingIngredients` holds anything, so it shows
   no profit for it. The item page lists the missing ingredient with no price.
 
@@ -76,3 +86,5 @@ is enough to know the cost is unknown.
 
 - **Recipes that could be complete, or could be one that isn't.** It lists them and doesn't guess.
 - **Recipes that match nothing on the wiki.** It only counts them.
+
+It goes before `repair-half-made-recipes`, which tells recipes apart by their XP among other things.

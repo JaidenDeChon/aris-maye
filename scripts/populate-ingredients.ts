@@ -683,9 +683,14 @@ async function lookupTitlesFor(owner: OsrsboxItemDocument, identifier = owner.na
     return splitLookupTitles(owner.id, buildWikiLookupTitles(owner, identifier), await readWikiItemIndex());
 }
 
-/** Whether another item goes by one of an item's names on the wiki, so that its recipes could be mixed up. */
-export async function hasNamesake(owner: OsrsboxItemDocument): Promise<boolean> {
-    return (await lookupTitlesFor(owner)).namesakes.length > 0;
+/**
+ * Where an item is on the wiki.
+ * @returns The title of its own page, and whether another item goes by one of its names, so that their
+ * recipes could be mixed up.
+ */
+export async function findOnWiki(owner: OsrsboxItemDocument): Promise<{ page: string; hasNamesake: boolean }> {
+    const { own, namesakes } = await lookupTitlesFor(owner);
+    return { page: own[0] ?? owner.name, hasNamesake: namesakes.length > 0 };
 }
 
 /** A recipe as the wiki has it, and as it'd be stored. */

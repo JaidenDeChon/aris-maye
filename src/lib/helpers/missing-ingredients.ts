@@ -5,6 +5,7 @@
  * like. What it stored is then the wiki's recipe with something left out, and that's how it is
  * recognised here.
  */
+import { correctMisreadXp } from '#lib/helpers/misread-xp.ts';
 import type { GameItemCreationSpecs } from '#lib/models/osrsbox-db-item.ts';
 
 /** Something a wiki recipe takes. */
@@ -20,10 +21,14 @@ export type WantedIngredient = {
 /** A wiki recipe for the item being checked. */
 export type WantedRecipe = {
     levels: { skillName: string; skillLevel: number }[];
+    xp: { skillName: string; experienceAmount: number }[];
     ingredients: WantedIngredient[];
 };
 
 export type MissingFromRecipe = { recipeIndex: number; missing: WantedIngredient[] };
+
+/** A stored recipe, and the one on the wiki that it is. */
+export type RecipeMatch = { recipeIndex: number; recipe: WantedRecipe };
 
 /** A recipe that could be several of the wiki's, with what it would lack to be each of them. */
 export type UnclearRecipe = { recipeIndex: number; options: WantedIngredient[][] };
@@ -33,6 +38,14 @@ const levelsKey = (levels: WantedRecipe['levels']) =>
         .map(({ skillName, skillLevel }) => `${skillName.trim().toLowerCase()}:${skillLevel}`)
         .sort()
         .join();
+
+/** Whether a stored recipe gives the wiki's XP, even if that was stored cut off at a comma. */
+function givesXpOf(stored: GameItemCreationSpecs, { xp }: WantedRecipe): boolean {
+    const own = correctMisreadXp(stored.experienceGranted ?? [], xp);
+    return xp.every(({ skillName, experienceAmount }) =>
+        own.some((it) => it.skillName === skillName && it.experienceAmount === experienceAmount),
+    );
+}
 
 const ingredientsKey = (ingredients: WantedIngredient[]) =>
     ingredients
@@ -70,19 +83,27 @@ function missingFrom(stored: GameItemCreationSpecs, wanted: WantedRecipe): Wante
  * stored ones like it is reported as unclear instead, with the options no recipe before it took first.
  * @param stored - The item's stored recipes.
  * @param wanted - The wiki's recipes for the same item.
+ * @returns The recipes that lack something, those that match none on the wiki, and which of the wiki's each
+ * of the others is.
  */
 export function findMissingIngredients(
     stored: GameItemCreationSpecs[],
     wanted: WantedRecipe[],
-): { incomplete: MissingFromRecipe[]; unclear: UnclearRecipe[]; unknown: number[] } {
+): { incomplete: MissingFromRecipe[]; unclear: UnclearRecipe[]; unknown: number[]; matches: RecipeMatch[] } {
     const free = new Set(wanted);
+    const matches: RecipeMatch[] = [];
     const candidates = new Map<number, Map<WantedRecipe, WantedIngredient[]>>();
     const unknown: number[] = [];
 
     stored.forEach((spec, index) => {
-        const complete = [...free].find((recipe) => missingFrom(spec, recipe)?.length === 0);
-        if (complete) free.delete(complete);
-        else candidates.set(index, new Map());
+        const complete = [...free].filter((recipe) => missingFrom(spec, recipe)?.length === 0);
+        const match = complete.find((recipe) => givesXpOf(spec, recipe)) ?? complete[0];
+        if (match) {
+            free.delete(match);
+            matches.push({ recipeIndex: index, recipe: match });
+        } else {
+            candidates.set(index, new Map());
+        }
     });
 
     for (const [index, options] of candidates) {
@@ -112,7 +133,8 @@ export function findMissingIngredients(
         }
         claimed.add(choice[0]);
         incomplete.push({ recipeIndex: index, missing: choice[1] });
+        matches.push({ recipeIndex: index, recipe: choice[0] });
     }
 
-    return { incomplete, unclear, unknown };
+    return { incomplete, unclear, unknown, matches };
 }

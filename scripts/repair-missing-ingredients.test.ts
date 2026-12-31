@@ -100,11 +100,12 @@ const wikiRecipe = (
     makes: string,
     materials: [string, number][],
     [skillName, skillLevel]: [string?, number?] = [],
-    { page = makes, tools = [] }: { page?: string; tools?: string[] } = {},
+    { page = makes, tools = [], xp = [] }: { page?: string; tools?: string[]; xp?: WikiRecipe['xp'] } = {},
 ): WikiRecipe => ({
     page,
     makes,
     levels: skillName && skillLevel ? [{ skillName, skillLevel }] : [],
+    xp,
     materials: materials.map(([name, quantity]) => ({ name, quantity })),
     tools,
 });
@@ -201,7 +202,7 @@ describe('planRepairs', () => {
         );
         const { incomplete, unclear } = planRepairs([gloves, ...storedItems()], options, WIKI_ITEMS);
         expect(unclear).toEqual([]);
-        const [{ after }] = changesFor([gloves], { incomplete, unclear, compared: 1, unmatched: 0 });
+        const [{ after }] = changesFor([gloves], { incomplete, unclear, misreadXp: [], compared: 1, unmatched: 0 });
         expect(after.missingIngredients).toEqual([{ name: 'Arena points', amount: 500 }]);
     });
 
@@ -211,6 +212,21 @@ describe('planRepairs', () => {
         const wiki = wikiRecipe('Bronze bolts', [['Bronze bolts (unf)', 10], ['Gryphon feather', 10]], ['Fletching', 9]); // prettier-ignore
         const { incomplete } = planRepairs([bolts, unfinished], [wiki], WIKI_ITEMS);
         expect(incomplete).toMatchObject([{ missing: [{ name: 'Gryphon feather', item: null }] }]);
+    });
+
+    it('finds XP that was stored cut off at the comma, also on a recipe that lacks an ingredient', () => {
+        const smithing = (experienceAmount: number) => [{ skillName: 'Smithing', experienceAmount }];
+        const shield = item(1, 'Shield', [
+            { ...recipe([takes(ids.shaft, 1)], 90, 'Smithing'), experienceGranted: smithing(2) },
+        ]);
+        const wiki = wikiRecipe('Shield', [['Javelin shaft', 1], ['Feather', 1]], ['Smithing', 90], { xp: smithing(2000) }); // prettier-ignore
+        const items = [shield, ...storedItems()];
+        const plan = planRepairs(items, [wiki], WIKI_ITEMS);
+        expect(plan.misreadXp).toMatchObject([{ recipeIndex: 0, experienceGranted: smithing(2000) }]);
+
+        const [{ after }] = changesFor(items, plan);
+        expect(after.experienceGranted).toEqual(smithing(2000));
+        expect(after.ingredients).toHaveLength(2);
     });
 
     it('counts the recipes it could not compare', () => {
@@ -281,15 +297,19 @@ describe.skipIf(!reachable)('repairMissingIngredients', () => {
         repairMissingIngredients(connection.db!, { apply, backupDir, say: () => undefined });
 
     /** Answers the wiki's data requests with the rows above, in one page and then an empty one. */
-    const stubWiki = () => {
+    const stubWiki = (recipes = WIKI_RECIPES) => {
         const buckets: Record<string, unknown[]> = {
             infobox_item: WIKI_ITEMS,
-            recipe: WIKI_RECIPES.map(({ page, makes, levels, materials, tools }) => ({
+            recipe: recipes.map(({ page, makes, levels, xp, materials, tools }) => ({
                 page_name: page,
                 uses_tool: tools.length ? tools : [''],
                 production_json: JSON.stringify({
                     materials: materials.map(({ name, quantity }) => ({ name, quantity: String(quantity) })),
-                    skills: levels.map(({ skillName, skillLevel }) => ({ name: skillName, level: String(skillLevel) })),
+                    skills: levels.map(({ skillName, skillLevel }) => ({
+                        name: skillName,
+                        level: String(skillLevel),
+                        experience: String(xp.find((it) => it.skillName === skillName)?.experienceAmount ?? ''),
+                    })),
                     output: { name: makes, quantity: '1' },
                 }),
             })),
@@ -321,6 +341,21 @@ describe.skipIf(!reachable)('repairMissingIngredients', () => {
         expect((await repair(false)).written).toBe(0);
         expect(await readAll()).toEqual(before);
         expect(fs.readdirSync(backupDir)).toEqual([]);
+    });
+
+    it('corrects XP that was stored too low, and changes nothing the second time', async () => {
+        const [javelin] = WIKI_RECIPES;
+        const FLETCHING_XP = 2000;
+        const xp = (experienceAmount: number) => [{ skillName: 'Fletching', experienceAmount }];
+        const stored = { ...recipe([takes(ids.tips, 15), takes(ids.shaft, 15)], 92), experienceGranted: xp(2) };
+        await items().updateOne({ id: ids.javelin }, { $set: { creationSpecs: [stored] } });
+        stubWiki([{ ...javelin, xp: xp(FLETCHING_XP) }]);
+
+        expect((await repair()).written).toBe(1);
+        expect((await items().findOne({ id: ids.javelin }))?.creationSpecs).toEqual([
+            { ...stored, experienceGranted: xp(FLETCHING_XP) },
+        ]);
+        expect((await repair()).written).toBe(0);
     });
 
     it('adds what is missing and leaves every other field and item alone', async () => {

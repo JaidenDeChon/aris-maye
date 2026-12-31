@@ -1,6 +1,6 @@
 // repair-half-made-recipes.ts
 //
-// Removes the stored recipes that make something other than their item, and changes nothing else.
+// Removes the stored recipes that make something other than their item.
 //
 // Some wiki pages explain an item one step at a time, with a recipe for each half-made version. The importer
 // used to store those on the finished item as well. The site shows an item's first recipe, so a Sanfew serum
@@ -12,8 +12,12 @@
 //   bun run repair-half-made-recipes -- --db=osrsbox-dev            # lists what it would remove
 //   bun run repair-half-made-recipes -- --db=osrsbox-dev --apply    # removes it
 //
-// It reads the wiki page of every item that has several recipes or shares its name with another item, which
-// takes ten minutes or more, and writes only once it has read them all. Before writing, it saves the recipes
+// It also corrects XP that was cut off at a comma, 2,000 being stored as 2, on the recipes it reads.
+// `repair-missing-ingredients` does that for the ones in the wiki's list of recipes. A flat-packed table and
+// the total of what several steps take are only on a page.
+//
+// It reads the wiki page of every item that has several recipes, shares its name with another item, or isn't
+// in the wiki's list of recipes. That takes ten minutes or more, and it writes only once it has read them all. Before writing, it saves the recipes
 // it's about to change to scripts/creationSpecs-<db>-<time>.jsonl, which `restore-creation-specs` puts back.
 // An item whose recipes changed since they were read is left alone, and anything that fails ends the run
 // with exit code 1.
@@ -22,12 +26,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { computeTreeMinSkills } from '../src/lib/helpers/creation-tree-skills';
-import { isPartOfRecipe, recipeSignature } from '../src/lib/helpers/wiki-recipe-output';
+import { correctMisreadXp } from '../src/lib/helpers/misread-xp';
+import { nameKey } from '../src/lib/helpers/wiki-ingredient-names';
+import { isPartOfRecipe, recipeSignature, takesPartOfRecipe } from '../src/lib/helpers/wiki-recipe-output';
 import { OsrsboxItemModel, type OsrsboxItemDocument } from '../src/lib/models/mongo-schemas/osrsbox-db-item-schema';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import { getCreationMethodsForItem } from './osrs-wiki-creation';
+import { fetchWikiRecipes } from './osrs-wiki-bucket';
 import {
-    hasNamesake,
+    findOnWiki,
     prepareItemLookup,
     readNamesakeRecipes,
     readPageRecipes,
@@ -43,10 +50,15 @@ type StoredItem = Pick<OsrsboxItemDocument, 'id' | 'name' | 'wiki_name' | 'wiki_
 const ITEM_FIELDS = { _id: 1, id: 1, name: 1, wiki_name: 1, wiki_url: 1, wiki_version: 1, creationSpecs: 1 };
 
 /** An item's recipes, as they should be. */
-export type ItemRepair = { item: StoredItem; after: GameItemCreationSpecs[] };
+export type ItemRepair = {
+    item: StoredItem;
+    /** The stored recipes, with any XP that was cut off corrected. */
+    corrected: GameItemCreationSpecs[];
+    after: GameItemCreationSpecs[];
+};
 
 export type RepairPlan = {
-    /** Items with a recipe to remove. */
+    /** Items with a recipe to remove, or with XP to correct. */
     repairs: ItemRepair[];
     /** Items that may have a recipe for something else, but which store none that's known to be right. */
     unclear: StoredItem[];
@@ -98,7 +110,33 @@ export function leaveOutNamesakes(
     return kept.length ? kept : own;
 }
 
-/** Compares every item that has several recipes, or a namesake, with its wiki page. */
+/**
+ * Corrects a stored recipe's XP by the same recipe on a wiki page.
+ * @param page - The recipes on the page, for this item or another.
+ */
+export function withPageXp(stored: GameItemCreationSpecs, page: GameItemCreationSpecs[]): GameItemCreationSpecs {
+    // It can be right as it is: some recipes do give 2 XP.
+    if (page.some((recipe) => isPartOfRecipe(stored, recipe))) return stored;
+
+    const xp = stored.experienceGranted ?? [];
+    for (const recipe of page.filter((it) => takesPartOfRecipe(stored, it))) {
+        const experienceGranted = correctMisreadXp(xp, recipe.experienceGranted ?? []);
+        if (experienceGranted !== xp) return { ...stored, experienceGranted };
+    }
+    return stored;
+}
+
+/** How many of an item's recipes are removed, added or given other XP. */
+function countChanges({ item, corrected, after }: ItemRepair) {
+    const stored = item.creationSpecs ?? [];
+    return {
+        removed: corrected.filter((spec) => !after.includes(spec)).length,
+        added: after.filter((spec) => !corrected.includes(spec)).length,
+        withOtherXp: after.filter((spec) => corrected.includes(spec) && !stored.includes(spec)).length,
+    };
+}
+
+/** Compares the items whose recipes could be wrong with their wiki pages. */
 async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
     const pages = new Map<string, ReturnType<typeof getCreationMethodsForItem>>();
     // The doses of a potion share a page, so each is read once.
@@ -109,15 +147,17 @@ async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
     };
 
     const plan: RepairPlan = { repairs: [], unclear: [] };
+    const listedPages = new Set((await fetchWikiRecipes()).map(({ page }) => nameKey(page)));
     await prepareItemLookup();
     for (const item of items) {
         const stored = item.creationSpecs ?? [];
         if (!stored.length) continue;
 
         const owner = OsrsboxItemModel.hydrate(item);
-        const sharesName = await hasNamesake(owner);
-        // A single recipe can only be wrong when it could be a namesake's.
-        if (stored.length <= 1 && !sharesName) continue;
+        const { page: pageTitle, hasNamesake } = await findOnWiki(owner);
+        // A single recipe is right when it can't be a namesake's, and `repair-missing-ingredients` could
+        // compare it with the wiki's list.
+        if (stored.length <= 1 && !hasNamesake && listedPages.has(nameKey(pageTitle))) continue;
 
         const page = await readPageRecipes(owner, { fetchMethods });
         if (!page) continue;
@@ -126,17 +166,19 @@ async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
         // Its own page has no recipe and a namesake's does, so that's where all of these came from. An import
         // would store none either.
         if (page.makesOnlyOthers && page.others.length) {
-            plan.repairs.push({ item, after: own });
+            plan.repairs.push({ item, corrected: stored, after: own });
             continue;
         }
 
-        const mayBeNamesakes = sharesName && !stored.every(isAmong(own));
+        const corrected = stored.map((spec) => withPageXp(spec, [...own, ...page.others]));
+        const mayBeNamesakes = hasNamesake && !corrected.every(isAmong(own));
         const namesakes = mayBeNamesakes ? await readNamesakeRecipes(owner, { fetchMethods }) : [];
-        const kept = leaveOutNamesakes(stored, own, namesakes);
+        const kept = leaveOutNamesakes(corrected, own, namesakes);
         const after = page.others.length ? keepOwnRecipes(kept, page) : kept;
-
         if (!after) plan.unclear.push(item);
-        else if (after.length < stored.length || kept === own) plan.repairs.push({ item, after });
+
+        const repair = { item, corrected, after: after ?? corrected };
+        if (Object.values(countChanges(repair)).some(Boolean)) plan.repairs.push(repair);
     }
     return plan;
 }
@@ -149,21 +191,23 @@ async function planRepairs(items: StoredItem[]): Promise<RepairPlan> {
  */
 export function withSkillLevels(items: StoredItem[], repairs: ItemRepair[]): ItemRepair[] {
     const before = new Map(items.map((item) => [String(item._id), item.creationSpecs ?? []]));
+    for (const { item, corrected } of repairs) before.set(String(item._id), corrected);
     const after = new Map([...before, ...repairs.map((repair) => [String(repair.item._id), repair.after] as const)]);
     const levelsBefore = computeTreeMinSkills(before).levels;
     const levelsAfter = computeTreeMinSkills(after).levels;
 
     return items.flatMap((item) => {
         const key = String(item._id);
-        const stored = before.get(key)!;
+        const stored = item.creationSpecs ?? [];
+        const corrected = before.get(key)!;
         const repaired = after.get(key)!.map((spec, index) => {
             const levels = levelsAfter.get(key)![index];
             // A recipe read from the wiki just now has no levels yet.
-            const oldLevels = levelsBefore.get(key)![stored.indexOf(spec)];
+            const oldLevels = levelsBefore.get(key)![corrected.indexOf(spec)];
             return Bun.deepEquals(levels, oldLevels) ? spec : { ...spec, treeMinSkills: levels };
         });
         const unchanged = repaired.length === stored.length && repaired.every((spec, index) => spec === stored[index]);
-        return unchanged ? [] : [{ item, after: repaired }];
+        return unchanged ? [] : [{ item, corrected, after: repaired }];
     });
 }
 
@@ -176,13 +220,16 @@ function report({ repairs, unclear }: RepairPlan, changes: ItemRepair[], say: (l
 
     list(
         'item(s) have a recipe that makes something else:',
-        repairs.map(({ item, after }) => {
-            const stored = item.creationSpecs ?? [];
-            const kept = after.filter((spec) => stored.includes(spec)).length;
-            const added = after.length - kept;
-            const removed = `${itemName(item)}: remove ${stored.length - kept} of ${stored.length}`;
-            return added ? `${removed}, and add ${added} from its own page` : removed;
+        repairs.flatMap((repair) => {
+            const { removed, added } = countChanges(repair);
+            if (!removed && !added) return [];
+            const line = `${itemName(repair.item)}: remove ${removed} of ${repair.corrected.length}`;
+            return [added ? `${line}, and add ${added} from its own page` : line];
         }),
+    );
+    list(
+        'item(s) have XP stored too low, and get what their page says:',
+        repairs.filter((repair) => countChanges(repair).withOtherXp).map(({ item }) => itemName(item)),
     );
     if (unclear.length) {
         list(
@@ -204,8 +251,8 @@ function report({ repairs, unclear }: RepairPlan, changes: ItemRepair[], say: (l
 export type RepairOptions = { apply: boolean; backupDir: string; say?: (line: string) => void };
 
 /**
- * Finds the stored recipes that make something other than their item, lists them and, with `apply`, removes
- * them. Works on the database mongoose is connected to.
+ * Finds the stored recipes that make something other than their item or have their XP too low, lists them
+ * and, with `apply`, removes or corrects them. Works on the database mongoose is connected to.
  * @returns The plan, and how many items were written.
  */
 export async function repairHalfMadeRecipes({
@@ -223,7 +270,7 @@ export async function repairHalfMadeRecipes({
     report(plan, changes, say);
 
     if (!apply || !changes.length) {
-        say(changes.length ? 'Nothing written. Pass --apply to remove them.' : 'Nothing to change.');
+        say(changes.length ? 'Nothing written. Pass --apply to make these changes.' : 'Nothing to change.');
         return { plan, written: 0 };
     }
 

@@ -44,6 +44,14 @@ minigame or quest, such as the Last Man Standing potions. No item on the Grand E
   Cooked meat (undead), Mystic steam staff (or) and Mystic lava staff (or).
 - **Burnt crab meat** had both, and keeps its own.
 
+### XP cut off at a comma
+
+The importer stopped reading XP at the first comma, so 2,000 XP was stored as 2.
+`repair-missing-ingredients` corrects that by the wiki's list of recipes, as
+`scripts/MISSING-INGREDIENT-REPAIR.md` says. Some recipes aren't in that list, only on a page: flat-packed
+furniture, and the total of what furniture takes when it's built in steps. This repair reads those pages, so
+it corrects them.
+
 ## The fix
 
 ### Another item of the same name
@@ -52,8 +60,8 @@ The wiki's item table lists the page each item number is on. `splitLookupTitles`
 `scripts/osrs-wiki-bucket.ts` uses it to put an item's own page first, whatever our data calls it, and to
 tell a title that's about another item. The importer takes no recipe from those.
 
-A title that no item goes by is still tried. A flat-packed Oak chair has a page without a recipe, and is
-made from the same planks as the chair on "Oak chair", which is furniture and has no item number.
+A title that no item goes by is still tried. A flat-packed Oak lectern has a page without a recipe, and is
+made from the same planks as the lectern on "Oak lectern", which is furniture and has no item number.
 
 ### A half-made version
 
@@ -82,14 +90,15 @@ bun run repair-half-made-recipes -- --db=osrsbox-dev            # lists what it 
 bun run repair-half-made-recipes -- --db=osrsbox-dev --apply    # removes it
 ```
 
-It reads the wiki page of every item that has several recipes or shares its name with another item, about
-1,000 pages, so each run takes ten minutes or more. It writes only after it has read them all: if a page can't
-be read, it stops with exit code 1 and nothing is changed. Before writing, it saves the recipes it's about to
-change and prints the command that puts them back. Running it again changes nothing.
+It reads the wiki page of every item that has several recipes, shares its name with another item, or isn't
+in the wiki's list of recipes. That's about 1,200 pages, so each run takes ten minutes or more. It writes
+only after it has read them all: if a page can't be read, it stops with exit code 1 and nothing is changed.
+Before writing, it saves the recipes it's about to change and prints the command that puts them back.
+Running it again changes nothing.
 
 It leaves an item with no recipe only when the item's own page has none and another item of the same name has
 one. Otherwise, an item with none it knows to be right is listed and left alone.
 
-Run it on `osrsbox-dev` first, then on `osrsbox-prod`. It can run before or after `repair-missing-ingredients`
-and the `--outputs-only` fill-in, but goes best between them: a recipe that still lacks an ingredient doesn't
-match the wiki's, so it wouldn't be recognised.
+Run it on `osrsbox-dev` first, then on `osrsbox-prod`. It goes after `repair-missing-ingredients`, since a
+recipe that still lacks an ingredient or has its XP cut off doesn't match the wiki's and wouldn't be
+recognised, and before the `--outputs-only` fill-in.

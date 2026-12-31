@@ -5,6 +5,7 @@ const fletching = (skillLevel: number) => [{ skillName: 'Fletching', skillLevel 
 
 const wanted = (level: number, ...ingredients: [string, number][]): WantedRecipe => ({
     levels: fletching(level),
+    xp: [],
     ingredients: ingredients.map(([name, amount]) => ({ name, amount, consumed: true, is: (id) => id === name })),
 });
 const stored = (level: number, ...ingredients: [string, number][]) => ({
@@ -29,12 +30,12 @@ describe('findMissingIngredients', () => {
                 [stored(1, ['tip', 10], ['feather', 10])],
                 [wanted(1, ['feather', 10], ['tip', 10])],
             ),
-        ).toEqual(NOTHING);
+        ).toMatchObject(NOTHING);
     });
 
     it("doesn't take a complete recipe for part of a larger one", () => {
         const recipes = [wanted(1, ['tip', 10], ['feather', 10]), wanted(1, ['tip', 10])];
-        expect(findMissingIngredients([stored(1, ['tip', 10])], recipes)).toEqual(NOTHING);
+        expect(findMissingIngredients([stored(1, ['tip', 10])], recipes)).toMatchObject(NOTHING);
     });
 
     it('pairs several incomplete recipes with the ones nothing else matches', () => {
@@ -70,12 +71,19 @@ describe('findMissingIngredients', () => {
         ]);
     });
 
+    it('says which recipe each one is, going by its XP when several take the same', () => {
+        const gives = (experienceAmount: number) => [{ skillName: 'Fletching', experienceAmount }];
+        const recipes = [10, 2000].map((amount) => ({ ...wanted(1, ['logs', 1]), xp: gives(amount) }));
+        const cutOff = { ...stored(1, ['logs', 1]), experienceGranted: gives(2) };
+        expect(findMissingIngredients([cutOff], recipes).matches).toEqual([{ recipeIndex: 0, recipe: recipes[1] }]);
+    });
+
     it.each([
         ['other levels', stored(50, ['shaft', 15])],
         ['another amount', stored(92, ['shaft', 1])],
         ["an ingredient the wiki's doesn't take", stored(92, ['shaft', 15], ['glue', 1])],
     ])('leaves alone a recipe with %s', (_, spec) => {
-        expect(findMissingIngredients([spec], [wanted(92, ['tips', 15], ['shaft', 15])])).toEqual({
+        expect(findMissingIngredients([spec], [wanted(92, ['tips', 15], ['shaft', 15])])).toMatchObject({
             ...NOTHING,
             unknown: [0],
         });

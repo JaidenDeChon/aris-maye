@@ -16,7 +16,8 @@ import type { PageRecipes } from './populate-ingredients';
 // The wiki reader takes its waiting time between requests once, when it loads. There's no wiki to spare here.
 process.env.WIKI_MIN_REQUEST_MS = '0';
 const { importCreationForItemTitle } = await import('./populate-ingredients');
-const { keepOwnRecipes, leaveOutNamesakes, repairHalfMadeRecipes } = await import('./repair-half-made-recipes');
+const { keepOwnRecipes, leaveOutNamesakes, repairHalfMadeRecipes, withPageXp } =
+    await import('./repair-half-made-recipes');
 delete process.env.WIKI_MIN_REQUEST_MS;
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
@@ -39,6 +40,8 @@ const ids = {
     keyPiece: 22093,
     burntCrab: 7520,
     giantCrab: 7518,
+    flatTable: 8560,
+    plank: 8782,
 };
 
 const CRAFT_XP = 1;
@@ -47,9 +50,11 @@ const COCKTAIL_LEVEL = 5;
 const KEY_LEVEL = 70;
 const GIANT_CRAB_LEVEL = 21;
 const RED_CRAB_LEVEL = 48;
+const TABLE_LEVEL = 72;
+const TABLE_XP = 3100;
 
-const spec = (ingredients: number[], skillLevel = SERUM_LEVEL): GameItemCreationSpecs => ({
-    experienceGranted: [{ skillName: 'Herblore', experienceAmount: CRAFT_XP }],
+const spec = (ingredients: number[], skillLevel = SERUM_LEVEL, experienceAmount = CRAFT_XP): GameItemCreationSpecs => ({
+    experienceGranted: [{ skillName: 'Herblore', experienceAmount }],
     requiredSkills: [{ skillName: 'Herblore', skillLevel }],
     ingredients: ingredients.map((id) => ({ consumedDuringCreation: true, amount: 1, item: itemId(id) })),
     treeMinSkills: { herblore: SERUM_LEVEL },
@@ -108,6 +113,26 @@ describe('leaveOutNamesakes', () => {
     });
 });
 
+/** What was stored of 3,100 XP. */
+const CUT_OFF_XP = 3;
+const table = spec([ids.plank], TABLE_LEVEL, TABLE_XP);
+const cutOffTable = spec([ids.plank], TABLE_LEVEL, CUT_OFF_XP);
+
+describe('withPageXp', () => {
+    it('corrects XP that was cut off at the comma', () => {
+        expect(withPageXp(cutOffTable, [giantCrab, table])).toEqual({
+            ...cutOffTable,
+            experienceGranted: table.experienceGranted,
+        });
+    });
+
+    it('leaves alone a recipe the page has with that XP, or with other ingredients or levels', () => {
+        expect(withPageXp(cutOffTable, [table, spec([ids.plank], TABLE_LEVEL, CUT_OFF_XP)])).toBe(cutOffTable);
+        expect(withPageXp(cutOffTable, [spec([ids.nails], TABLE_LEVEL, TABLE_XP)])).toBe(cutOffTable);
+        expect(withPageXp(cutOffTable, [spec([ids.plank], SERUM_LEVEL, TABLE_XP)])).toBe(cutOffTable);
+    });
+});
+
 async function mongoReachable(): Promise<boolean> {
     try {
         await mongoose.connect(TEST_MONGO_URI, { dbName: TEST_DB, serverSelectionTimeoutMS: 1500 });
@@ -127,11 +152,11 @@ const row = (name: string) =>
     `<tr><td><a href="/w/x" title="${name}"><img src="x.png" /></a></td><td><a href="/w/x">${name}</a></td><td>1</td><td>1</td></tr>`;
 
 /** A recipe as the wiki lays one out: what goes in, a total, then what comes out. */
-const recipeHtml = (makes: string, inputs: string[], level = SERUM_LEVEL) =>
+const recipeHtml = (makes: string, inputs: string[], level = SERUM_LEVEL, xp = String(CRAFT_XP)) =>
     `<div class="recipe-table">
         <table><caption>Requirements</caption><tbody>
             <tr><th>Skill</th><th>Level</th><th>XP</th></tr>
-            <tr><td><span data-skill="Herblore">Herblore</span></td><td>${level}</td><td>${CRAFT_XP}</td></tr>
+            <tr><td><span data-skill="Herblore">Herblore</span></td><td>${level}</td><td>${xp}</td></tr>
         </tbody></table>
         <table><caption>Materials</caption><tbody>
             <tr><th colspan="2">Item</th><th>Quantity</th><th>Cost</th></tr>
@@ -153,6 +178,7 @@ const WIKI_PAGES: Record<string, string> = {
     'Dragon key': recipeHtml('Dragon key', ['Dragon key piece'], KEY_LEVEL),
     'Burnt giant crab meat': recipeHtml('Burnt giant crab meat', ['Giant crab meat'], GIANT_CRAB_LEVEL),
     'Burnt crab meat': recipeHtml('Burnt crab meat', ['Raw red crab meat'], RED_CRAB_LEVEL),
+    'Opulent table': recipeHtml('Opulent table', ['Mahogany plank'], TABLE_LEVEL, TABLE_XP.toLocaleString('en-US')),
 };
 
 const wikiItem = (page_name: string, item_name: string, id: number) => ({
@@ -170,7 +196,18 @@ const WIKI_ITEMS = [
     wikiItem('Dragon key (unobtainable item)', 'Dragon key', ids.fakeKey),
     wikiItem('Burnt giant crab meat', 'Burnt giant crab meat', ids.burntCrab),
     wikiItem('Burnt crab meat', 'Burnt crab meat', NEW_BURNT_CRAB),
+    wikiItem('Opulent table (flatpack)', 'Opulent table', ids.flatTable),
 ];
+
+/** The pages in the wiki's list of recipes. It has the table under the built one, which is no item. */
+const LISTED_PAGES = [
+    ...['Mixture - step 1(4)', 'Mixture - step 2(4)', 'Cocktail', 'Sanfew serum', 'Dragon key'],
+    ...['Burnt giant crab meat', 'Burnt crab meat', 'Opulent table'],
+];
+const LISTED_RECIPES = LISTED_PAGES.map((page_name) => ({
+    page_name,
+    production_json: JSON.stringify({ output: { name: page_name } }),
+}));
 
 /** Answers the importer's wiki requests, or fails them all when the wiki is down. */
 function stubWiki({ down = false } = {}): typeof fetch {
@@ -179,9 +216,9 @@ function stubWiki({ down = false } = {}): typeof fetch {
         if (url.hostname !== 'oldschool.runescape.wiki') throw new Error(`Unexpected request to ${url.hostname}`);
         if (down) return new Response('', { status: 404 });
         if (url.searchParams.get('action') === 'bucket') {
-            return Response.json({
-                bucket: url.searchParams.get('query')?.includes('.offset(0)') ? WIKI_ITEMS : [],
-            });
+            const query = url.searchParams.get('query') ?? '';
+            const rows = query.startsWith("bucket('recipe')") ? LISTED_RECIPES : WIKI_ITEMS;
+            return Response.json({ bucket: query.includes('.offset(0)') ? rows : [] });
         }
         const text = WIKI_PAGES[url.searchParams.get('page') ?? ''];
         if (!text) return Response.json({ error: { code: 'missingtitle' } });
@@ -239,6 +276,7 @@ const storedItems = () => [
     // The importer reads the names of the ingredients once, so these are here for the tests further down.
     item(ids.keyPiece, 'Dragon key piece'),
     item(ids.giantCrab, 'Giant crab meat'),
+    item(ids.plank, 'Mahogany plank'),
 ];
 
 /** Items with the recipe of another one of the same name, next to that one. */
@@ -361,6 +399,26 @@ describe.skipIf(!reachable)('against a database', () => {
                 `  Burnt crab meat (item ${ids.burntCrab}): remove 1 of 1, and add 1 from its own page`,
             );
         });
+    });
+
+    it('corrects the XP of flat-packed furniture, by the page of what it builds', async () => {
+        const levels = { construction: TABLE_LEVEL };
+        await collection().insertOne({
+            ...item(ids.flatTable, 'Opulent table', [{ ...cutOffTable, outputAmount: 1, treeMinSkills: levels }]),
+            wiki_name: 'Opulent table (flatpack)',
+            wiki_url: 'https://oldschool.runescape.wiki/w/Opulent_table_(flatpack)',
+        });
+        await repair(true);
+        expect(await recipesOf(ids.flatTable)).toEqual([
+            {
+                ...cutOffTable,
+                experienceGranted: table.experienceGranted,
+                outputAmount: 1,
+                treeMinSkills: levels,
+            },
+        ]);
+        expect(lines).toContain(`  Opulent table (item ${ids.flatTable})`);
+        expect((await repair(true)).written).toBe(0);
     });
 
     it('touches nothing when a page cannot be read', async () => {

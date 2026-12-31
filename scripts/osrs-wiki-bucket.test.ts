@@ -86,11 +86,11 @@ describe('splitLookupTitles', () => {
             default_version: true,
         },
         { page_name: 'Burnt crab meat', item_name: 'Burnt crab meat', item_id: ['31701'], default_version: true },
-        { page_name: 'Oak chair (flatpack)', item_name: 'Oak chair', item_id: ['8502'], default_version: true },
+        { page_name: 'Oak lectern (flatpack)', item_name: 'Oak lectern', item_id: ['8534'], default_version: true },
         {
-            page_name: 'Oak chair (interface item)',
-            item_name: 'Oak chair',
-            item_id: ['interface8312'],
+            page_name: 'Oak lectern (interface item)',
+            item_name: 'Oak lectern',
+            item_id: ['interface8334'],
             default_version: true,
         },
     ];
@@ -122,9 +122,9 @@ describe('splitLookupTitles', () => {
         ],
         [
             'keeps a name whose page is about furniture, not an item',
-            8502,
-            ['Oak chair (flatpack)', 'Oak chair'],
-            { own: ['Oak chair (flatpack)', 'Oak chair'], namesakes: [] },
+            8534,
+            ['Oak lectern (flatpack)', 'Oak lectern'],
+            { own: ['Oak lectern (flatpack)', 'Oak lectern'], namesakes: [] },
         ],
         [
             "starts from our own title when the wiki doesn't list the number",
@@ -178,9 +178,20 @@ describe('parseRecipeRow', () => {
             page: 'Goat horn dust',
             makes: 'Goat horn dust',
             levels: [{ skillName: 'Herblore', skillLevel: 3 }],
+            xp: [{ skillName: 'Herblore', experienceAmount: 1 }],
             materials: [{ name: 'Goat horn', quantity: 1000 }],
             tools: ['Pestle and mortar'],
         });
+    });
+
+    it('leaves out XP that is described in words', () => {
+        const skills = ['4×Construction level', 'Varies', '', '2000'].map((experience) => ({
+            name: 'Construction',
+            level: '1',
+            experience,
+        }));
+        const row = { page_name: 'Totem', production_json: JSON.stringify({ skills, output: { name: 'Totem' } }) };
+        expect(parseRecipeRow(row)?.xp).toEqual([{ skillName: 'Construction', experienceAmount: 2000 }]);
     });
 
     it('takes an empty tool as none, and an unclear quantity as one', () => {

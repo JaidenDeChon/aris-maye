@@ -37,6 +37,8 @@ export type WikiRecipe = {
     page: string;
     makes: string;
     levels: { skillName: string; skillLevel: number }[];
+    /** The XP it gives, leaving out any the wiki describes in words, such as "4×Construction level". */
+    xp: { skillName: string; experienceAmount: number }[];
     materials: WikiRecipeItem[];
     tools: string[];
 };
@@ -133,8 +135,8 @@ export function indexPagesByName(rows: WikiItemRow[]): WikiPagesByName {
  * others have pages of their own, such as "Dragon key (unobtainable item)", which say nothing about making
  * one. Looking those up by name finds the recipe for the first.
  *
- * A title that no item goes by is kept. A flat-packed "Oak chair" is made from the same planks as the chair
- * built in a house, whose page is about furniture rather than an item.
+ * A title that no item goes by is kept. The page of a flat-packed "Oak lectern" has no recipe. It's made from
+ * the same planks as the lectern built in a house, whose page is about furniture rather than an item.
  * @param itemNumber - The item's number.
  * @param titles - The titles it could be looked up by, likeliest first.
  * @param index - The wiki's items.
@@ -174,7 +176,7 @@ export function pickByNumber<Item extends { id: number }>(
 /** The wiki stores a quantity as text on some recipes and as a number on others. */
 type ProductionJson = {
     materials?: { name?: string; quantity?: string | number }[];
-    skills?: { name?: string; level?: string }[];
+    skills?: { name?: string; level?: string; experience?: string }[];
     output?: { name?: string };
 };
 
@@ -194,6 +196,11 @@ export function parseRecipeRow(row: WikiRecipeRow): WikiRecipe | null {
         makes,
         levels: (table.skills ?? []).flatMap(({ name, level }) =>
             name && Number.isFinite(Number(level)) ? [{ skillName: name, skillLevel: Number(level) }] : [],
+        ),
+        xp: (table.skills ?? []).flatMap(({ name, experience }) =>
+            name && experience?.trim() && Number.isFinite(Number(experience))
+                ? [{ skillName: name, experienceAmount: Number(experience) }]
+                : [],
         ),
         materials,
         tools: (row.uses_tool ?? []).map((tool) => tool.trim()).filter(Boolean),

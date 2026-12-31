@@ -1,6 +1,7 @@
 // repair-missing-ingredients.ts
 //
-// Adds the ingredients that stored recipes lack, and notes the ones our data doesn't have.
+// Adds the ingredients that stored recipes lack, notes the ones our data doesn't have, and corrects XP that
+// was stored too low.
 //
 // The importer looks ingredients up by name, and used to leave out any it didn't find. So a recipe read
 // after the game renamed an ingredient, but before our data had the new name, was stored without it:
@@ -8,6 +9,9 @@
 // the wiki's, and matches ingredients by item number, which a rename doesn't change. An ingredient that's
 // newer than our data can't be added, so its name is kept on the recipe, and the site shows what the
 // recipe costs as unknown.
+//
+// It also corrects the XP of recipes that give 1,000 or more. The importer used to stop reading at the comma,
+// so 2,000 was stored as 2.
 //
 //   bun run repair-missing-ingredients -- --db=osrsbox-dev            # lists what it would change
 //   bun run repair-missing-ingredients -- --db=osrsbox-dev --apply    # changes it
@@ -26,6 +30,7 @@ import {
     type WantedIngredient,
     type WantedRecipe,
 } from '../src/lib/helpers/missing-ingredients';
+import { correctMisreadXp } from '../src/lib/helpers/misread-xp';
 import { hasEveryIngredient, missingIngredients } from '../src/lib/helpers/recipe-completeness';
 import { buildIngredientLookupCandidates, nameKey, withoutSection } from '../src/lib/helpers/wiki-ingredient-names';
 import { deriveWikiPageIdentity } from '../src/lib/helpers/wiki-page-title';
@@ -63,11 +68,20 @@ const isUnlinked = ({ item, consumed }: MissingIngredient) => consumed && !item;
 
 export type RecipeRepair = { item: StoredItem; recipeIndex: number; missing: MissingIngredient[] };
 
+/** A recipe whose XP was stored too low, with what it really gives. */
+export type XpCorrection = {
+    item: StoredItem;
+    recipeIndex: number;
+    experienceGranted: GameItemCreationSpecs['experienceGranted'];
+};
+
 export type RepairPlan = {
     /** Recipes lacking something, whether or not our data has the item to add. */
     incomplete: RecipeRepair[];
     /** Recipes that lack something, where the wiki has several they could be. */
     unclear: { item: StoredItem; recipeIndex: number }[];
+    /** Recipes whose XP was stored too low. */
+    misreadXp: XpCorrection[];
     /** How many stored recipes were compared. */
     compared: number;
     /** How many of those match nothing on the wiki, so nothing can be said about them. */
@@ -170,6 +184,7 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
             recipe,
             {
                 levels: recipe.levels,
+                xp: recipe.xp,
                 ingredients: [
                     ...recipe.materials.flatMap(({ name, quantity }) => want(name, quantity, true)),
                     ...recipe.tools.flatMap((tool) => want(tool, 1, false)),
@@ -187,7 +202,7 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
         return found
             .map((recipe) => wantedRecipes.get(recipe)!)
             .filter(({ ingredients }) => !ingredients.some((wanted) => wanted.consumed && isItself(wanted)))
-            .map(({ levels, ingredients }) => ({ levels, ingredients: ingredients.filter((it) => !isItself(it)) }));
+            .map((recipe) => ({ ...recipe, ingredients: recipe.ingredients.filter((it) => !isItself(it)) }));
     };
 
     /**
@@ -227,6 +242,10 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
                 ...second.unclear.map((it) => ({ ...it, recipeIndex: first.unknown[it.recipeIndex] })),
             ],
             unknown: second.unknown,
+            matches: [
+                ...first.matches,
+                ...second.matches.map((it) => ({ ...it, recipeIndex: first.unknown[it.recipeIndex] })),
+            ],
         };
     };
 
@@ -237,12 +256,12 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
         item: resolved.get(wanted) ?? null,
     });
 
-    const plan: RepairPlan = { incomplete: [], unclear: [], compared: 0, unmatched: 0 };
+    const plan: RepairPlan = { incomplete: [], unclear: [], misreadXp: [], compared: 0, unmatched: 0 };
     for (const item of items) {
         const stored = item.creationSpecs ?? [];
         if (!stored.length) continue;
 
-        const { incomplete, unclear, unknown } = compare(item, stored);
+        const { incomplete, unclear, unknown, matches } = compare(item, stored);
         plan.compared += stored.length;
         plan.unmatched += unknown.length;
         for (const { recipeIndex, missing } of incomplete) {
@@ -262,6 +281,12 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItem
             } else {
                 plan.unclear.push({ item, recipeIndex });
             }
+        }
+
+        for (const { recipeIndex, recipe } of matches) {
+            const xp = stored[recipeIndex].experienceGranted ?? [];
+            const experienceGranted = correctMisreadXp(xp, recipe.xp);
+            if (experienceGranted !== xp) plan.misreadXp.push({ item, recipeIndex, experienceGranted });
         }
 
         // A recipe that has everything by now can still say it lacks something.
@@ -298,12 +323,19 @@ function repairRecipe(spec: GameItemCreationSpecs, missing: MissingIngredient[])
 export function changesFor(items: StoredItem[], plan: RepairPlan): RecipeChange[] {
     const before = new Map(items.map((item) => [String(item._id), item.creationSpecs ?? []]));
     const after = new Map(before);
-    for (const { item, recipeIndex, missing } of plan.incomplete) {
+    const change = (
+        { item, recipeIndex }: { item: StoredItem; recipeIndex: number },
+        repair: (spec: GameItemCreationSpecs) => GameItemCreationSpecs,
+    ) => {
         const key = String(item._id);
         after.set(
             key,
-            after.get(key)!.map((spec, index) => (index === recipeIndex ? repairRecipe(spec, missing) : spec)),
+            after.get(key)!.map((spec, index) => (index === recipeIndex ? repair(spec) : spec)),
         );
+    };
+    for (const repair of plan.incomplete) change(repair, (spec) => repairRecipe(spec, repair.missing));
+    for (const correction of plan.misreadXp) {
+        change(correction, (spec) => ({ ...spec, experienceGranted: correction.experienceGranted }));
     }
 
     const levelsBefore = computeTreeMinSkills(before).levels;
@@ -330,7 +362,7 @@ export function changesFor(items: StoredItem[], plan: RepairPlan): RecipeChange[
 
 /** Writes the fields that differ, so nothing else on the recipe is touched. */
 function updateFor({ recipeIndex, before, after }: RecipeChange) {
-    const changed = (['ingredients', 'treeMinSkills', 'missingIngredients'] as const).filter(
+    const changed = (['ingredients', 'experienceGranted', 'treeMinSkills', 'missingIngredients'] as const).filter(
         (field) => after[field] !== before[field],
     );
     const pathsTo = (fields: typeof changed) =>
@@ -367,9 +399,20 @@ function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) =
             return unknown.length ? [`${recipeName(repair)}: ${unknown.map(describe).join(', ')}`] : [];
         }),
     );
+    const describeXp = (xp: GameItemCreationSpecs['experienceGranted'] = []) =>
+        xp.map(({ experienceAmount, skillName }) => `${experienceAmount} ${skillName}`).join(', ');
+    list(
+        'recipe(s) have their XP stored too low:',
+        plan.misreadXp.map((correction) => {
+            const stored = correction.item.creationSpecs?.[correction.recipeIndex].experienceGranted;
+            return `${recipeName(correction)}: ${describeXp(stored)} to ${describeXp(correction.experienceGranted)}`;
+        }),
+    );
     list('recipe(s) could be more than one on the wiki, and were left alone:', plan.unclear.map(recipeName));
 
-    const repaired = new Set(plan.incomplete.map(({ item, recipeIndex }) => item.creationSpecs?.[recipeIndex]));
+    const repaired = new Set(
+        [...plan.incomplete, ...plan.misreadXp].map(({ item, recipeIndex }) => item.creationSpecs?.[recipeIndex]),
+    );
     const levelsOnly = changes.filter(({ before }) => !repaired.has(before));
     if (levelsOnly.length) {
         list('other recipe(s) need different skill levels because of that:', levelsOnly.map(recipeName));
@@ -379,8 +422,8 @@ function report(plan: RepairPlan, changes: RecipeChange[], say: (line: string) =
 export type RepairOptions = { apply: boolean; backupDir: string; say?: (line: string) => void };
 
 /**
- * Finds the stored recipes that lack an ingredient, lists them and, with `apply`, adds what's missing or
- * notes that our data doesn't have it.
+ * Finds the stored recipes that lack an ingredient or have their XP too low, lists them and, with `apply`,
+ * adds what's missing, or notes that our data doesn't have it, and corrects the XP.
  * @returns The plan, and how many recipes were written.
  */
 export async function repairMissingIngredients(

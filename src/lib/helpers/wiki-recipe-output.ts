@@ -94,11 +94,11 @@ const xpKey = ({ experienceGranted }: GameItemCreationSpecs) =>
         .join();
 
 /**
- * Whether a recipe is another one, perhaps with some ingredients left out. Recipes used to be stored
- * without the ingredients whose names weren't found.
+ * Whether a recipe needs the levels of another one and takes the same ingredients, perhaps with some left
+ * out. Recipes used to be stored without the ingredients whose names weren't found.
  */
-export function isPartOfRecipe(part: GameItemCreationSpecs, whole: GameItemCreationSpecs): boolean {
-    if (levelsKey(part) !== levelsKey(whole) || xpKey(part) !== xpKey(whole)) return false;
+export function takesPartOfRecipe(part: GameItemCreationSpecs, whole: GameItemCreationSpecs): boolean {
+    if (levelsKey(part) !== levelsKey(whole)) return false;
     return (part.ingredients ?? []).every((ingredient) =>
         (whole.ingredients ?? []).some(
             (other) =>
@@ -107,6 +107,11 @@ export function isPartOfRecipe(part: GameItemCreationSpecs, whole: GameItemCreat
                 (other.consumedDuringCreation !== false) === (ingredient.consumedDuringCreation !== false),
         ),
     );
+}
+
+/** Whether a recipe is another one, perhaps with some ingredients left out. */
+export function isPartOfRecipe(part: GameItemCreationSpecs, whole: GameItemCreationSpecs): boolean {
+    return xpKey(part) === xpKey(whole) && takesPartOfRecipe(part, whole);
 }
 
 /**
