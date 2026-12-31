@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import mongoose from 'mongoose';
-import { indexItemNumbers, type WikiItemRow, type WikiRecipe } from './osrs-wiki-bucket';
+import type { WikiItemRow, WikiRecipe } from './osrs-wiki-bucket';
 import { changesFor, planRepairs, repairMissingIngredients } from './repair-missing-ingredients';
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
@@ -112,7 +112,7 @@ const WIKI_RECIPES = [
     wikiRecipe('Prayer potion(3)', [['Ranarr potion (unf)', 1], ['Snape grass', 1]], ['Herblore', 38], { page: 'Prayer potion' }), // prettier-ignore
 ];
 
-const plan = () => planRepairs(storedItems(), WIKI_RECIPES, indexItemNumbers(WIKI_ITEMS));
+const plan = () => planRepairs(storedItems(), WIKI_RECIPES, WIKI_ITEMS);
 
 describe('planRepairs', () => {
     const missingFor = (name: string) =>
@@ -139,10 +139,48 @@ describe('planRepairs', () => {
     it("checks a recipe that isn't for the item it's stored on against the others on its page", () => {
         const items = storedItems();
         const poisoned = { ...items[0], _id: itemId(19486), id: 19486, name: 'Dragon javelin(p)', wiki_name: null };
-        const { incomplete } = planRepairs([...items, poisoned], WIKI_RECIPES, indexItemNumbers(WIKI_ITEMS));
+        const { incomplete } = planRepairs([...items, poisoned], WIKI_RECIPES, WIKI_ITEMS);
         expect(incomplete.find(({ item }) => item.id === 19486)?.missing).toMatchObject([
             { name: 'Dragon javelin tips', amount: 15 },
         ]);
+    });
+
+    it('leaves an item alone when only its namesake takes more', () => {
+        // The flat-packed cape rack takes just the planks. The built one, of the same name, takes a rack too.
+        const planks = item(8782, 'Mahogany plank');
+        const lesserRack = item(9845, 'Mahogany cape rack');
+        const flatpack = {
+            ...item(9846, 'Gilded cape rack', [recipe([takes(planks.id, 4)], 81, 'Construction')]),
+            wiki_name: 'Gilded cape rack (flatpack)',
+        };
+        const built = wikiRecipe('Gilded cape rack', [['Mahogany cape rack', 1], ['Mahogany plank', 4]], ['Construction', 81]); // prettier-ignore
+        const flatpackPage = { ...wikiItem(flatpack.id, 'Gilded cape rack'), page_name: 'Gilded cape rack (flatpack)' };
+
+        const { incomplete, unmatched } = planRepairs([planks, lesserRack, flatpack], [built], [flatpackPage]);
+        expect({ incomplete, unmatched }).toEqual({ incomplete: [], unmatched: 1 });
+    });
+
+    it('finds the page of an item renamed on the wiki by its number', () => {
+        const bar = item(2349, 'Bronze bar');
+        const sword = item(1277, 'Bronze sword', [recipe([], 4, 'Smithing')]);
+        const shortsword = wikiRecipe('Bronze shortsword', [['Bronze bar', 1]], ['Smithing', 4]);
+
+        const { incomplete } = planRepairs([bar, sword], [shortsword], [wikiItem(sword.id, 'Bronze shortsword')]);
+        expect(incomplete).toMatchObject([{ item: { id: sword.id }, missing: [{ item: { id: bar.id } }] }]);
+    });
+
+    it("adds a wiki item's default version when its name covers several of ours", () => {
+        const doses = [item(20913, 'Elder (-)(1)'), item(20916, 'Elder (-)(4)')];
+        const overload = item(20988, 'Overload (-)(4)', [recipe([], 60, 'Herblore')]);
+        const wikiItems = doses.map(({ id }) => ({ ...wikiItem(id, 'Elder (-)'), default_version: undefined }));
+        wikiItems[1].default_version = '';
+
+        const { incomplete } = planRepairs(
+            [...doses, overload],
+            [wikiRecipe('Overload (-)(4)', [['Elder (-)', 1]], ['Herblore', 60])],
+            wikiItems,
+        );
+        expect(incomplete[0].missing).toMatchObject([{ name: 'Elder (-)', item: { id: doses[1].id } }]);
     });
 
     it('counts the recipes it could not compare', () => {

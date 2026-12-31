@@ -19,7 +19,7 @@ import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-varian
 import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
 import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
-import { fetchWikiItemNumbers, itemNumbersForName, type WikiItemNumbers } from './osrs-wiki-bucket';
+import { fetchWikiItemNumbers, itemNumbersForName, pickByNumber, type WikiItemNumbers } from './osrs-wiki-bucket';
 
 /**
  * ====================================================================================================================
@@ -455,7 +455,7 @@ async function findItemIdByWikiNumber(name: string): Promise<mongoose.Types.Obje
     if (!numbers.length) return null;
 
     recordAtlasRequest();
-    return pickPreferredItem(await OsrsboxItemModel.find({ id: { $in: [...numbers] } }).exec())?._id ?? null;
+    return pickByNumber(numbers, await OsrsboxItemModel.find({ id: { $in: [...numbers] } }).exec())?._id ?? null;
 }
 
 /**

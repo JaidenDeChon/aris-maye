@@ -29,10 +29,13 @@ import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredi
 import { deriveWikiPageIdentity } from '../src/lib/helpers/wiki-page-title';
 import type { GameItemCreationSpecs } from '../src/lib/models/osrsbox-db-item';
 import {
-    fetchWikiItemNumbers,
+    fetchWikiItems,
     fetchWikiRecipes,
+    indexItemNumbers,
+    indexItemPages,
     itemNumbersForName,
-    type WikiItemNumbers,
+    pickByNumber,
+    type WikiItemRow,
     type WikiRecipe,
 } from './osrs-wiki-bucket';
 
@@ -110,16 +113,14 @@ const namesOf = (item: StoredItem) => [item.name, item.wiki_name].filter((name) 
  * Compares every stored recipe with the wiki's.
  * @param items - Every item, with its recipes.
  * @param recipes - Every recipe on the wiki.
- * @param numbers - The item numbers behind the wiki's names.
+ * @param wikiItems - Every item on the wiki.
  */
-export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], numbers: WikiItemNumbers): RepairPlan {
+export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], wikiItems: WikiItemRow[]): RepairPlan {
+    const numbers = indexItemNumbers(wikiItems);
+    const pages = indexItemPages(wikiItems);
     const itemsByName = groupBy(items, namesOf);
     const itemsByNumber = groupBy(items, (item) => [item.id]);
     const itemsById = new Map(items.map((item) => [String(item._id), item]));
-    const recipesByOutput = groupBy(recipes, (recipe) => [
-        nameKey(recipe.makes),
-        ...itemNumbersForName(numbers, recipe.makes),
-    ]);
     const recipesByPage = groupBy(recipes, (recipe) => [nameKey(recipe.page)]);
 
     /** Finds a wiki ingredient the way the importer does: by name, then by item number. */
@@ -128,7 +129,10 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], numbers:
             const named = pickPreferredItem(itemsByName.get(name) ?? []);
             if (named) return named;
         }
-        return pickPreferredItem(itemNumbers.flatMap((number) => itemsByNumber.get(number) ?? []));
+        return pickByNumber(
+            itemNumbers,
+            itemNumbers.flatMap((number) => itemsByNumber.get(number) ?? []),
+        );
     };
 
     const resolved = new Map<WantedIngredient, StoredItem | null>();
@@ -171,25 +175,38 @@ export function planRepairs(items: StoredItem[], recipes: WikiRecipe[], numbers:
      */
     const asStoredFor = (item: StoredItem, found: WikiRecipe[]): WantedRecipe[] => {
         const isItself = ({ is }: WantedIngredient) => is(String(item._id));
-        return [...new Set(found)]
+        return found
             .map((recipe) => wantedRecipes.get(recipe)!)
             .filter(({ ingredients }) => !ingredients.some((wanted) => wanted.consumed && isItself(wanted)))
             .map(({ levels, ingredients }) => ({ levels, ingredients: ingredients.filter((it) => !isItself(it)) }));
     };
 
     /**
+     * The recipes on an item's own wiki page, which is where the importer gets them. Another page can have
+     * recipes for something else of the same name: a flat-packed cape rack takes only planks and gold leaf,
+     * and the built one takes a lesser cape rack too.
+     */
+    const recipesOnPageOf = (item: StoredItem): WikiRecipe[] => {
+        const page = pages.get(item.id) ?? deriveWikiPageIdentity(item).wikiPageTitle ?? item.name;
+        return recipesByPage.get(nameKey(page)) ?? [];
+    };
+
+    const makes = (recipe: WikiRecipe, item: StoredItem) =>
+        namesOf(item).includes(nameKey(recipe.makes)) || itemNumbersForName(numbers, recipe.makes).includes(item.id);
+
+    /**
      * Compares an item's recipes with those that make it, and any left with the others on its page, which
-     * is where the importer gets those of a potion's other doses.
+     * is where those of a potion's other doses are.
      */
     const compare = (item: StoredItem, stored: GameItemCreationSpecs[]) => {
-        const making = [item.id, ...namesOf(item)].flatMap((key) => recipesByOutput.get(key) ?? []);
-        const first = findMissingIngredients(stored, asStoredFor(item, making));
+        const onPage = recipesOnPageOf(item);
+        const making = onPage.filter((recipe) => makes(recipe, item));
+        const others = onPage.filter((recipe) => !makes(recipe, item));
 
-        const page = nameKey(deriveWikiPageIdentity(item).wikiPageTitle ?? item.name);
-        const onPage = (recipesByPage.get(page) ?? []).filter((recipe) => !making.includes(recipe));
+        const first = findMissingIngredients(stored, asStoredFor(item, making));
         const second = findMissingIngredients(
             first.unknown.map((index) => stored[index]),
-            asStoredFor(item, onPage),
+            asStoredFor(item, others),
         );
         return {
             incomplete: [
@@ -333,12 +350,12 @@ export async function repairMissingIngredients(
     const collection = db.collection<StoredItem>('items');
     // The wiki first: without it there's nothing to compare, and nothing has been touched yet. One read
     // after the other, so a wiki that's down isn't asked again once the first has failed.
-    const numbers = await fetchWikiItemNumbers();
+    const wikiItems = await fetchWikiItems();
     const recipes = await fetchWikiRecipes();
     const items = await collection.find({}, { projection: ITEM_FIELDS }).sort({ id: 1 }).toArray();
     if (!items.length) throw new Error(`No items in ${db.databaseName}.`);
 
-    const plan = planRepairs(items, recipes, numbers);
+    const plan = planRepairs(items, recipes, wikiItems);
     const changes = changesFor(items, plan);
     report(plan, changes, say);
 
