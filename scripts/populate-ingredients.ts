@@ -16,6 +16,7 @@ import type {
 } from '../src/lib/models/osrsbox-db-item';
 import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/wiki-page-title';
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
+import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
 
 /**
@@ -58,7 +59,7 @@ function recordAtlasRequest(timestamp: number = Date.now()) {
 }
 
 function logWithProgress(method: 'log' | 'warn' | 'error', message?: unknown, ...args: unknown[]) {
-    if (progressState.active) logUpdate.clear();
+    if (progressState.active && process.stdout.isTTY) logUpdate.clear();
     originalConsole[method](message, ...args);
     if (progressState.active) renderProgressLine(progressState.processed, progressState.total);
 }
@@ -67,15 +68,20 @@ console.log = (...args: unknown[]) => logWithProgress('log', ...args);
 console.warn = (...args: unknown[]) => logWithProgress('warn', ...args);
 console.error = (...args: unknown[]) => logWithProgress('error', ...args);
 
-async function performCleanup(params?: { reason?: string; exitCode?: number; exitAfter?: boolean }) {
+async function performCleanup(params?: {
+    reason?: string;
+    exitCode?: number;
+    exitAfter?: boolean;
+    skipErrorReport?: boolean;
+}) {
     if (isShuttingDown) return;
     isShuttingDown = true;
-    const { reason, exitCode = 0, exitAfter = true } = params ?? {};
+    const { reason, exitCode = 0, exitAfter = true, skipErrorReport = false } = params ?? {};
 
     if (reason) logWithProgress('log', `[creation-importer] Shutting down (${reason})...`);
 
     try {
-        writeErrorReport();
+        if (!skipErrorReport) writeErrorReport();
     } catch (reportErr) {
         logWithProgress('error', '🚨 [creation-importer] Failed to write error report:', reportErr);
     }
@@ -137,9 +143,10 @@ function renderProgressLine(processed: number, total: number) {
     const rpm = progressState.recentRequests.length;
     const rpmText = ` | ~${rpm} req/min (limited to 500 by Atlas free tier)`;
 
-    logUpdate(
-        `⏳ [creation-importer] Progress ${processed}/${total} ${bar} ${percentText}%${etaText}${rpmText}${lastHint}`,
-    );
+    const line = `⏳ [creation-importer] Progress ${processed}/${total} ${bar} ${percentText}%${etaText}${rpmText}${lastHint}`;
+    // Off a terminal, `logUpdate` wraps the line at 80 columns, and promote-db then can't tell it's a redraw.
+    if (process.stdout.isTTY) logUpdate(line);
+    else originalConsole.log(line);
 }
 
 /**
@@ -425,6 +432,14 @@ type ImportOptions = {
      * touching a document.
      */
     dryRun?: boolean;
+    /**
+     * Only fill in how many items each stored recipe makes, for items that already have recipes.
+     *
+     * Recipes, ingredient links and tree skills stay as they are, so nothing repaired since the last
+     * full import is undone and no later step has to run again. Items whose recipes all have an amount
+     * are left out, so running it again after it stopped partway only reads what is still missing.
+     */
+    outputsOnly?: boolean;
 };
 
 /**
@@ -612,8 +627,20 @@ async function mapWikiMethodToCreationSpecs(
         }
     }
 
+    const outputAmount = resolveOutputAmount(
+        [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name)),
+        wikiMethod.products.map((product) => ({ name: product.item.name, quantity: product.quantity })),
+        experienceGranted.map((xp) => xp.skillName),
+        owner.wiki_version,
+    );
+
     return {
-        specs: { requiredSkills, experienceGranted, ingredients },
+        specs: {
+            requiredSkills,
+            experienceGranted,
+            ingredients,
+            ...(outputAmount === undefined ? {} : { outputAmount }),
+        },
         consumesOwner,
     };
 }
@@ -779,6 +806,11 @@ export async function importCreationForItemTitle(identifier: string, options: Im
         return;
     }
 
+    if (options.outputsOnly) {
+        await saveOutputAmounts(owner, creationSpecs, options);
+        return;
+    }
+
     const hadExistingSpecs = owner.creationSpecs?.length ?? 0;
 
     if (options.dryRun) {
@@ -805,6 +837,40 @@ export async function importCreationForItemTitle(identifier: string, options: Im
 }
 
 /**
+ * Fills in how many items each of an item's stored recipes makes, and changes nothing else.
+ * @param owner - The item being imported.
+ * @param scraped - The recipes just read from the wiki.
+ * @param options - Import options; `dryRun` reports instead of writing.
+ */
+async function saveOutputAmounts(
+    owner: OsrsboxItemDocument,
+    scraped: GameItemCreationSpecs[],
+    options: ImportOptions,
+): Promise<void> {
+    const amounts = matchOutputAmounts(owner.creationSpecs ?? [], scraped);
+    const known = amounts.flatMap((amount, index) =>
+        amount === undefined ? [] : [[`creationSpecs.${index}.outputAmount`, amount] as const],
+    );
+
+    if (known.length < amounts.length) {
+        logWithProgress(
+            'warn',
+            `⚠️ [creation-importer] Couldn't tell how many "${owner.name}" ${amounts.length - known.length} of its ${amounts.length} recipe(s) make; they'll count as making 1.`,
+        );
+    }
+    if (!known.length) return;
+
+    if (!options.dryRun) {
+        await OsrsboxItemModel.updateOne({ _id: owner._id }, { $set: Object.fromEntries(known) }).exec();
+        recordAtlasRequest();
+    }
+    logWithProgress(
+        'log',
+        `${options.dryRun ? '🔍' : '✅'} [creation-importer] "${owner.name}": ${options.dryRun ? 'would record' : 'recorded'} output amount(s) ${amounts.map((amount) => amount ?? 'unknown').join(', ')}.`,
+    );
+}
+
+/**
  * Drops creation specs from an item whose wiki page documents no recipe for its variant.
  *
  * Returning early instead would leave the sibling's recipe in place forever, because this
@@ -820,7 +886,7 @@ async function clearCreationSpecsForOtherVariant(
 ): Promise<void> {
     const existing = owner.creationSpecs?.length ?? 0;
 
-    if (!existing) return;
+    if (!existing || options.outputsOnly) return;
 
     if (options.dryRun) {
         logWithProgress(
@@ -843,8 +909,11 @@ async function clearCreationSpecsForOtherVariant(
  * Batch importer:
  *   - Iterate over every item in the DB
  *   - Fetch & store creation specs for each.
+ * @returns How many items it went through, and how many of those failed and were left as they were.
  */
-export async function importCreationForAllItems(options: ImportOptions = {}): Promise<void> {
+export async function importCreationForAllItems(
+    options: ImportOptions = {},
+): Promise<{ processed: number; failed: number }> {
     let resumeObjectId: mongoose.Types.ObjectId | null = null;
 
     if (options.resumeFromId) {
@@ -877,6 +946,10 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
         baseFilter.wiki_version = { $ne: null };
     }
 
+    if (options.outputsOnly) {
+        baseFilter.creationSpecs = { $elemMatch: { outputAmount: { $exists: false } } };
+    }
+
     if (options.nameContains) {
         const needle = options.nameContains.trim();
         if (needle) {
@@ -901,6 +974,7 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
 
     let processed = processedStart;
     let skippedExisting = 0;
+    let failed = 0;
     let lastId: mongoose.Types.ObjectId | null = resumeObjectId;
     if (resumeObjectId) lastProcessedIdForResume = resumeObjectId.toString();
     progressState.startedAt = null;
@@ -939,6 +1013,7 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
                 try {
                     await importCreationForItemTitle(idStr, options);
                 } catch (err) {
+                    failed++;
                     logWithProgress(
                         'error',
                         `🚨 [creation-importer] Error importing creation methods for _id=${idStr}:`,
@@ -985,6 +1060,10 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
         : '';
 
     logWithProgress('log', `[creation-importer] Finished processing ${processed} items.${skippedText}`);
+    if (failed) {
+        logWithProgress('error', `🚨 [creation-importer] ${failed} item(s) failed and were left as they were.`);
+    }
+    return { processed, failed };
 }
 
 /**
@@ -998,8 +1077,10 @@ async function main() {
     let skipExisting = false;
     let versionedOnly = false;
     let dryRun = false;
+    let outputsOnly = false;
     let resumeFromId: string | undefined;
     let nameContains: string | undefined;
+    let exitCode = 0;
     const positionalArgs: string[] = [];
     lastProcessedIdForResume = null;
     progressState.startedAt = null;
@@ -1021,6 +1102,11 @@ async function main() {
 
         if (arg === '--dry-run') {
             dryRun = true;
+            continue;
+        }
+
+        if (arg === '--outputs-only') {
+            outputsOnly = true;
             continue;
         }
 
@@ -1070,6 +1156,11 @@ async function main() {
                 'log',
                 '[creation-importer] Will skip items that already have creation specs (--skip-existing).',
             );
+        } else if (outputsOnly) {
+            logWithProgress(
+                'log',
+                '[creation-importer] Only filling in how many items each stored recipe makes (--outputs-only).',
+            );
         } else {
             logWithProgress(
                 'log',
@@ -1101,12 +1192,29 @@ async function main() {
                 logWithProgress('log', '[creation-importer] Dry run: nothing will be written.');
             }
             logWithProgress('log', '[creation-importer] Running in batch mode over all items...');
-            await importCreationForAllItems({ skipExisting, resumeFromId, nameContains, versionedOnly, dryRun });
+            const { failed } = await importCreationForAllItems({
+                skipExisting,
+                resumeFromId,
+                nameContains,
+                versionedOnly,
+                dryRun,
+                outputsOnly,
+            });
+            // A full import carries on to its later steps with a few items on their old recipes. A fill-in has
+            // nothing after it but the copy to prod, and running it again only reads what failed.
+            if (outputsOnly && failed) {
+                logWithProgress(
+                    'error',
+                    '[creation-importer] Run the same command again to retry the ones that failed.',
+                );
+                exitCode = 1;
+            }
         } else {
             logWithProgress('log', `[creation-importer] Importing creation specs for "${arg}"...`);
-            await importCreationForItemTitle(arg, { skipExisting, dryRun });
+            await importCreationForItemTitle(arg, { skipExisting, dryRun, outputsOnly });
         }
     } catch (err) {
+        exitCode = 1;
         logWithProgress('error', '🚨 [creation-importer] Unhandled error:', err);
         if (lastProcessedIdForResume) {
             logWithProgress(
@@ -1115,8 +1223,13 @@ async function main() {
             );
         }
     } finally {
-        await performCleanup({ reason: 'normal completion', exitAfter: false });
-        process.exit(0);
+        await performCleanup({
+            reason: exitCode ? 'finished with errors' : 'normal completion',
+            exitAfter: false,
+            // The report is a tracked file about ingredients that couldn't be linked, and a fill-in links none.
+            skipErrorReport: outputsOnly,
+        });
+        process.exit(exitCode);
     }
 }
 

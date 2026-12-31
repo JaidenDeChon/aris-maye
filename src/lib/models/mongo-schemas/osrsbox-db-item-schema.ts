@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
+import { isOutputAmount } from '#lib/helpers/recipe-output.ts';
 import type { GameItemCreationSpecs } from '../osrsbox-db-item';
 import type { IOsrsboxItem } from '../osrsbox-db-item';
 
@@ -73,6 +74,7 @@ const creationSpecsSchema = new Schema<GameItemCreationSpecs>(
         requiredSkills: { type: [creationRequiredSkillSchema], default: [] },
         ingredients: { type: [creationIngredientSchema], default: [] },
         treeMinSkills: { type: Schema.Types.Mixed, default: null },
+        outputAmount: { type: Number, validate: isOutputAmount, default: undefined },
     },
     { _id: false },
 );

@@ -7,6 +7,7 @@ import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
 import { geSaleAfterTaxExpr } from '#lib/constants/ge-tax.ts';
 import { skillSpellings } from '#lib/constants/skill-aliases.ts';
+import { outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import { cheapestShopPrice, type ShopSellTerms } from '#lib/helpers/store-price.ts';
 import { buildUsedIn, type RecipeDoc } from '#lib/helpers/item-used-in.ts';
 import { pickIndexableNamesakes } from '#lib/helpers/game-item-payload.ts';
@@ -318,6 +319,7 @@ export async function getGameItemById(
             'creationSpecs.requiredSkills': 1,
             'creationSpecs.experienceGranted': 1,
             'creationSpecs.ingredients': 1,
+            'creationSpecs.outputAmount': 1,
         })
         .lean<IOsrsboxItemWithMeta & { _id: Types.ObjectId }>()
         .exec();
@@ -688,6 +690,12 @@ function normalizeSupplies(supplies?: PlayerSupplies | null): PlayerSupplies | n
     return Object.fromEntries(entries);
 }
 
+/**
+ * The stages that work out what each item costs to make and what it earns.
+ *
+ * `creationCost`, `creationProfit` and `craftsPerLimit` are all counted in items, not in goes at the
+ * recipe: a recipe that makes 15 arrows spreads its cost over 15.
+ */
 export function buildProfitPipeline(
     supplies?: PlayerSupplies | null,
     filterMissingProfit: boolean = false,
@@ -955,11 +963,17 @@ export function buildProfitPipeline(
             },
         },
         { $set: { ingredientCostRows: ingredientCostRowsExpr, selfReferential: selfReferentialExpr } },
-        { $set: { costKnown: costKnownExpr, outputPrice: outputPriceExpr } },
+        {
+            $set: {
+                costKnown: costKnownExpr,
+                outputPrice: outputPriceExpr,
+                outputAmount: outputAmountExpr('$primarySpec'),
+            },
+        },
         {
             $set: {
                 creationCost: {
-                    $cond: ['$costKnown', { $sum: '$ingredientCostRows.total' }, null],
+                    $cond: ['$costKnown', { $divide: [{ $sum: '$ingredientCostRows.total' }, '$outputAmount'] }, null],
                 },
             },
         },
@@ -1014,26 +1028,25 @@ export function buildProfitPipeline(
         // How many times a main can make this every 4 hours before an ingredient's GE buy limit
         // stops them. Only ingredients they still have to buy count; ones without a limit (coins)
         // never run out. Null when nothing bought has a limit.
-        pipeline.push({
-            $set: {
-                craftsPerLimit: {
-                    $min: {
-                        $map: {
-                            input: {
-                                $filter: {
-                                    input: '$ingredientCostRows',
-                                    as: 'row',
-                                    cond: {
-                                        $and: [{ $gt: ['$$row.needed', 0] }, { $gt: ['$$row.buyLimit', 0] }],
-                                    },
-                                },
-                            },
+        const goesPerLimitExpr = {
+            $min: {
+                $map: {
+                    input: {
+                        $filter: {
+                            input: '$ingredientCostRows',
                             as: 'row',
-                            in: { $floor: { $divide: ['$$row.buyLimit', '$$row.amount'] } },
+                            cond: {
+                                $and: [{ $gt: ['$$row.needed', 0] }, { $gt: ['$$row.buyLimit', 0] }],
+                            },
                         },
                     },
+                    as: 'row',
+                    in: { $floor: { $divide: ['$$row.buyLimit', '$$row.amount'] } },
                 },
             },
+        };
+        pipeline.push({
+            $set: { craftsPerLimit: { $floor: { $multiply: [goesPerLimitExpr, '$outputAmount'] } } },
         });
     }
 
@@ -1052,6 +1065,7 @@ export function buildProfitPipeline(
             'ingredientCostRows',
             'costKnown',
             'outputPrice',
+            'outputAmount',
         ],
     });
 

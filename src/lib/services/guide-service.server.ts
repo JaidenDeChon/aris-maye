@@ -32,11 +32,18 @@ import {
     XP_LEVEL_BANDS,
     type GuideKey,
 } from '#lib/constants/guides.ts';
+import { actionXpExpr, itemXpExpr } from '#lib/helpers/recipe-output.ts';
 import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '#lib/constants/homepage.ts';
 import { VOLUME_HISTORY_HOURS } from '#lib/constants/market.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
 import { CALCULATOR_SNAPSHOT_VERSION } from '#lib/constants/calculators.ts';
-import { compareCalculatorMethods, compareXpMethods, levelBand, summarizeChanges } from '#lib/helpers/guides.ts';
+import {
+    compareCalculatorMethods,
+    compareXpMethods,
+    keepMixedDoses,
+    levelBand,
+    summarizeChanges,
+} from '#lib/helpers/guides.ts';
 import type { CalculatorMethod, CalculatorSnapshot } from '#lib/models/calculators.ts';
 import type {
     CheapestXpGuide,
@@ -135,7 +142,10 @@ export async function computeHighAlch(): Promise<HighAlchGuide> {
 
 export type RawXpRow = RawItem & {
     xpSkill: string;
+    /** XP for making one. */
     xp: number;
+    /** XP for one go at the recipe. */
+    actionXp: number;
     gpPerXp: number;
     requiredSkills?: { skillName?: string; skillLevel?: number }[];
 };
@@ -158,7 +168,13 @@ export function bucketXpRows(rows: RawXpRow[]): CheapestXpGuide['skills'] {
         const level = methodLevel(row, skill);
         const key = `${skill}:${levelBand(level).min}`;
         const bucket = buckets.get(key) ?? [];
-        bucket.push({ item: toHomepageItem(row), level, xp: row.xp, gpPerXp: row.gpPerXp });
+        bucket.push({
+            item: toHomepageItem(row),
+            level,
+            xp: row.xp,
+            actionXp: row.actionXp,
+            gpPerXp: row.gpPerXp,
+        });
         buckets.set(key, bucket);
     }
 
@@ -175,10 +191,10 @@ export function bucketXpRows(rows: RawXpRow[]): CheapestXpGuide['skills'] {
 /**
  * Every way to get XP by making things, valued for a main from GE prices: one row per item and
  * skill it gives XP in. One pass of the profit pipeline, shared by the cheapest XP guide and the
- * calculators so the two can't disagree.
+ * calculators so the two can't disagree. A potion is listed once, at the dose mixing it makes.
  */
 export async function fetchXpRows(natureRunePrice: number): Promise<RawXpRow[]> {
-    return OsrsboxItemModel.aggregate<RawXpRow>([
+    const rows = await OsrsboxItemModel.aggregate<RawXpRow>([
         { $match: baseCreationMatch(false) },
         { $unset: ['equipment', 'weapon'] },
         ...buildProfitPipeline(null, true, false, false, false, natureRunePrice),
@@ -188,14 +204,10 @@ export async function fetchXpRows(natureRunePrice: number): Promise<RawXpRow[]> 
         {
             $set: {
                 xpSkill: { $toLower: '$primarySpec.experienceGranted.skillName' },
-                xp: '$primarySpec.experienceGranted.experienceAmount',
+                xp: itemXpExpr,
+                actionXp: actionXpExpr,
                 // A creation that makes money costs nothing per XP; it pays you instead.
-                gpPerXp: {
-                    $divide: [
-                        { $max: [0, { $multiply: ['$creationProfit', -1] }] },
-                        '$primarySpec.experienceGranted.experienceAmount',
-                    ],
-                },
+                gpPerXp: { $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr] },
                 requiredSkills: { $ifNull: ['$primarySpec.requiredSkills', []] },
             },
         },
@@ -204,12 +216,14 @@ export async function fetchXpRows(natureRunePrice: number): Promise<RawXpRow[]> 
                 ...ITEM_PROJECTION,
                 xpSkill: 1,
                 xp: 1,
+                actionXp: 1,
                 gpPerXp: 1,
                 'requiredSkills.skillName': 1,
                 'requiredSkills.skillLevel': 1,
             },
         },
     ] as unknown as PipelineStage[]).allowDiskUse(true);
+    return keepMixedDoses(rows);
 }
 
 /**
@@ -233,6 +247,7 @@ export function groupCalculatorMethods(rows: RawXpRow[]): CalculatorSnapshot['sk
             name: row.name,
             level: methodLevel(row, skill),
             xp: row.xp,
+            actionXp: row.actionXp,
             netCost: -(row.creationProfit ?? 0),
             gpPerXp: row.gpPerXp,
         });

@@ -1,5 +1,7 @@
 <script lang="ts">
     import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
+    import { formatAmount } from '#lib/helpers/format-number.ts';
+    import { outputAmount } from '#lib/helpers/recipe-output.ts';
     import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     interface GameItemCreationXpTagsProps {
@@ -16,11 +18,6 @@
     );
     const xpSummaries = $derived(buildXpSummaries(creationSpecs));
     const rows = $derived(xpSummaries[0]?.rows ?? []);
-
-    function formatXp(value: number | null | undefined) {
-        if (value === null || value === undefined) return '—';
-        return Math.round(value).toLocaleString();
-    }
 
     function buildXpSummaries(
         specs: GameItemCreationSpecs[],
@@ -49,7 +46,7 @@
     }
 
     function buildXpRows(spec: GameItemCreationSpecs, requiredLevels: Record<string, number>): SkillXpRow[] {
-        const totalMap = accumulateExperience(spec, 1, true, new Set());
+        const totalMap = accumulateExperience(spec, 1 / outputAmount(spec), true, new Set());
 
         const skills = new Set([...totalMap.keys(), ...Object.keys(requiredLevels)]);
         return Array.from(skills)
@@ -94,7 +91,12 @@
 
             const childSpec = getPrimaryCreationSpec(childItem);
             if (childSpec) {
-                const childMap = accumulateExperience(childSpec, multiplier * amount, true, visited);
+                const childMap = accumulateExperience(
+                    childSpec,
+                    (multiplier * amount) / outputAmount(childSpec),
+                    true,
+                    visited,
+                );
                 for (const [skill, value] of childMap.entries()) {
                     map.set(skill, (map.get(skill) ?? 0) + value);
                 }
@@ -196,7 +198,7 @@
     <div>
         <h3 class="text-sm font-semibold">Skills and XP</h3>
         <p class="text-xs text-muted-foreground">
-            For making it from scratch, including any ingredients you make along the way.
+            For making one from scratch, including any ingredients you make along the way.
         </p>
     </div>
     {#if !rows.length}
@@ -219,7 +221,7 @@
                         </p>
                     </div>
                     <p class="text-sm font-semibold text-brand tabular-nums whitespace-nowrap">
-                        {formatXp(row.totalXp)} XP
+                        {formatAmount(row.totalXp)} XP
                     </p>
                 </li>
             {/each}

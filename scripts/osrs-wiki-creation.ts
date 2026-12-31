@@ -223,6 +223,21 @@ function normalizeWhitespace(text: string): string {
     return text.replace(/\s+/g, ' ').trim();
 }
 
+/**
+ * Reads a recipe table's quantity cell: "15", "1,000", or the middle of a range such as "1–3".
+ * Footnote markers don't count, and a cell with no number in it means one.
+ */
+function parseQuantity($cell: cheerio.Cheerio): number {
+    const $content = $cell.clone();
+    $content.find('sup').remove();
+    const text = $content.text().replace(/,/g, '');
+    const match = text.match(/(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+(?:\.\d+)?))?/);
+    if (!match) return 1;
+    const low = Number(match[1]);
+    const high = match[2] === undefined ? low : Number(match[2]);
+    return (low + high) / 2 || 1;
+}
+
 function extractCaptionTables($: cheerio.CheerioAPI, root?: cheerio.Cheerio): CaptionTable[] {
     const result: CaptionTable[] = [];
     const scope = root ?? $.root();
@@ -545,11 +560,7 @@ function parseMaterialsAndInlineProducts(
 
         const href = link.attr('href') || undefined;
 
-        const qtyText = $qtyCell
-            .text()
-            .replace(/[^0-9]/g, '')
-            .trim();
-        const quantity = qtyText ? Number(qtyText) : 1;
+        const quantity = parseQuantity($qtyCell);
 
         // Detect if this row represents the product (selflink or same name as page title)
         const selfLink = $itemCell.find('a.mw-selflink').first();
@@ -581,12 +592,12 @@ function parseMaterialsAndInlineProducts(
         if (isProductRow) {
             products.push({
                 item: { name, href },
-                quantity: quantity || 1,
+                quantity,
             });
         } else {
             materials.push({
                 item: { name, href },
-                quantity: quantity || 1,
+                quantity,
                 consumed: true,
             });
         }
@@ -636,11 +647,7 @@ function parseProductsTable($: cheerio.CheerioAPI, $table: cheerio.Cheerio): Cre
 
         const href = link.attr('href');
 
-        const qtyText = $qtyCell
-            .text()
-            .replace(/[^0-9]/g, '')
-            .trim();
-        const quantity = qtyText ? Number(qtyText) : 1;
+        const quantity = parseQuantity($qtyCell);
 
         products.push({
             item: { name, href },

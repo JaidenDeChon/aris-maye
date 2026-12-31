@@ -59,6 +59,7 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
 
     const seedlingObjectId = new mongoose.Types.ObjectId();
     const coinsObjectId = new mongoose.Types.ObjectId();
+    const barObjectId = new mongoose.Types.ObjectId();
 
     beforeAll(async () => {
         ({ OsrsboxItemModel } = await import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts'));
@@ -117,6 +118,32 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
                     },
                 ],
             },
+            {
+                ...baseItem,
+                _id: barObjectId,
+                id: 2349,
+                name: 'Bronze bar',
+                tradeable_on_ge: true,
+                cost: 8,
+                highPrice: 150,
+                buy_limit: 10_000,
+            },
+            {
+                ...baseItem,
+                id: 39,
+                name: 'Bronze arrowtips',
+                tradeable_on_ge: true,
+                cost: 1,
+                highPrice: 12,
+                creationSpecs: [
+                    {
+                        experienceGranted: [],
+                        requiredSkills: [],
+                        ingredients: [{ item: barObjectId, amount: 1, consumedDuringCreation: true }],
+                        outputAmount: 15,
+                    },
+                ],
+            },
         ]);
     });
 
@@ -144,6 +171,19 @@ describeIfMongo('creation cost for untradeable ingredients', () => {
         expect(potion!.creationCost).toBe(5);
         // 500 less the 2% GE tax (10) and the 5gp fee.
         expect(potion!.creationProfit).toBe(485);
+    });
+
+    it('spreads the cost of a recipe that makes several over each of them', async () => {
+        const page = await getPaginatedGameItems({ page: 1, perPage: 10, sortOrder: 'desc', profitMode: true });
+        const arrowtips = page.items.find((item) => item.name === 'Bronze arrowtips') as
+            Record<string, unknown> | undefined;
+
+        // One 150gp bar makes 15. At 12gp each there's no GE tax.
+        expect(arrowtips!.creationCost).toBe(10);
+        expect(arrowtips!.creationProfit).toBe(2);
+        expect(arrowtips!.creationRoi).toBeCloseTo(0.2);
+        // A 10,000 bar buy limit is 150,000 arrowtips.
+        expect(arrowtips!.craftsPerLimit).toBe(150_000);
     });
 
     it('keeps items with an unknown creation cost out of the ROI sort', async () => {

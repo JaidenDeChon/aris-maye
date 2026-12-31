@@ -4,7 +4,7 @@
     import * as Avatar from '#lib/components/ui/avatar/index.ts';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import { timeSince } from '#lib/helpers/time-since.ts';
-    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import { formatGp, formatWithCommas } from '#lib/helpers/format-number.ts';
     import type { IGameItem } from '#lib/models/game-item.ts';
     import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { resolve } from '$app/paths';
@@ -68,14 +68,12 @@
     const priceTime = $derived(resolveDisplayTime(item));
     const profitValue = $derived(resolveProfit(item));
     const hasProfit = $derived(typeof profitValue === 'number' && Number.isFinite(profitValue));
-    const formattedProfit = $derived(
-        hasProfit ? `${profitValue! >= 0 ? '+' : ''}${formatWithCommas(Math.round(profitValue!))}` : '—',
-    );
+    const formattedProfit = $derived(hasProfit ? `${profitValue! >= 0 ? '+' : ''}${formatGp(profitValue!)}` : '—');
     const profitPercent = $derived(resolveProfitPercent(item));
     const formattedProfitPercent = $derived(formatProfitPercent(profitPercent));
     const investmentValue = $derived(resolveInvestment(item));
     const hasInvestment = $derived(investmentValue !== null);
-    const formattedInvestment = $derived(hasInvestment ? formatWithCommas(Math.round(investmentValue!)) : '—');
+    const formattedInvestment = $derived(hasInvestment ? formatGp(investmentValue!) : '—');
 
     $effect(() => {
         if (priceTime) timeSincePriceTime = timeSince(priceTime);

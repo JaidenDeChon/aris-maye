@@ -37,12 +37,16 @@ export type GameItemCreationIngredient = {
  * @property experienceGranted - The amount of experience granted and in which skills.
  * @property requiredSkills - The names and levels of the skills required to create the item.
  * @property ingredients - The list of items required to create this item.
+ * @property outputAmount - How many of the item one go makes: 15 for bronze arrows, 0.75 for a
+ * Prayer potion(4), whose recipe makes 3 doses. Read it with `outputAmount` from
+ * `helpers/recipe-output.ts`, which counts a recipe imported before amounts were stored as making 1.
  */
 export type GameItemCreationSpecs = {
     experienceGranted: GameItemCreationExperienceGranted[];
     requiredSkills: SkillLevelDesignation[];
     ingredients: GameItemCreationIngredient[];
     treeMinSkills?: Record<string, number> | null;
+    outputAmount?: number;
 };
 
 /**

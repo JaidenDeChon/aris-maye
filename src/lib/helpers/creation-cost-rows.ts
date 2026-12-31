@@ -9,11 +9,15 @@
  *   profit pipeline prices a creation;
  * - made: its own price is dropped and its ingredients are listed and priced in its place.
  *
+ * Amounts and costs are for one go at the recipe, which can make several items. Divide by
+ * `outputAmount` for the cost of each.
+ *
  * An ingredient with no usable price (an untradeable intermediate such as "Oak seedling (w)")
  * can only be made, so it is always walked when it has a recipe.
  */
 import { getPrimaryCreationSpec } from '#lib/helpers/creation-specs.ts';
 import { resolveIngredientUnitPrice } from '#lib/helpers/ingredient-price.ts';
+import { outputAmount } from '#lib/helpers/recipe-output.ts';
 import type { GameItemCreationSpecs, IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
 export type CostRowKey = string | number;
@@ -109,7 +113,8 @@ export function buildCostRows(spec: GameItemCreationSpecs | null | undefined, op
 
             if (!made || !recipe) continue;
             path.add(key);
-            walk(recipe, amount, depth + 1, path);
+            // Only as much of the recipe as the amount takes: 15 arrowtips are one bar, not 15.
+            walk(recipe, amount / outputAmount(recipe), depth + 1, path);
             path.delete(key);
         }
     }
