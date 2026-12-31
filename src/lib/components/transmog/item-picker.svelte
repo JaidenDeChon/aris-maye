@@ -132,11 +132,11 @@
                             onerror={() => (missingIcons = { ...missingIcons, [item.id]: true })}
                         />
                     </span>
-                    <span class="min-w-0 flex-1 truncate"
-                        >{item.name}{#if sharedNames[item.name] > 1}<span class="text-xs text-muted-foreground">
-                                · #{item.id}</span
-                            >{/if}</span
-                    >
+                    <span class="min-w-0 flex-1 truncate">
+                        {item.name}{#if sharedNames[item.name] > 1}<span class="text-xs text-muted-foreground">
+                                · #{item.id}
+                            </span>{/if}
+                    </span>
                     {#if worn}
                         <span class="text-xs text-brand">Worn</span>
                     {:else if !item.geTradeable}

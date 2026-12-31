@@ -29,9 +29,9 @@
 {#snippet moverTable(items: MarketItem[], caption: string, empty: string)}
     <GuideTable rowCount={items.length} {empty} {caption}>
         {#snippet head()}
-            <Table.Head scope="col" class="w-10"
-                ><span aria-hidden="true">#</span><span class="sr-only">Rank</span></Table.Head
-            >
+            <Table.Head scope="col" class="w-10">
+                <span aria-hidden="true">#</span><span class="sr-only">Rank</span>
+            </Table.Head>
             <Table.Head scope="col">Item</Table.Head>
             <Table.Head scope="col" class="text-right">Change</Table.Head>
             <Table.Head scope="col" class="text-right">Price</Table.Head>
@@ -60,9 +60,9 @@
 {#snippet tradedTable(items: MarketItem[], caption: string)}
     <GuideTable rowCount={items.length} empty="No trades recorded today." {caption}>
         {#snippet head()}
-            <Table.Head scope="col" class="w-10"
-                ><span aria-hidden="true">#</span><span class="sr-only">Rank</span></Table.Head
-            >
+            <Table.Head scope="col" class="w-10">
+                <span aria-hidden="true">#</span><span class="sr-only">Rank</span>
+            </Table.Head>
             <Table.Head scope="col">Item</Table.Head>
             <Table.Head scope="col" class="text-right">GP traded</Table.Head>
             <Table.Head scope="col" class="text-right">Traded today</Table.Head>
