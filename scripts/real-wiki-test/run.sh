@@ -20,3 +20,4 @@ step bun run promote-db -- --outputs-only --only=prod --apply --promote
 step bun run repair-missing-ingredients -- --db=osrsbox-dev --apply
 echo "@@REQUESTS $(sort "${TEST_CACHE:-/tmp/real-wiki-cache}/requests.log" | uniq -c | tr '\n' ' ')"
 step bun scripts/real-wiki-test/dump.ts
+step bun scripts/real-wiki-test/pages.ts

@@ -1,6 +1,6 @@
 // Prints the recipes before and after, and the wiki's own data, one JSON line each, to be checked by hand.
 import mongoose from 'mongoose';
-import { fetchWikiItemNumbers } from '../osrs-wiki-bucket';
+import { fetchWikiItems } from '../osrs-wiki-bucket';
 import { rawRecipes } from './raw-recipes';
 
 const client = await mongoose.createConnection('mongodb://127.0.0.1:27017/').asPromise();
@@ -30,5 +30,5 @@ start.forEach((it, index) => {
 });
 line('SUMMARY', { items: start.length, dev: dev.length, prod: prod.length, otherFields, prodDiffers });
 for (const row of await rawRecipes()) line('W', [row.page_name, row.uses_tool, row.production_json]);
-for (const entry of await fetchWikiItemNumbers()) line('N', entry);
+for (const row of await fetchWikiItems()) line('N', [row.page_name, row.item_name, row.item_id, row.default_version]);
 await client.close();
