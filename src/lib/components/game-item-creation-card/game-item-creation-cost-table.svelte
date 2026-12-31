@@ -199,9 +199,9 @@
                                 </div>
                             </Table.Cell>
 
-                            <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap"
-                                >{formatNumber(row.amount)}</Table.Cell
-                            >
+                            <Table.Cell class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap">
+                                {formatNumber(row.amount)}
+                            </Table.Cell>
 
                             <Table.Cell
                                 class="px-2 sm:px-4 text-end tabular-nums whitespace-nowrap hidden sm:table-cell"

@@ -606,9 +606,9 @@
                     {#if gameItem.icon}
                         <Avatar.Image src={iconSrc} alt="" class="game-item-shadow object-contain animate-fade-in" />
                     {:else}
-                        <Avatar.Fallback class="animate-fade-in-delayed" aria-hidden="true"
-                            >{gameItem.name?.substring(0, 2)}</Avatar.Fallback
-                        >
+                        <Avatar.Fallback class="animate-fade-in-delayed" aria-hidden="true">
+                            {gameItem.name?.substring(0, 2)}
+                        </Avatar.Fallback>
                     {/if}
                 </Avatar.Root>
             {/if}

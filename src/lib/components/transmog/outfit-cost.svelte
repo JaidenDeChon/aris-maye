@@ -106,9 +106,9 @@
             <tfoot>
                 <tr>
                     <th scope="row" colspan="2" class="pt-2 text-left font-semibold">Total</th>
-                    <td class="pt-2 text-right font-semibold whitespace-nowrap tabular-nums"
-                        >{formatWithCommas(total)} gp</td
-                    >
+                    <td class="pt-2 text-right font-semibold whitespace-nowrap tabular-nums">
+                        {formatWithCommas(total)} gp
+                    </td>
                 </tr>
             </tfoot>
         </table>
