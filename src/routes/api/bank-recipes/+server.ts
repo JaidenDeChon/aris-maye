@@ -5,10 +5,11 @@ import { readQueryParams } from '#lib/server/query-params.ts';
 import { getBankRecipes } from '#lib/services/bank-planner-service.server.ts';
 
 /**
- * The recipes a bank can reach, for the bank to XP planner. Takes one `id` per supply and
- * `ironman=1`. Quantities and skill levels aren't sent: the plan is worked out in the browser. The answer is
- * cached, because each request looks through the database several times. One for a bank sent by POST
- * isn't, but no two full banks are alike anyway.
+ * The recipes a bank can reach, for the bank to XP planner. Takes one `id` per supply and `ironman=1`.
+ * Quantities and skill levels aren't sent: the plan is worked out in the browser.
+ *
+ * Each request looks through the database several times, so answers to GET are cached. Answers to POST
+ * can't be, but those are for whole banks, and no two of them are alike.
  */
 const listRecipes: RequestHandler = async (event) => {
     const params = await readQueryParams(event);

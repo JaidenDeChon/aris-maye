@@ -25,7 +25,7 @@ export type PlanRequest = {
 
 const LOWEST_LEVEL = 1;
 
-/** Lets 33.999999 goes count as 34, because the solver's answers carry small rounding errors. */
+/** Counts 33.999999 goes as 34, because the solver's answers carry small rounding errors. */
 const ROUNDING_ALLOWANCE = 1e-6;
 
 export function canMake(recipe: PlannerRecipe, levels: PlanRequest['levels']): boolean {
