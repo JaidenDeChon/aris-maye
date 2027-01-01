@@ -322,7 +322,7 @@
                     <Tabs.List class="grid w-full grid-cols-2">
                         <Tabs.Trigger value="skills">Skills</Tabs.Trigger>
                         <Tabs.Trigger value="supplies">
-                            Supplies{bankItems.length ? ` (${bankItems.length})` : ''}
+                            Supplies{bankItems.length ? ` (${bankItems.length.toLocaleString('en-US')})` : ''}
                         </Tabs.Trigger>
                     </Tabs.List>
                 </div>

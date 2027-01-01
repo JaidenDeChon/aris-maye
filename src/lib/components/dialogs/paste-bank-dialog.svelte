@@ -34,6 +34,7 @@
     const uid = $props.id();
 
     let text = $state('');
+    let textBox = $state<HTMLTextAreaElement | null>(null);
     let mode = $state<'replace' | 'add'>('replace');
 
     const bank = $derived(parseBankMemory(text));
@@ -120,7 +121,14 @@
 </script>
 
 <Dialog.Root bind:open={() => open, (next) => (next ? (open = true) : close())}>
-    <Dialog.Content class="flex max-h-[90dvh] max-w-xl flex-col gap-4 overflow-hidden p-0">
+    <!-- Focus starts in the text box rather than on the link above it, so the bank can be pasted right away. -->
+    <Dialog.Content
+        class="flex max-h-[90dvh] max-w-xl flex-col gap-4 overflow-hidden p-0"
+        onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            textBox?.focus();
+        }}
+    >
         <Dialog.Header class="px-6 pt-6">
             <Dialog.Title>Paste your bank</Dialog.Title>
             <Dialog.Description>
@@ -130,26 +138,29 @@
 
         <form class="flex min-h-0 flex-1 flex-col" onsubmit={save}>
             <div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-4 text-sm">
-                <ol class="flex list-decimal flex-col gap-1 pl-5">
-                    <li>
-                        Install
-                        <!-- An external link, which resolve() doesn't apply to. -->
-                        <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-                        <a
-                            href={PLUGIN_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="underline hover:text-brand"
-                        >
-                            Bank Memory<span class="sr-only"> (opens in a new tab)</span>
-                        </a> in RuneLite, then open your bank in the game.
-                    </li>
-                    <li>
-                        In the plugin's panel, right-click your items and choose
-                        <span class="font-medium">Copy item data to clipboard</span>.
-                    </li>
-                    <li>Paste it below.</li>
-                </ol>
+                <!-- Once a bank is in, what it would change needs the room more. -->
+                {#if !bank.items.length}
+                    <ol class="flex list-decimal flex-col gap-1 pl-5">
+                        <li>
+                            Install
+                            <!-- An external link, which resolve() doesn't apply to. -->
+                            <!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
+                            <a
+                                href={PLUGIN_URL}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="underline hover:text-brand"
+                            >
+                                Bank Memory<span class="sr-only"> (opens in a new tab)</span>
+                            </a> in RuneLite, then open your bank in the game.
+                        </li>
+                        <li>
+                            In the plugin's panel, right-click your items and choose
+                            <span class="font-medium">Copy item data to clipboard</span>.
+                        </li>
+                        <li>Paste it below.</li>
+                    </ol>
+                {/if}
 
                 <div class="flex flex-col gap-2">
                     <Label for="{uid}-bank">Your bank</Label>
@@ -161,6 +172,7 @@
                         spellcheck="false"
                         aria-invalid={nothingReadable ? 'true' : undefined}
                         aria-describedby={nothingReadable ? `${uid}-error` : undefined}
+                        bind:ref={textBox}
                         bind:value={text}
                     />
                     {#if nothingReadable}
@@ -181,32 +193,6 @@
                 {/if}
 
                 {#if review}
-                    {#if review.unknown.length}
-                        <div class="rounded-md border bg-muted/30 p-4">
-                            <h3 class="font-semibold">
-                                {count(review.unknown.length, "item isn't", "items aren't")} in the site's data
-                            </h3>
-                            <p class="text-muted-foreground">
-                                Left out: {review.unknown.map(({ name }) => name).join(', ')}.
-                            </p>
-                        </div>
-                    {/if}
-                    {#if bank.unreadable.length}
-                        <div class="rounded-md border bg-muted/30 p-4">
-                            <h3 class="font-semibold">
-                                {count(bank.unreadable.length, 'line', 'lines')} couldn't be read
-                            </h3>
-                            <ul class="text-muted-foreground">
-                                {#each bank.unreadable.slice(0, MAX_LISTED) as line (line.number)}
-                                    <li class="truncate">Line {line.number}: {line.text}</li>
-                                {/each}
-                                {#if bank.unreadable.length > MAX_LISTED}
-                                    <li>and {(bank.unreadable.length - MAX_LISTED).toLocaleString('en-US')} more</li>
-                                {/if}
-                            </ul>
-                        </div>
-                    {/if}
-
                     {#if saved.length && review.found.length}
                         <div class="flex flex-col gap-3">
                             <p id="{uid}-mode" class="font-semibold">
@@ -230,6 +216,31 @@
                                     </div>
                                 {/each}
                             </RadioGroup.Root>
+                        </div>
+                    {/if}
+                    {#if review.unknown.length}
+                        <div class="rounded-md border bg-muted/30 p-4">
+                            <h3 class="font-semibold">
+                                {count(review.unknown.length, "item isn't", "items aren't")} in the site's data
+                            </h3>
+                            <p class="text-muted-foreground">
+                                Left out: {review.unknown.map(({ name }) => name).join(', ')}.
+                            </p>
+                        </div>
+                    {/if}
+                    {#if bank.unreadable.length}
+                        <div class="rounded-md border bg-muted/30 p-4">
+                            <h3 class="font-semibold">
+                                {count(bank.unreadable.length, 'line', 'lines')} couldn't be read
+                            </h3>
+                            <ul class="text-muted-foreground">
+                                {#each bank.unreadable.slice(0, MAX_LISTED) as line (line.number)}
+                                    <li class="truncate">Line {line.number}: {line.text}</li>
+                                {/each}
+                                {#if bank.unreadable.length > MAX_LISTED}
+                                    <li>and {(bank.unreadable.length - MAX_LISTED).toLocaleString('en-US')} more</li>
+                                {/if}
+                            </ul>
                         </div>
                     {/if}
                 {/if}

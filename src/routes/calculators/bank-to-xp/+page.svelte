@@ -164,7 +164,7 @@
         <p class="text-sm">
             Planning for <span class="font-semibold">{character.name}</span>
             <span class="text-muted-foreground">
-                with {supplies.size}
+                with {supplies.size.toLocaleString('en-US')}
                 {supplies.size === 1 ? 'supply' : 'supplies'}
             </span>
         </p>

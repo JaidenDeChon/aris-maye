@@ -41,7 +41,11 @@
             hint={gpHint}
             tone={gpTone(plan.gp)}
         />
-        <StatTile label="Supplies used" value="{plan.suppliesUsed} of {supplyCount}" hint="Used at least in part" />
+        <StatTile
+            label="Supplies used"
+            value="{plan.suppliesUsed.toLocaleString('en-US')} of {supplyCount.toLocaleString('en-US')}"
+            hint="Used at least in part"
+        />
     </div>
     <ul role="list" class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="XP in each skill">
         {#each plan.xp as { skill, amount } (skill)}
