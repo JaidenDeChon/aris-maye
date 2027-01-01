@@ -46,7 +46,7 @@ function isReachable(doc: PlannerDoc, available: ReadonlySet<string>): boolean {
  * so quantities stay in the browser. Coins always count as available, because a fee is a cost
  * rather than a supply.
  * @param supplyIds - Item ids, already checked to be whole numbers and no more than
- * `MAX_PLANNER_SUPPLIES` of them.
+ * `MAX_SUPPLIES` of them.
  * @param ironman - Whether to value items the Ironman way.
  */
 export async function getBankRecipes(supplyIds: number[], ironman: boolean): Promise<BankRecipes> {

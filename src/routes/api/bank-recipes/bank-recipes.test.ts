@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, spyOn } from 'bun:test';
-import { MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
 import { PRICE_CACHE_HEADERS } from '#lib/constants/cache-headers.ts';
+import { MAX_SUPPLIES } from '#lib/constants/supplies.ts';
 import type { PlannerDoc, PlannerSpec } from '#lib/helpers/bank-recipes.ts';
 import type { BankRecipes } from '#lib/models/bank-planner.ts';
 import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
@@ -55,7 +55,7 @@ async function get(search: string) {
     const headers: Record<string, string> = {};
     const url = new URL(`https://example.com/api/bank-recipes?${search}`);
     const setHeaders = (set: Record<string, string>) => void Object.assign(headers, set);
-    const response = await GET({ url, setHeaders } as never);
+    const response = await GET({ url, request: new Request(url), setHeaders } as never);
     return { headers, body: (await response.json()) as BankRecipes };
 }
 
@@ -82,7 +82,7 @@ describe('GET /api/bank-recipes', () => {
         ['a word', 'id=abc'],
         ['a fraction', 'id=1.5'],
         ['a negative number', 'id=-1'],
-        ['too many ids', Array.from({ length: MAX_PLANNER_SUPPLIES + 1 }, (_, id) => `id=${id}`).join('&')],
+        ['too many ids', Array.from({ length: MAX_SUPPLIES + 1 }, (_, id) => `id=${id}`).join('&')],
     ])('turns away %s without touching the database', async (_, search) => {
         await expect(get(search)).rejects.toMatchObject({ status: 400 });
         expect(find).not.toHaveBeenCalled();

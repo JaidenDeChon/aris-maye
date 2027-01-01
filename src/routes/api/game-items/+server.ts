@@ -1,4 +1,6 @@
-import type { RequestHandler } from '@sveltejs/kit';
+import { error, type RequestHandler } from '@sveltejs/kit';
+import { MAX_SUPPLIES } from '#lib/constants/supplies.ts';
+import { readQueryParams } from '#lib/server/query-params.ts';
 import {
     getGameItems,
     getPaginatedGameItems,
@@ -9,28 +11,29 @@ import {
     type PlayerSkillLevels,
 } from '#lib/services/game-item-mongo-service.server.ts';
 
-export const GET: RequestHandler = async ({ url }) => {
-    // Get all "id" parameters from the query string (supports multiple IDs).
-    const ids = url.searchParams.getAll('id');
+/** Lists items: the ones named by `id`, or a page of the ones that match the filters. */
+const listItems: RequestHandler = async (event) => {
+    const params = await readQueryParams(event);
+    const ids = params.getAll('id');
 
     if (ids.length > 0) {
-        // Fetch all requested items concurrently.
-        const gameItems = await getGameItems(ids);
+        if (ids.length > MAX_SUPPLIES) error(400, `Send at most ${MAX_SUPPLIES} ids.`);
+        const gameItems = await getGameItems(ids, params.get('summary') === '1');
         return new Response(JSON.stringify(gameItems));
     }
 
-    const page = Number(url.searchParams.get('page')) || 1;
-    const perPage = Number(url.searchParams.get('perPage')) || 50;
-    const filter = (url.searchParams.get('filter') ?? undefined) as GameItemFilter | undefined;
-    const sortOrder: GameItemSortOrder = parseSortOrder(url.searchParams.get('order'));
-    const skill = url.searchParams.get('skill');
-    const skillLevelsParam = url.searchParams.get('skillLevels');
+    const page = Number(params.get('page')) || 1;
+    const perPage = Number(params.get('perPage')) || 50;
+    const filter = (params.get('filter') ?? undefined) as GameItemFilter | undefined;
+    const sortOrder: GameItemSortOrder = parseSortOrder(params.get('order'));
+    const skill = params.get('skill');
+    const skillLevelsParam = params.get('skillLevels');
     let skillLevels: PlayerSkillLevels | undefined;
-    const suppliesParam = url.searchParams.get('supplies');
+    const suppliesParam = params.get('supplies');
     let supplies: PlayerSupplies | undefined;
-    const suppliesActive = url.searchParams.get('suppliesActive') === '1';
-    const profitMode = url.searchParams.get('profitMode') === '1';
-    const ironman = url.searchParams.get('ironman') === '1';
+    const suppliesActive = params.get('suppliesActive') === '1';
+    const profitMode = params.get('profitMode') === '1';
+    const ironman = params.get('ironman') === '1';
 
     if (skillLevelsParam) {
         try {
@@ -53,7 +56,8 @@ export const GET: RequestHandler = async ({ url }) => {
             if (parsed && typeof parsed === 'object') {
                 const entries = Object.entries(parsed)
                     .map(([id, quantity]): [string, number] => [String(id), Math.floor(Number(quantity))])
-                    .filter(([, quantity]) => Number.isFinite(quantity) && quantity > 0);
+                    .filter(([, quantity]) => Number.isFinite(quantity) && quantity > 0)
+                    .slice(0, MAX_SUPPLIES);
                 if (entries.length) supplies = Object.fromEntries(entries);
             }
         } catch (error) {
@@ -75,3 +79,7 @@ export const GET: RequestHandler = async ({ url }) => {
     });
     return new Response(JSON.stringify(paginated));
 };
+
+export const GET = listItems;
+/** For supplies too long for an address. It only reads, like GET. */
+export const POST = listItems;

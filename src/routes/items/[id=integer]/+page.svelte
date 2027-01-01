@@ -32,6 +32,7 @@
     import { Label } from '#lib/components/ui/label/index.ts';
     import OsrsboxItemUploadDialog from '#lib/components/dialogs/osrsbox-item-upload-dialog.svelte';
     import { safeWikiUrl } from '#lib/helpers/safe-wiki-url.ts';
+    import { addSupplies } from '#lib/helpers/supplies.ts';
     import {
         bankItemsStore,
         ensureSuppliesForCharacter,
@@ -426,16 +427,7 @@
         if (!Number.isFinite(itemId) || !gameItem) return;
         const quantity = parseQuantity(bankQuantityInput);
 
-        updateSuppliesForCharacter(activeCharacterId, (items) => {
-            const existing = items.find((entry) => Number(entry.id) === itemId);
-            return existing
-                ? items.map((entry) =>
-                      Number(entry.id) === itemId
-                          ? { ...entry, quantity: Math.max(1, entry.quantity + quantity) }
-                          : entry,
-                  )
-                : [...items, { id: itemId, quantity }];
-        });
+        updateSuppliesForCharacter(activeCharacterId, (items) => addSupplies(items, [{ id: itemId, quantity }]));
 
         toast.success(`Added ${quantity}x ${gameItem.name} to your supplies.`);
         bankDialogOpen = false;

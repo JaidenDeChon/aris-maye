@@ -12,6 +12,7 @@ import { outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import { cheapestShopPrice, type ShopSellTerms } from '#lib/helpers/store-price.ts';
 import { buildUsedIn, type RecipeDoc } from '#lib/helpers/item-used-in.ts';
 import { pickIndexableNamesakes } from '#lib/helpers/game-item-payload.ts';
+import type { ItemSummary } from '#lib/models/game-item.ts';
 import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
 import { keepOnePerName, pickPrimaryItemId, type PrimaryCandidate } from '#lib/seo/primary-item.ts';
 
@@ -416,11 +417,15 @@ export async function getSameNamePrimaryId(item: { id: number; name: string }): 
     return candidates.length < 2 ? null : pickPrimaryItemId(candidates);
 }
 
+/** The fields of an `ItemSummary`. A whole document is several times the size, which adds up over a full bank. */
+const SUMMARY_FIELDS: Record<keyof ItemSummary, 1> = { id: 1, name: 1, icon: 1, examine: 1 };
+
 /**
  * Grabs every GameItem from database. Top-level only; no ingredients.
+ * @param summary - Whether to read only the fields a plain list of items shows.
  * @returns A list of GameItemDoc objects
  */
-export async function getGameItems(ids?: string[]): Promise<GameItemDoc[]> {
+export async function getGameItems(ids?: string[], summary: boolean = false): Promise<GameItemDoc[]> {
     if (!ids || !ids.length) {
         // Only grab first 32 items for performance reasons
         return OsrsboxItemModel.find({}).limit(32).lean<GameItemDoc[]>().exec();
@@ -431,6 +436,7 @@ export async function getGameItems(ids?: string[]): Promise<GameItemDoc[]> {
     if (!normalizedIds.length) return [];
 
     return OsrsboxItemModel.find({ id: { $in: normalizedIds } })
+        .select(summary ? SUMMARY_FIELDS : {})
         .lean<GameItemDoc[]>()
         .exec();
 }

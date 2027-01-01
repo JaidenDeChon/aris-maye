@@ -1,17 +1,21 @@
 <script lang="ts">
     import { onMount } from 'svelte';
+    import { ClipboardPaste } from '@lucide/svelte';
     import { resolve } from '$app/paths';
     import SeoHead from '#lib/components/global/seo-head.svelte';
     import BankPlanSkeleton from '#lib/components/calculators/bank-plan-skeleton.svelte';
     import BankPlanSteps from '#lib/components/calculators/bank-plan-steps.svelte';
     import BankPlanSummary from '#lib/components/calculators/bank-plan-summary.svelte';
+    import BankPlanUnused from '#lib/components/calculators/bank-plan-unused.svelte';
     import RelatedCalculators from '#lib/components/calculators/related-calculators.svelte';
     import CharacterStatsDialogButton from '#lib/components/dialogs/character-stats-dialog.svelte';
     import EditCharacterDialog from '#lib/components/dialogs/edit-character-dialog.svelte';
+    import PasteBankDialog from '#lib/components/dialogs/paste-bank-dialog.svelte';
     import GuideHeader from '#lib/components/guides/guide-header.svelte';
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
-    import { DEFAULT_COST_LIMIT, MAX_PLANNER_SUPPLIES } from '#lib/constants/bank-planner.ts';
+    import { DEFAULT_COST_LIMIT } from '#lib/constants/bank-planner.ts';
+    import { MAX_SUPPLIES } from '#lib/constants/supplies.ts';
     import { FOUR_DOSE_POTIONS, MIXED_POTION_DOSES } from '#lib/constants/recipe-batches.ts';
     import {
         canMake,
@@ -21,6 +25,7 @@
         planBank,
         trainableSkills,
     } from '#lib/helpers/bank-planner.ts';
+    import { fetchQuery } from '#lib/helpers/fetch-query.ts';
     import { formatGpShort, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankRecipes } from '#lib/models/bank-planner.ts';
     import { bankToXpSeo } from '#lib/seo/calculator-seo.ts';
@@ -41,7 +46,7 @@
             (character ? getSuppliesForCharacter($bankItemsStore, character.id) : [])
                 .map(({ id, quantity }) => [Number(id), Math.floor(Number(quantity))] as const)
                 .filter(([, quantity]) => quantity > 0)
-                .slice(0, MAX_PLANNER_SUPPLIES),
+                .slice(0, MAX_SUPPLIES),
         ),
     );
 
@@ -62,7 +67,7 @@
         const requested = query;
         const controller = new AbortController();
         failedQuery = null;
-        fetch(`/api/bank-recipes?${requested}`, { signal: controller.signal })
+        fetchQuery('/api/bank-recipes', new URLSearchParams(requested), controller.signal)
             .then(async (response) => {
                 if (!response.ok) throw new Error(`Status ${response.status}`);
                 const recipes: unknown = await response.json();
@@ -116,6 +121,7 @@
     });
 
     let editing = $state(false);
+    let pasting = $state(false);
 
     // "Try again" goes away as soon as it's pressed, so focus moves to the part of the page that
     // stays while the plan loads. Otherwise a keyboard player would be sent back to the top.
@@ -162,15 +168,22 @@
                 {supplies.size === 1 ? 'supply' : 'supplies'}
             </span>
         </p>
-        <Button variant={supplies.size ? 'outline' : 'default'} onclick={() => (editing = true)}>
-            {supplies.size ? 'Edit supplies' : 'Add supplies'}
-        </Button>
+        <div class="flex flex-wrap gap-2">
+            <Button variant={supplies.size ? 'outline' : 'default'} onclick={() => (pasting = true)}>
+                <ClipboardPaste aria-hidden="true" />
+                Paste bank
+            </Button>
+            <Button variant="outline" onclick={() => (editing = true)}>
+                {supplies.size ? 'Edit supplies' : 'Add supplies'}
+            </Button>
+        </div>
     </div>
 
     <div bind:this={planArea} role="group" aria-label="Your plan" tabindex="-1" class="flex min-w-0 flex-col gap-10">
         {#if !supplies.size}
             <p class="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-                No supplies yet. Add what's in your bank, and the plan shows up here.
+                No supplies yet. Paste your bank from RuneLite or add supplies one at a time, and the plan shows up
+                here.
             </p>
         {:else if failed}
             <div class="flex flex-col items-center gap-4 rounded-md border border-dashed p-6 text-center">
@@ -194,23 +207,13 @@
                 empty={emptyPlan}
             />
             {#if plan.steps.length && plan.unused.length}
-                <GuideSection
-                    title="Not used"
-                    blurb="Supplies this plan can't use, or that cost too much for the XP they'd give."
-                >
-                    <ul role="list" class="flex flex-wrap gap-2 text-sm">
-                        {#each plan.unused as { id, amount } (id)}
-                            <li class="rounded-md border bg-muted/30 px-3 py-2">
-                                {amount.toLocaleString('en-US')} × {items.get(id)?.name ?? 'Unknown item'}
-                            </li>
-                        {/each}
-                    </ul>
-                </GuideSection>
+                <BankPlanUnused unused={plan.unused} {items} />
             {/if}
         {/if}
     </div>
 
     <EditCharacterDialog character={editing ? character : null} startOn="supplies" onclose={() => (editing = false)} />
+    <PasteBankDialog {character} bind:open={pasting} />
 {/if}
 
 <GuideSection title="What these numbers assume">

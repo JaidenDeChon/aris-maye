@@ -76,6 +76,9 @@ export type IGameItem = {
         ironmanExitValue?: number | null;
     };
 
+/** What a list of items shows of each one. */
+export type ItemSummary = Pick<IGameItem, 'id' | 'name' | 'icon' | 'examine'>;
+
 /**
  * Pairs multiple GameItems together under a single category represented by a string.
  * @property categoryName - The name of the category of these GameItems.

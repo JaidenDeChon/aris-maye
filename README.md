@@ -18,7 +18,7 @@ SvelteKit application for Old School RuneScape skilling and Grand Exchange brows
 
 - **Item browsing UI**: `src/lib/components/items/game-items-page.svelte` handles filtering, pagination, skill-based availability, fetches `/api/game-items`, and renders cards with pagination controls.
 - **Data/services**: `src/lib/services/` wraps external APIs (e.g., OSRS wiki) and persistence layers for item data/pricing, including `grand-exchange-api-service.ts` for cached price and timeseries fetches.
-- **State & preferences**: Svelte stores in `src/lib/stores/` persist character profiles, favorites/hidden flags, and item-page filters across sessions.
+- **State & preferences**: Svelte stores in `src/lib/stores/` persist character profiles, favorites/hidden flags, and item-page filters across sessions. A character's supplies can be filled in by pasting a bank from RuneLite's Bank Memory plugin (`src/lib/helpers/bank-memory.ts`), all in the browser.
 - **Transmog Dressing Room**: `/transmog-dressing-room` lets you try on any wearable item in 3D. The data in `static/transmog/` is generated, not committed: the build downloads the newest game cache from OpenRS2 and decodes it (`scripts/transmog/`), keeping the last good copy in `node_modules/.cache/transmog` in case OpenRS2 is down. The renderer in `src/lib/osrs-model/` draws it the way the game does. The Match colours tab asks scape.fashion for items in similar colours and matches its results to ours by name (`src/lib/transmog/scape-fashion.ts`). For items scape.fashion doesn't have, it searches by the item's main colour, worked out from the model.
 - **Helpers**: Utilities for formatting numbers, time, skill defaults, and related helpers reside alongside constants and models.
 

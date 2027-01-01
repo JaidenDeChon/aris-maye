@@ -20,6 +20,7 @@
         ensureSuppliesForCharacter,
         getSuppliesForCharacter,
     } from '#lib/stores/bank-items-store.ts';
+    import { fetchQuery } from '#lib/helpers/fetch-query.ts';
     import { filterItemsStore } from '#lib/stores/filter-items-by-player-levels.ts';
     import { itemsPagePreferences } from '#lib/stores/items-page-preferences.ts';
     import {
@@ -340,9 +341,7 @@
                 searchParams.set('ironman', '1');
             }
 
-            const response = await fetch(`/api/game-items?${searchParams.toString()}`, {
-                signal: controller.signal,
-            });
+            const response = await fetchQuery('/api/game-items', searchParams, controller.signal);
             if (!response.ok) {
                 throw new Error(`Failed to fetch items (status ${response.status})`);
             }

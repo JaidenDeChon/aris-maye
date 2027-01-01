@@ -2,6 +2,7 @@
     import HomeItemRow from './home-item-row.svelte';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import { activeIsIronman, getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { fetchQuery } from '#lib/helpers/fetch-query.ts';
     import { bankItemsStore, getSuppliesForCharacter } from '#lib/stores/bank-items-store.ts';
     import { formatGpPerXp, formatGpShort, pickSkillToTrain, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import { formatAmount } from '#lib/helpers/format-number.ts';
@@ -58,7 +59,7 @@
             order: 'roi-value-desc',
             ...params,
         });
-        const response = await fetch(`/api/game-items?${search}`, { signal });
+        const response = await fetchQuery('/api/game-items', search, signal);
         if (!response.ok) return [];
         const body = (await response.json()) as { items?: IGameItem[] };
         return (body.items ?? []).filter((item) => (item.creationProfit ?? 0) > 0);
