@@ -7,9 +7,12 @@ import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 import { currencyItemNames } from '#lib/helpers/ingredient-price.ts';
 import { geSaleAfterTaxExpr } from '#lib/constants/ge-tax.ts';
 import { skillSpellings } from '#lib/constants/skill-aliases.ts';
+import { hasEveryIngredientExpr } from '#lib/helpers/recipe-completeness.ts';
+import { outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import { cheapestShopPrice, type ShopSellTerms } from '#lib/helpers/store-price.ts';
 import { buildUsedIn, type RecipeDoc } from '#lib/helpers/item-used-in.ts';
 import { pickIndexableNamesakes } from '#lib/helpers/game-item-payload.ts';
+import type { ItemSummary } from '#lib/models/game-item.ts';
 import type { ItemUsedIn } from '#lib/models/item-used-in.ts';
 import { keepOnePerName, pickPrimaryItemId, type PrimaryCandidate } from '#lib/seo/primary-item.ts';
 
@@ -106,7 +109,7 @@ export type PaginatedGameItems = {
  * A tree node is a whole OSRSBox document by default, and most of that document — combat
  * bonuses, wiki links, release dates, linked ids — is never rendered. Sending it anyway
  * cost roughly 40% of a payload that already reaches 1.5MB on the worst items, multiplied
- * by every repeated node. `tradeable_on_ge` and `name` are here for
+ * by every repeated node. `name` is here for
  * `resolveIngredientUnitPrice`, which the cost table applies per row.
  */
 const TREE_NODE_PROJECTION = {
@@ -318,6 +321,7 @@ export async function getGameItemById(
             'creationSpecs.requiredSkills': 1,
             'creationSpecs.experienceGranted': 1,
             'creationSpecs.ingredients': 1,
+            'creationSpecs.outputAmount': 1,
         })
         .lean<IOsrsboxItemWithMeta & { _id: Types.ObjectId }>()
         .exec();
@@ -413,11 +417,15 @@ export async function getSameNamePrimaryId(item: { id: number; name: string }): 
     return candidates.length < 2 ? null : pickPrimaryItemId(candidates);
 }
 
+/** The fields of an `ItemSummary`. A whole document is several times the size, which adds up over a full bank. */
+const SUMMARY_FIELDS: Record<keyof ItemSummary, 1> = { id: 1, name: 1, icon: 1, examine: 1 };
+
 /**
  * Grabs every GameItem from database. Top-level only; no ingredients.
+ * @param summary - Whether to read only the fields a plain list of items shows.
  * @returns A list of GameItemDoc objects
  */
-export async function getGameItems(ids?: string[]): Promise<GameItemDoc[]> {
+export async function getGameItems(ids?: string[], summary: boolean = false): Promise<GameItemDoc[]> {
     if (!ids || !ids.length) {
         // Only grab first 32 items for performance reasons
         return OsrsboxItemModel.find({}).limit(32).lean<GameItemDoc[]>().exec();
@@ -428,6 +436,7 @@ export async function getGameItems(ids?: string[]): Promise<GameItemDoc[]> {
     if (!normalizedIds.length) return [];
 
     return OsrsboxItemModel.find({ id: { $in: normalizedIds } })
+        .select(summary ? SUMMARY_FIELDS : {})
         .lean<GameItemDoc[]>()
         .exec();
 }
@@ -688,6 +697,12 @@ function normalizeSupplies(supplies?: PlayerSupplies | null): PlayerSupplies | n
     return Object.fromEntries(entries);
 }
 
+/**
+ * The stages that work out what each item costs to make and what it earns.
+ *
+ * `creationCost`, `creationProfit` and `craftsPerLimit` are all counted in items, not in goes at the
+ * recipe: a recipe that makes 15 arrows spreads its cost over 15.
+ */
 export function buildProfitPipeline(
     supplies?: PlayerSupplies | null,
     filterMissingProfit: boolean = false,
@@ -714,7 +729,7 @@ export function buildProfitPipeline(
         : 0;
     const neededExpr = hasSupplies ? { $max: [0, { $subtract: ['$$amount', '$$supplyQty'] }] } : '$$amount';
     // `cost` is the item's base game value, not a market price. Using it for an
-    // ingredient that has no GE market — an untradeable intermediate such as
+    // ingredient that has no GE price — such as an untradeable intermediate like
     // "Oak seedling (w)", whose cost is 1 — invented a 1gp outlay and sent the
     // resulting ROI into five figures. Those ingredients are priced as *unknown*
     // instead, which nulls the whole creation's cost and keeps it out of the ROI sort
@@ -723,9 +738,7 @@ export function buildProfitPipeline(
     // Currency is the exception, and not a small one: coins are flagged untradeable, a
     // third of all recipes charge a coin fee, and 5 coins really does cost 5gp. Mirrors
     // `resolveIngredientUnitPrice`, which prices the same rows on the item page.
-    const costIsPriceExpr = {
-        $or: [{ $eq: ['$$matched.tradeable_on_ge', true] }, { $in: ['$$matched.name', currencyItemNames] }],
-    };
+    const costIsPriceExpr = { $in: ['$$matched.name', currencyItemNames] };
     const geUnitPriceExpr = {
         $ifNull: [
             '$$matched.highPrice',
@@ -881,6 +894,7 @@ export function buildProfitPipeline(
     const costKnownExpr = {
         $and: [
             { $not: '$selfReferential' },
+            hasEveryIngredientExpr('$primarySpec'),
             {
                 $allElementsTrue: {
                     $map: {
@@ -894,17 +908,22 @@ export function buildProfitPipeline(
     };
     // Only read when there are supplies to enforce, so it needs no fallback.
     const suppliesSatisfiedExpr = {
-        $eq: [
+        $and: [
+            hasEveryIngredientExpr('$primarySpec'),
             {
-                $size: {
-                    $filter: {
-                        input: '$ingredientCostRows',
-                        as: 'row',
-                        cond: { $gt: ['$$row.needed', 0] },
+                $eq: [
+                    {
+                        $size: {
+                            $filter: {
+                                input: '$ingredientCostRows',
+                                as: 'row',
+                                cond: { $gt: ['$$row.needed', 0] },
+                            },
+                        },
                     },
-                },
+                    0,
+                ],
             },
-            0,
         ],
     };
 
@@ -955,11 +974,17 @@ export function buildProfitPipeline(
             },
         },
         { $set: { ingredientCostRows: ingredientCostRowsExpr, selfReferential: selfReferentialExpr } },
-        { $set: { costKnown: costKnownExpr, outputPrice: outputPriceExpr } },
+        {
+            $set: {
+                costKnown: costKnownExpr,
+                outputPrice: outputPriceExpr,
+                outputAmount: outputAmountExpr('$primarySpec'),
+            },
+        },
         {
             $set: {
                 creationCost: {
-                    $cond: ['$costKnown', { $sum: '$ingredientCostRows.total' }, null],
+                    $cond: ['$costKnown', { $divide: [{ $sum: '$ingredientCostRows.total' }, '$outputAmount'] }, null],
                 },
             },
         },
@@ -1014,26 +1039,25 @@ export function buildProfitPipeline(
         // How many times a main can make this every 4 hours before an ingredient's GE buy limit
         // stops them. Only ingredients they still have to buy count; ones without a limit (coins)
         // never run out. Null when nothing bought has a limit.
-        pipeline.push({
-            $set: {
-                craftsPerLimit: {
-                    $min: {
-                        $map: {
-                            input: {
-                                $filter: {
-                                    input: '$ingredientCostRows',
-                                    as: 'row',
-                                    cond: {
-                                        $and: [{ $gt: ['$$row.needed', 0] }, { $gt: ['$$row.buyLimit', 0] }],
-                                    },
-                                },
-                            },
+        const goesPerLimitExpr = {
+            $min: {
+                $map: {
+                    input: {
+                        $filter: {
+                            input: '$ingredientCostRows',
                             as: 'row',
-                            in: { $floor: { $divide: ['$$row.buyLimit', '$$row.amount'] } },
+                            cond: {
+                                $and: [{ $gt: ['$$row.needed', 0] }, { $gt: ['$$row.buyLimit', 0] }],
+                            },
                         },
                     },
+                    as: 'row',
+                    in: { $floor: { $divide: ['$$row.buyLimit', '$$row.amount'] } },
                 },
             },
+        };
+        pipeline.push({
+            $set: { craftsPerLimit: { $floor: { $multiply: [goesPerLimitExpr, '$outputAmount'] } } },
         });
     }
 
@@ -1052,6 +1076,7 @@ export function buildProfitPipeline(
             'ingredientCostRows',
             'costKnown',
             'outputPrice',
+            'outputAmount',
         ],
     });
 
@@ -1109,6 +1134,7 @@ function buildSuppliesFilterPipeline(supplies?: PlayerSupplies | null): Pipeline
 
     return [
         { $set: { primarySpec: primarySpecExpr } },
+        { $match: { $expr: hasEveryIngredientExpr('$primarySpec') } },
         { $set: { requiredIngredients: { $ifNull: ['$primarySpec.ingredients', []] } } },
         { $match: { $expr: { $gt: [{ $size: '$requiredIngredients' }, 0] } } },
         {

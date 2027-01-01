@@ -33,17 +33,30 @@ export type GameItemCreationIngredient = {
     item: IOsrsboxItem | IOsrsboxItemWithMeta | Types.ObjectId;
 };
 
+/** Something a recipe uses up that couldn't be linked to an item in our data, by its name on the wiki. */
+export type MissingIngredient = {
+    name: string;
+    amount: number;
+};
+
 /**
  * Represents the character requirements for creating a given item.
  * @property experienceGranted - The amount of experience granted and in which skills.
  * @property requiredSkills - The names and levels of the skills required to create the item.
  * @property ingredients - The list of items required to create this item.
+ * @property outputAmount - How many of the item one go makes: 15 for bronze arrows, 0.75 for a
+ * Prayer potion(4), whose recipe makes 3 doses. Read it with `outputAmount` from
+ * `helpers/recipe-output.ts`, which counts a recipe imported before amounts were stored as making 1.
+ * @property missingIngredients - What the recipe uses up besides `ingredients` that couldn't be linked to
+ * an item in our data, usually because it's newer. While there is any, what the recipe costs is unknown.
  */
 export type GameItemCreationSpecs = {
     experienceGranted: GameItemCreationExperienceGranted[];
     requiredSkills: SkillLevelDesignation[];
     ingredients: GameItemCreationIngredient[];
     treeMinSkills?: Record<string, number> | null;
+    outputAmount?: number;
+    missingIngredients?: MissingIngredient[];
 };
 
 /**

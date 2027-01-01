@@ -17,7 +17,7 @@ import {
 const parse = (query: string) => parseSkillGoal(new URLSearchParams(query));
 
 function method(id: number, level: number, xp: number, netCost: number): CalculatorMethod {
-    return { id, name: `Item ${id}`, level, xp, netCost, gpPerXp: Math.max(0, netCost) / xp };
+    return { id, name: `Item ${id}`, level, xp, actionXp: xp, netCost, gpPerXp: Math.max(0, netCost) / xp };
 }
 
 const goal = (from: number, to: number, canUseOnly = false): SkillGoal => ({

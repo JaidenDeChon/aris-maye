@@ -43,8 +43,9 @@
         })),
     );
     let selectedSpecId = $state('');
-    // Each recipe's ingredient cost, reported by its cost table so the profit tiles can use it.
-    let totalCosts = $state<Record<string, number | null>>({});
+    // Each recipe's ingredient cost for one item, reported by its cost table so the profit tiles can
+    // use it.
+    let itemCosts = $state<Record<string, number | null>>({});
     const selectedSpec = $derived(specOptions.find((opt) => opt.id === selectedSpecId)?.spec ?? creationSpec ?? null);
 
     $effect(() => {
@@ -101,14 +102,14 @@
                                 <GameItemCreationCostTable
                                     {gameItem}
                                     creationSpec={option.spec}
-                                    onTotalChange={(total) => (totalCosts[option.id] = total)}
+                                    onItemCostChange={(cost) => (itemCosts[option.id] = cost)}
                                 />
                                 <div class="flex flex-col gap-6">
                                     <GameItemCreationXpTags {gameItem} creationSpec={option.spec} />
                                     <GameItemCreationProfit
                                         {gameItem}
                                         {natureRunePrice}
-                                        totalCost={totalCosts[option.id] ?? null}
+                                        itemCost={itemCosts[option.id] ?? null}
                                     />
                                 </div>
                             </div>

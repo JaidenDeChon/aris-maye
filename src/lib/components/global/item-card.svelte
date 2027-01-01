@@ -4,10 +4,13 @@
     import * as Avatar from '#lib/components/ui/avatar/index.ts';
     import { Skeleton } from '#lib/components/ui/skeleton/index.ts';
     import { timeSince } from '#lib/helpers/time-since.ts';
-    import { formatWithCommas } from '#lib/helpers/format-number.ts';
+    import { formatGp, formatWithCommas } from '#lib/helpers/format-number.ts';
     import type { IGameItem } from '#lib/models/game-item.ts';
     import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import { resolve } from '$app/paths';
+
+    /** Shown in place of a price the item doesn't have. */
+    const NO_PRICE = '—';
 
     const headerTextDivClasses = 'flex-1 flex flex-col mb-2 text-sm';
 
@@ -54,7 +57,7 @@
     const iconSrc = $derived(iconToDataUri(item.icon));
     const priceValue = $derived(resolveDisplayPrice(item));
     const hasPrice = $derived(priceValue !== null);
-    const formattedPrice = $derived(hasPrice ? formatWithCommas(priceValue!) : '—');
+    const formattedPrice = $derived(priceValue === null ? NO_PRICE : formatWithCommas(priceValue));
     // Why a price is missing. Untradeables reach the browse list under Ironman mode, and a bare dash
     // with no explanation reads as broken data rather than as a fact about the item.
     const missingPriceReason = $derived.by(() => {
@@ -67,15 +70,9 @@
     const valueSourceLabel = $derived(ironman && hasPrice ? 'Alch or shop' : null);
     const priceTime = $derived(resolveDisplayTime(item));
     const profitValue = $derived(resolveProfit(item));
-    const hasProfit = $derived(typeof profitValue === 'number' && Number.isFinite(profitValue));
-    const formattedProfit = $derived(
-        hasProfit ? `${profitValue! >= 0 ? '+' : ''}${formatWithCommas(Math.round(profitValue!))}` : '—',
-    );
     const profitPercent = $derived(resolveProfitPercent(item));
     const formattedProfitPercent = $derived(formatProfitPercent(profitPercent));
     const investmentValue = $derived(resolveInvestment(item));
-    const hasInvestment = $derived(investmentValue !== null);
-    const formattedInvestment = $derived(hasInvestment ? formatWithCommas(Math.round(investmentValue!)) : '—');
 
     $effect(() => {
         if (priceTime) timeSincePriceTime = timeSince(priceTime);
@@ -207,24 +204,24 @@
                         {missingPriceReason}
                     </p>
                 {/if}
-                {#if showProfit && hasProfit}
+                {#if showProfit && profitValue !== null}
                     <p class="text-xs animate-fade-in">
                         <span class="text-muted-foreground">{profitContext}:</span>
-                        <span class={profitValue! >= 0 ? 'text-positive' : 'text-negative'}>
-                            {formattedProfit} gp
+                        <span class={profitValue >= 0 ? 'text-positive' : 'text-negative'}>
+                            {profitValue >= 0 ? '+' : ''}{formatGp(profitValue)} gp
                             {#if formattedProfitPercent}
                                 <span class="text-muted-foreground">({formattedProfitPercent})</span>
                             {/if}
                         </span>
                     </p>
                 {/if}
-                {#if showProfit && hasInvestment}
+                {#if showProfit && investmentValue !== null}
                     <p class="text-xs animate-fade-in">
                         <span class="text-muted-foreground">Investment required:</span>
                         <span>
                             <span aria-hidden="true">≤</span>
                             <span class="sr-only">at most</span>
-                            {formattedInvestment}gp
+                            {formatGp(investmentValue)}gp
                         </span>
                     </p>
                 {/if}
