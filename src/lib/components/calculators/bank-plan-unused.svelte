@@ -2,6 +2,7 @@
     import { tick } from 'svelte';
     import GuideSection from '#lib/components/guides/guide-section.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import type { PlannerIngredient, PlannerItem } from '#lib/models/bank-planner.ts';
 
     /** The supplies a plan leaves alone. A whole bank can have hundreds, so only the first few show at once. */
@@ -33,13 +34,13 @@
                 tabindex="-1"
                 class="rounded-md border bg-muted/30 px-3 py-2 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
             >
-                {amount.toLocaleString('en-US')} × {items.get(id)?.name ?? 'Unknown item'}
+                {formatWithCommas(amount)} × {items.get(id)?.name ?? 'Unknown item'}
             </li>
         {/each}
     </ul>
     {#if visible.length < unused.length}
         <Button variant="outline" size="sm" class="self-start" onclick={showAll}>
-            Show all {unused.length.toLocaleString('en-US')}
+            Show all {formatWithCommas(unused.length)}
         </Button>
     {/if}
 </GuideSection>

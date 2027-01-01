@@ -1,3 +1,4 @@
+import { formatWithCommas } from '#lib/helpers/format-number.ts';
 import { solveLinearProgram } from '#lib/helpers/linear-program.ts';
 import type {
     BankPlan,
@@ -252,7 +253,7 @@ export function planBank({ supplies, data, levels, skill = null, costLimit = Inf
 
 /** A cost limit in words: "Max 100 gp/XP". */
 export function costLimitLabel(costLimit: number): string {
-    return costLimit === Infinity ? 'Any cost' : `Max ${costLimit.toLocaleString('en-US')} gp/XP`;
+    return costLimit === Infinity ? 'Any cost' : `Max ${formatWithCommas(costLimit)} gp/XP`;
 }
 
 /** The skills a bank could train at the player's levels, in name order. */

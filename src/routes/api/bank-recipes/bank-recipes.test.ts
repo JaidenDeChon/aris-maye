@@ -4,7 +4,7 @@ import { MAX_SUPPLIES } from '#lib/constants/supplies.ts';
 import type { PlannerDoc, PlannerSpec } from '#lib/helpers/bank-recipes.ts';
 import type { BankRecipes } from '#lib/models/bank-planner.ts';
 import { OsrsboxItemModel } from '#lib/models/mongo-schemas/osrsbox-db-item-schema.ts';
-import { GET } from './+server';
+import { GET, POST } from './+server';
 
 const uses = (...items: string[]): PlannerSpec => ({
     requiredSkills: [{ skillName: 'Fletching', skillLevel: 1 }],
@@ -51,17 +51,21 @@ const find = spyOn(OsrsboxItemModel, 'find').mockImplementation(((filter: Filter
 
 afterEach(() => find.mockClear());
 
-async function get(search: string) {
+const ROUTE = 'https://example.com/api/bank-recipes';
+
+async function answer(handler: typeof GET, request: Request) {
     const headers: Record<string, string> = {};
-    const url = new URL(`https://example.com/api/bank-recipes?${search}`);
     const setHeaders = (set: Record<string, string>) => void Object.assign(headers, set);
-    const response = await GET({ url, request: new Request(url), setHeaders } as never);
+    const response = await handler({ url: new URL(request.url), request, setHeaders } as never);
     return { headers, body: (await response.json()) as BankRecipes };
 }
+const get = (search: string) => answer(GET, new Request(`${ROUTE}?${search}`));
+const post = (search: string) =>
+    answer(POST, new Request(ROUTE, { method: 'POST', body: new URLSearchParams(search) }));
 
 const madeBy = ({ recipes }: BankRecipes) => recipes.map(({ makes }) => makes).sort();
 
-describe('GET /api/bank-recipes', () => {
+describe('/api/bank-recipes', () => {
     it('follows what each recipe makes into the next', async () => {
         const { body } = await get(`id=${LOGS.id}&id=${STRING.id}`);
         expect(madeBy(body)).toEqual([UNSTRUNG.id, BOW.id, PLANK.id]);
@@ -75,6 +79,13 @@ describe('GET /api/bank-recipes', () => {
     it('lets shared caches keep the answer', async () => {
         const { headers } = await get(`id=${LOGS.id}`);
         expect(headers).toEqual({ ...PRICE_CACHE_HEADERS });
+    });
+
+    it('answers a bank in the body the same, without asking caches to keep it', async () => {
+        const search = `id=${LOGS.id}&id=${STRING.id}`;
+        const { headers, body } = await post(search);
+        expect(body).toEqual((await get(search)).body);
+        expect(headers).toEqual({});
     });
 
     it.each([

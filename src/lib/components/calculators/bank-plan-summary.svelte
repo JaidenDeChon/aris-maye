@@ -2,6 +2,7 @@
     import StatTile from '#lib/components/global/stat-tile.svelte';
     import { formatGpShort, gpTone, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import { formatXp } from '#lib/helpers/bank-planner.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { levelForXp, xpForLevel } from '#lib/helpers/xp-table.ts';
     import type { BankPlan } from '#lib/models/bank-planner.ts';
 
@@ -43,7 +44,7 @@
         />
         <StatTile
             label="Supplies used"
-            value="{plan.suppliesUsed.toLocaleString('en-US')} of {supplyCount.toLocaleString('en-US')}"
+            value="{formatWithCommas(plan.suppliesUsed)} of {formatWithCommas(supplyCount)}"
             hint="Used at least in part"
         />
     </div>

@@ -19,7 +19,7 @@ const listRecipes: RequestHandler = async (event) => {
     if (ids.length > MAX_SUPPLIES) error(400, `Send at most ${MAX_SUPPLIES} ids.`);
 
     const recipes = await getBankRecipes(ids, params.get('ironman') === '1');
-    event.setHeaders(PRICE_CACHE_HEADERS);
+    if (event.request.method === 'GET') event.setHeaders(PRICE_CACHE_HEADERS);
     return Response.json(recipes);
 };
 

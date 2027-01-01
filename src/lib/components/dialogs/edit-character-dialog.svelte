@@ -14,6 +14,7 @@
     import { Input } from '#lib/components/ui/input/index.ts';
     import { Label } from '#lib/components/ui/label/index.ts';
     import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import type { AccountType } from '#lib/models/account-type.ts';
     import { addSupplies } from '#lib/helpers/supplies.ts';
@@ -322,7 +323,7 @@
                     <Tabs.List class="grid w-full grid-cols-2">
                         <Tabs.Trigger value="skills">Skills</Tabs.Trigger>
                         <Tabs.Trigger value="supplies">
-                            Supplies{bankItems.length ? ` (${bankItems.length.toLocaleString('en-US')})` : ''}
+                            Supplies{bankItems.length ? ` (${formatWithCommas(bankItems.length)})` : ''}
                         </Tabs.Trigger>
                     </Tabs.List>
                 </div>

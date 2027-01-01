@@ -10,6 +10,7 @@
     import * as RadioGroup from '#lib/components/ui/radio-group/index.ts';
     import { Textarea } from '#lib/components/ui/textarea/index.ts';
     import { parseBankMemory, reviewPaste } from '#lib/helpers/bank-memory.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { addSupplies } from '#lib/helpers/supplies.ts';
     import type { ICharacterProfile } from '#lib/models/player-stats.ts';
     import { fetchItemSummaries } from '#lib/services/item-summary-service.ts';
@@ -74,12 +75,12 @@
     const canSave = $derived(Boolean(review?.found.length));
 
     const count = (amount: number, one: string, many: string) =>
-        `${amount.toLocaleString('en-US')} ${amount === 1 ? one : many}`;
+        `${formatWithCommas(amount)} ${amount === 1 ? one : many}`;
 
     /** The first few of a long list, and how many more there are. */
     function listed(names: string[]): string {
         const rest = names.length - MAX_LISTED;
-        return names.slice(0, MAX_LISTED).join(', ') + (rest > 0 ? ` and ${rest.toLocaleString('en-US')} more` : '');
+        return names.slice(0, MAX_LISTED).join(', ') + (rest > 0 ? ` and ${formatWithCommas(rest)} more` : '');
     }
 
     const status = $derived.by(() => {
@@ -238,7 +239,7 @@
                                     <li class="truncate">Line {line.number}: {line.text}</li>
                                 {/each}
                                 {#if bank.unreadable.length > MAX_LISTED}
-                                    <li>and {(bank.unreadable.length - MAX_LISTED).toLocaleString('en-US')} more</li>
+                                    <li>and {formatWithCommas(bank.unreadable.length - MAX_LISTED)} more</li>
                                 {/if}
                             </ul>
                         </div>

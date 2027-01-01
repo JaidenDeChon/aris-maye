@@ -26,6 +26,7 @@
         trainableSkills,
     } from '#lib/helpers/bank-planner.ts';
     import { fetchQuery } from '#lib/helpers/fetch-query.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { formatGpShort, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankRecipes } from '#lib/models/bank-planner.ts';
     import { bankToXpSeo } from '#lib/seo/calculator-seo.ts';
@@ -164,7 +165,7 @@
         <p class="text-sm">
             Planning for <span class="font-semibold">{character.name}</span>
             <span class="text-muted-foreground">
-                with {supplies.size.toLocaleString('en-US')}
+                with {formatWithCommas(supplies.size)}
                 {supplies.size === 1 ? 'supply' : 'supplies'}
             </span>
         </p>

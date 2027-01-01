@@ -6,6 +6,7 @@
     import * as Table from '#lib/components/ui/table/index.ts';
     import { COST_LIMITS } from '#lib/constants/bank-planner.ts';
     import { costLimitLabel, formatXp, sortSteps, type StepSort } from '#lib/helpers/bank-planner.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { formatGpShort, gpTone, skillIcon, skillLabel } from '#lib/helpers/homepage.ts';
     import type { BankPlan, PlannerItem, PlanStep } from '#lib/models/bank-planner.ts';
 
@@ -51,8 +52,8 @@
     const nameOf = (id: number) => items.get(id)?.name ?? 'Unknown item';
 
     function usesText(step: PlanStep): string {
-        const uses = step.uses.map(({ id, amount }) => `${amount.toLocaleString('en-US')} × ${nameOf(id)}`);
-        if (step.fee > 0) uses.push(`${step.fee.toLocaleString('en-US')} gp`);
+        const uses = step.uses.map(({ id, amount }) => `${formatWithCommas(amount)} × ${nameOf(id)}`);
+        if (step.fee > 0) uses.push(`${formatWithCommas(step.fee)} gp`);
         return uses.join(', ');
     }
 </script>
@@ -121,7 +122,7 @@
                 <Table.Cell>
                     <CalculatorItemCell item={{ id: step.recipe.makes, name: nameOf(step.recipe.makes) }} />
                 </Table.Cell>
-                <Table.Cell class="text-right tabular-nums">{step.made.toLocaleString('en-US')}</Table.Cell>
+                <Table.Cell class="text-right tabular-nums">{formatWithCommas(step.made)}</Table.Cell>
                 <Table.Cell class="text-right whitespace-nowrap tabular-nums">
                     {#each step.xp as { skill: trained, amount } (trained)}
                         <span class="flex items-center justify-end gap-1.5 font-semibold">

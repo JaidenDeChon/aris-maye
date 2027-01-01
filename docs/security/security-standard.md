@@ -48,7 +48,8 @@ these, decided per route and recorded in the table below:
 - **Bot check**: a Cloudflare Turnstile token verified on the server (the feedback route).
 
 §3.1 Any new `POST`, `PUT`, `PATCH` or `DELETE` handler states which of the three it uses. A write
-route with none of them is a Blocker.
+route with none of them is a Blocker. A `POST` that only reads, for parameters too long for an address,
+counts as a read route: it takes them through `readQueryParams`, which limits the body's size.
 
 §3.2 Hiding a button is not access control. Anything a dev-only control calls must itself be dev-only.
 
@@ -64,6 +65,7 @@ Current routes:
 | `/api/feedback`                                                                                                                        | POST   | Turnstile check                        |
 | `/api/homepage`, `/status`, `/almost-unlocked`, `/best-xp`, `/market-pulse`                                                            | GET    | Anyone                                 |
 | `/api/game-item`, `/api/game-items`, `/api/search-items`, `/api/game-item-full-tree`, `/api/game-item-timeseries`, `/api/bank-recipes` | GET    | Anyone                                 |
+| `/api/game-items`, `/api/bank-recipes`                                                                                                 | POST   | Anyone: reads only, same as GET        |
 | `/icons/items/[id].png`, `/og/**`, `/sitemap*.xml`, `/robots.txt`                                                                      | GET    | Anyone                                 |
 | Netlify function `update-item-prices`                                                                                                  | cron   | Netlify's scheduler only (`@hourly`)   |
 
@@ -117,7 +119,8 @@ are never served from data on this origin.
 §5.4 **Every public route bounds its own cost**: numeric parameters are clamped (`perPage` ≤ 200,
 `limit` ≤ 150), parameters that pick a code path are checked against a fixed list, and expensive
 results are cached (snapshot cache, `Netlify-CDN-Cache-Control`). A new route that runs an
-aggregation or calls a third party without a bound or a cache is Should fix.
+aggregation or calls a third party without a bound or a cache is Should fix. Answers to a `POST`
+aren't cached, so its bounds are what count: `MAX_SUPPLIES` and `MAX_QUERY_BODY_BYTES`.
 
 §5.5 **Mongo queries** are built from typed values: a query parameter becomes a number, an
 `ObjectId`, or a string compared for equality. Never pass a parsed JSON object from the request into
