@@ -11,6 +11,7 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'bun:test';
 import mongoose from 'mongoose';
+import { gpPerXpExpr } from '#lib/helpers/recipe-output.ts';
 
 const TEST_MONGO_URI = process.env.TEST_MONGO_URI ?? 'mongodb://127.0.0.1:27018';
 
@@ -30,6 +31,30 @@ const describeIfMongo = reachable ? describe : describe.skip;
 if (!reachable) {
     console.warn(`[creation-cost] Skipping: no MongoDB at ${TEST_MONGO_URI}`);
 }
+
+describeIfMongo('gpPerXpExpr', () => {
+    const gpPerXp = async (creationProfit: number, outputAmount?: number) => {
+        const experienceGranted = { skillName: 'Fletching', experienceAmount: 30 };
+        const [row] = await mongoose.connection
+            .db!.aggregate<{ gpPerXp: number }>([
+                { $documents: [{ creationProfit, primarySpec: { outputAmount, experienceGranted } }] },
+                { $set: { gpPerXp: gpPerXpExpr } },
+            ])
+            .toArray();
+        return row.gpPerXp;
+    };
+
+    it('divides what an item loses by the XP that comes with it', async () => {
+        expect(await gpPerXp(-90)).toBe(3);
+        // 15 arrows share the 30 XP, so each comes with 2.
+        expect(await gpPerXp(-90, 15)).toBe(45);
+    });
+
+    it('is free for an item that makes money or breaks even', async () => {
+        expect(await gpPerXp(90)).toBe(0);
+        expect(await gpPerXp(0)).toBe(0);
+    });
+});
 
 describeIfMongo('creation cost for untradeable ingredients', () => {
     let OsrsboxItemModel: typeof import('#lib/models/mongo-schemas/osrsbox-db-item-schema.ts').OsrsboxItemModel;

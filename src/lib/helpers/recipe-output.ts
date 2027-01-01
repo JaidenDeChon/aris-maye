@@ -56,3 +56,11 @@ export const actionXpExpr = '$primarySpec.experienceGranted.experienceAmount';
 
 /** The XP that comes with each item made, once `$primarySpec.experienceGranted` is unwound. */
 export const itemXpExpr = { $divide: [actionXpExpr, outputAmountExpr('$primarySpec')] };
+
+/**
+ * The gp each XP costs, from an item's `creationProfit`. An item that makes money costs nothing per
+ * XP; it pays you instead. An unknown profit comes out as free too, so leave those items out first.
+ */
+export const gpPerXpExpr = {
+    $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr],
+};

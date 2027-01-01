@@ -32,7 +32,7 @@ import {
     XP_LEVEL_BANDS,
     type GuideKey,
 } from '#lib/constants/guides.ts';
-import { actionXpExpr, itemXpExpr } from '#lib/helpers/recipe-output.ts';
+import { actionXpExpr, gpPerXpExpr, itemXpExpr } from '#lib/helpers/recipe-output.ts';
 import { HOMEPAGE_SNAPSHOT_MAX_AGE_MS } from '#lib/constants/homepage.ts';
 import { VOLUME_HISTORY_HOURS } from '#lib/constants/market.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
@@ -206,8 +206,7 @@ export async function fetchXpRows(natureRunePrice: number): Promise<RawXpRow[]> 
                 xpSkill: { $toLower: '$primarySpec.experienceGranted.skillName' },
                 xp: itemXpExpr,
                 actionXp: actionXpExpr,
-                // A creation that makes money costs nothing per XP; it pays you instead.
-                gpPerXp: { $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr] },
+                gpPerXp: gpPerXpExpr,
                 requiredSkills: { $ifNull: ['$primarySpec.requiredSkills', []] },
             },
         },

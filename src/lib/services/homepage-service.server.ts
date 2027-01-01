@@ -26,7 +26,7 @@ import {
 } from '#lib/constants/homepage.ts';
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
 import { hasEveryIngredientExpr } from '#lib/helpers/recipe-completeness.ts';
-import { actionXpExpr, itemXpExpr, outputAmountExpr } from '#lib/helpers/recipe-output.ts';
+import { actionXpExpr, gpPerXpExpr, itemXpExpr, outputAmountExpr } from '#lib/helpers/recipe-output.ts';
 import {
     createSnapshotCache,
     mongoSnapshotCollection,
@@ -212,10 +212,7 @@ export async function computeCreationSections(
                         $set: {
                             xp: itemXpExpr,
                             actionXp: actionXpExpr,
-                            // A creation that makes money costs nothing per XP; it pays you instead.
-                            gpPerXp: {
-                                $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr],
-                            },
+                            gpPerXp: gpPerXpExpr,
                         },
                     },
                     // Among the free ones, the most XP per action wins, then the fullest potion.
@@ -825,11 +822,7 @@ export async function getBestXp(
                 xp: itemXpExpr,
                 actionXp: actionXpExpr,
                 gpPerXp: {
-                    $cond: [
-                        { $eq: [{ $ifNull: ['$creationProfit', null] }, null] },
-                        null,
-                        { $divide: [{ $max: [0, { $multiply: ['$creationProfit', -1] }] }, itemXpExpr] },
-                    ],
+                    $cond: [{ $eq: [{ $ifNull: ['$creationProfit', null] }, null] }, null, gpPerXpExpr],
                 },
             },
         },
