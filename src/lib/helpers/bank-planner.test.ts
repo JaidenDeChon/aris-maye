@@ -27,6 +27,7 @@ const ITEM = {
     potion: 12,
     hide: 13,
     leather: 14,
+    Coins: 15,
 } as const;
 type ItemName = keyof typeof ITEM;
 
@@ -248,6 +249,11 @@ describe('planBank', () => {
         expect(result.suppliesUsed).toBe(1);
         expect(result.unused).toEqual([{ id: ITEM.herb, amount: 3 }]);
         expect(result.unpriced).toEqual([ITEM.unstrung]);
+    });
+
+    it("doesn't call coins unused, since they pay the fees", () => {
+        const result = plan({ bank: { log: 5, herb: 3, Coins: 1_000 }, recipes: [fletchBow] });
+        expect(result.unused).toEqual([{ id: ITEM.herb, amount: 3 }]);
     });
 
     it('is empty for an empty bank or no recipes', () => {
