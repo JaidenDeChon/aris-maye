@@ -1,3 +1,4 @@
+import { PRICE_CACHE_HEADERS } from '#lib/constants/cache-headers.ts';
 import { timeseries } from '#lib/services/grand-exchange-api-service.ts';
 import { TimeSeriesOptionTimestep } from '#lib/models/grand-exchange-protocols.ts';
 import type { RequestHandler } from '@sveltejs/kit';
@@ -22,10 +23,7 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 
     try {
         const data = await timeseries({ id, timestep: timestep as TimeSeriesOptionTimestep });
-        setHeaders({
-            'Cache-Control': 'public, max-age=60',
-            'Netlify-CDN-Cache-Control': 'public, max-age=300, stale-while-revalidate=300',
-        });
+        setHeaders(PRICE_CACHE_HEADERS);
         return Response.json(data);
     } catch (error) {
         console.error('Failed to fetch timeseries', error);

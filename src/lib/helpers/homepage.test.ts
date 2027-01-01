@@ -4,6 +4,7 @@ import {
     formatGpPerXp,
     formatGpShort,
     formatRoi,
+    gpTone,
     pickSkillToTrain,
     skillIcon,
     skillLabel,
@@ -35,6 +36,14 @@ function entry(id: number, profit: number, ...shortfalls: [string, number, numbe
     return { item: item(id, profit), shortfalls: shortfalls.map(([skill, need, have]) => ({ skill, need, have })) };
 }
 
+describe('gpTone', () => {
+    it('tells a gain from a loss, and leaves zero plain', () => {
+        expect(gpTone(1)).toBe('positive');
+        expect(gpTone(-1)).toBe('negative');
+        expect(gpTone(0)).toBe('neutral');
+    });
+});
+
 describe('formatGpShort', () => {
     it('shortens trillions, such as a day of GE trading', () => {
         expect(formatGpShort(4_716_000_000_000)).toBe('4.7T');
@@ -42,6 +51,11 @@ describe('formatGpShort', () => {
 
     it('keeps small amounts whole', () => {
         expect(formatGpShort(950)).toBe('950');
+    });
+
+    it('keeps a decimal under 10, so a cheap item made in batches does not read as nothing', () => {
+        expect(formatGpShort(0.42, true)).toBe('+0.4');
+        expect(formatGpShort(-3)).toBe('-3');
     });
 
     it('shortens thousands, millions and billions', () => {

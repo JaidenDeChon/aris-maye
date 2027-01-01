@@ -62,4 +62,21 @@ describe('buildProfitPipeline pricing seams', () => {
         expect(stageText(true)).toContain('storePrices');
         expect(stageText(false)).not.toContain('storePrices.buyPrice');
     });
+
+    // A recipe that takes something our item data lacks costs more than what it links to.
+    it.each([false, true])('has no cost for a recipe with a missing ingredient (Ironman: %p)', (ironman) => {
+        expect(stageText(ironman)).toContain('{"$eq":[{"$ifNull":["$primarySpec.missingIngredients",[]]},[]]}');
+    });
+
+    // Its base value isn't what anyone sells it for.
+    it('prices an ingredient at its base value only when it is currency', () => {
+        expect(stageText(false)).not.toContain('$$matched.tradeable_on_ge');
+    });
+
+    // Costs are for one go at the recipe and prices are for one item, so a recipe that makes 15 arrows
+    // has to spread its cost before the two are compared, in both modes.
+    it.each([false, true])('spreads the cost over what the recipe makes (Ironman: %p)', (ironman) => {
+        expect(stageText(ironman)).toContain('{"$divide":[{"$sum":"$ingredientCostRows.total"},"$outputAmount"]}');
+        expect(stageText(ironman)).toContain('$primarySpec.outputAmount');
+    });
 });

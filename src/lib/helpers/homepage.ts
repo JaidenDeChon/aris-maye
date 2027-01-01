@@ -1,8 +1,9 @@
 import { canonicalSkill } from '#lib/constants/skill-aliases.ts';
+import { formatGp } from '#lib/helpers/format-number.ts';
 import type { HomepageAlmostUnlocked, HomepageItem } from '#lib/models/homepage.ts';
 
 /**
- * A gp amount short enough for a tile: 950, 12.4k, 3.2M, 1.1B, 4.7T.
+ * A gp amount short enough for a tile: 0.4, 950, 12.4k, 3.2M, 1.1B, 4.7T.
  * @param signed - Prefix a plus sign on positive amounts, for profits.
  */
 export function formatGpShort(value: number | null | undefined, signed = false): string {
@@ -23,7 +24,14 @@ export function formatGpShort(value: number | null | undefined, signed = false):
             return `${sign}${text}${suffix}`;
         }
     }
-    return `${sign}${Math.round(abs).toLocaleString('en-US')}`;
+    return `${sign}${formatGp(abs)}`;
+}
+
+/** How to colour a gp figure that can go either way: a gain, a loss, or neither. */
+export function gpTone(gp: number): 'positive' | 'negative' | 'neutral' {
+    if (gp > 0) return 'positive';
+    if (gp < 0) return 'negative';
+    return 'neutral';
 }
 
 /** A ratio such as 0.384 as "38%", or "1,240%" for the odd outlier. */

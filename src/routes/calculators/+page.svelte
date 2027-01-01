@@ -18,6 +18,19 @@
     answer="Calculators for skill goals and GE profits. Powered by hourly price updates."
 />
 
+<GuideSection title="Your bank">
+    <ul class="grid gap-3 sm:grid-cols-2">
+        <li>
+            <a href={resolve('calculators/bank-to-xp')} class="{cardClass} flex-col items-start gap-1">
+                <span class="font-semibold">Bank to XP planner</span>
+                <span class="text-sm text-muted-foreground">
+                    See what to make with the supplies you have, and the XP you'd get.
+                </span>
+            </a>
+        </li>
+    </ul>
+</GuideSection>
+
 <GuideSection
     title="Skill calculators"
     blurb="Enter your level and your goal to see how many of each item to make, and what it costs."

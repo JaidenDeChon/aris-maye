@@ -1,18 +1,19 @@
 <script lang="ts">
     import { NATURE_RUNE_FALLBACK_PRICE, alchemyValueAfterRune } from '#lib/constants/alchemy.ts';
     import { geSaleAfterTax } from '#lib/constants/ge-tax.ts';
+    import { formatGp, roundGp } from '#lib/helpers/format-number.ts';
     import StatTile from '#lib/components/global/stat-tile.svelte';
     import type { IOsrsboxItemWithMeta } from '#lib/models/osrsbox-db-item.ts';
 
     interface GameItemCreationProfitProps {
         gameItem: IOsrsboxItemWithMeta | null;
-        /** What the ingredients cost, as totalled by the cost table next to this. */
-        totalCost: number | null;
+        /** What the ingredients for one item cost, from the cost table next to this. */
+        itemCost: number | null;
         /** What a nature rune costs. Every alch burns one, so it comes off the alch profits. */
         natureRunePrice?: number;
     }
 
-    const { gameItem, totalCost, natureRunePrice = NATURE_RUNE_FALLBACK_PRICE }: GameItemCreationProfitProps = $props();
+    const { gameItem, itemCost, natureRunePrice = NATURE_RUNE_FALLBACK_PRICE }: GameItemCreationProfitProps = $props();
 
     // The Grand Exchange keeps its tax from every sale, so the seller only sees what's left.
     const geValue = $derived(geSaleAfterTax(normalizeNumber(gameItem?.highPrice ?? gameItem?.lowPrice), gameItem?.id));
@@ -54,12 +55,12 @@
         if (value === null || baseline === null) return '—';
         const delta = value - baseline;
         const sign = delta > 0 ? '+' : '';
-        return `${sign}${Math.round(delta).toLocaleString()} gp`;
+        return `${sign}${formatGp(delta)} gp`;
     }
 
     function deltaTone(value: number | null, baseline: number | null): 'neutral' | 'positive' | 'negative' | 'muted' {
         if (value === null || baseline === null) return 'muted';
-        const delta = Math.round(value - baseline);
+        const delta = roundGp(value - baseline);
         if (delta === 0) return 'neutral';
         return delta > 0 ? 'positive' : 'negative';
     }
@@ -74,8 +75,8 @@
         {#each options as option (option.label)}
             <StatTile
                 label={option.label}
-                value={formatDelta(option.value, totalCost)}
-                tone={deltaTone(option.value, totalCost)}
+                value={formatDelta(option.value, itemCost)}
+                tone={deltaTone(option.value, itemCost)}
                 hint={option.hint}
             >
                 {#snippet icon()}

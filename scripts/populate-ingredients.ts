@@ -11,12 +11,22 @@ import logUpdate from 'log-update';
 import type {
     GameItemCreationSpecs,
     GameItemCreationExperienceGranted,
-    GameItemCreationIngredient,
     SkillLevelDesignation,
 } from '../src/lib/models/osrsbox-db-item';
+import { linkMaterials, type ResolvedIngredient } from './link-materials';
 import { deriveWikiPageIdentity, wikiTitleCandidates } from '../src/lib/helpers/wiki-page-title';
 import { selectMethodsForVersion } from '../src/lib/helpers/wiki-creation-variants';
+import { sortPageRecipes, type SortedRecipes } from '../src/lib/helpers/own-recipes';
+import { matchOutputAmounts, resolveOutputAmount } from '../src/lib/helpers/wiki-recipe-output';
 import { pickPreferredItem } from '../src/lib/helpers/item-preference';
+import { buildIngredientLookupCandidates } from '../src/lib/helpers/wiki-ingredient-names';
+import {
+    fetchWikiItemIndex,
+    itemNumbersForName,
+    pickByNumber,
+    splitLookupTitles,
+    type WikiItemIndex,
+} from './osrs-wiki-bucket';
 
 /**
  * ====================================================================================================================
@@ -43,6 +53,8 @@ const progressState = {
     recentRequests: [] as number[],
 };
 let itemIdLookupMap: Map<string, mongoose.Types.ObjectId> | null = null;
+/** The wiki's item numbers, read once, and only when a name can't be found. */
+let wikiItemIndex: Promise<WikiItemIndex> | null = null;
 const wikiPageVersionCache = new Map<string, string[]>();
 let isShuttingDown = false;
 const originalConsole = {
@@ -58,7 +70,7 @@ function recordAtlasRequest(timestamp: number = Date.now()) {
 }
 
 function logWithProgress(method: 'log' | 'warn' | 'error', message?: unknown, ...args: unknown[]) {
-    if (progressState.active) logUpdate.clear();
+    if (progressState.active && process.stdout.isTTY) logUpdate.clear();
     originalConsole[method](message, ...args);
     if (progressState.active) renderProgressLine(progressState.processed, progressState.total);
 }
@@ -67,15 +79,20 @@ console.log = (...args: unknown[]) => logWithProgress('log', ...args);
 console.warn = (...args: unknown[]) => logWithProgress('warn', ...args);
 console.error = (...args: unknown[]) => logWithProgress('error', ...args);
 
-async function performCleanup(params?: { reason?: string; exitCode?: number; exitAfter?: boolean }) {
+async function performCleanup(params?: {
+    reason?: string;
+    exitCode?: number;
+    exitAfter?: boolean;
+    skipErrorReport?: boolean;
+}) {
     if (isShuttingDown) return;
     isShuttingDown = true;
-    const { reason, exitCode = 0, exitAfter = true } = params ?? {};
+    const { reason, exitCode = 0, exitAfter = true, skipErrorReport = false } = params ?? {};
 
     if (reason) logWithProgress('log', `[creation-importer] Shutting down (${reason})...`);
 
     try {
-        writeErrorReport();
+        if (!skipErrorReport) writeErrorReport();
     } catch (reportErr) {
         logWithProgress('error', '🚨 [creation-importer] Failed to write error report:', reportErr);
     }
@@ -88,6 +105,7 @@ async function performCleanup(params?: { reason?: string; exitCode?: number; exi
 
     logUpdate.done();
     progressState.active = false;
+    reportUnresolvedIngredients();
 
     if (exitAfter) process.exit(exitCode);
 }
@@ -137,9 +155,10 @@ function renderProgressLine(processed: number, total: number) {
     const rpm = progressState.recentRequests.length;
     const rpmText = ` | ~${rpm} req/min (limited to 500 by Atlas free tier)`;
 
-    logUpdate(
-        `⏳ [creation-importer] Progress ${processed}/${total} ${bar} ${percentText}%${etaText}${rpmText}${lastHint}`,
-    );
+    const line = `⏳ [creation-importer] Progress ${processed}/${total} ${bar} ${percentText}%${etaText}${rpmText}${lastHint}`;
+    // Off a terminal, `logUpdate` wraps the line at 80 columns, and promote-db then can't tell it's a redraw.
+    if (process.stdout.isTTY) logUpdate(line);
+    else originalConsole.log(line);
 }
 
 /**
@@ -152,6 +171,8 @@ const ownerNotFoundErrors: string[] = [];
 const noWikiMethodsErrors: string[] = [];
 const creationSpecsEmptyErrors: string[] = [];
 const unresolvedIngredientErrors: string[] = [];
+/** The items whose recipes lack each ingredient that couldn't be matched. */
+const itemsByUnresolvedIngredient = new Map<string, Set<string>>();
 
 function logOwnerNotFound(identifier: string) {
     ownerNotFoundErrors.push(`identifier="${identifier}"`);
@@ -173,6 +194,24 @@ function logUnresolvedIngredient(owner: OsrsboxItemDocument, ingredientName: str
     unresolvedIngredientErrors.push(
         `_id=${owner._id.toString()} | name="${owner.name}" | ingredient="${ingredientName}"`,
     );
+    const items = itemsByUnresolvedIngredient.get(ingredientName) ?? new Set();
+    itemsByUnresolvedIngredient.set(ingredientName, items.add(owner.name));
+}
+
+/**
+ * Lists every ingredient that couldn't be matched, as the last thing a run says.
+ *
+ * The recipes that take them are stored without them, so they look cheaper than they are.
+ */
+function reportUnresolvedIngredients() {
+    if (!itemsByUnresolvedIngredient.size) return;
+    logWithProgress(
+        'warn',
+        `🚨 [creation-importer] ${itemsByUnresolvedIngredient.size} ingredient(s) match no item we have, so what the recipes that take them cost is unknown. Most likely they're newer than our item data:`,
+    );
+    for (const [ingredient, items] of itemsByUnresolvedIngredient) {
+        logWithProgress('warn', `🚨 [creation-importer]   ${ingredient}: ${[...items].join(', ')}`);
+    }
 }
 
 /**
@@ -282,60 +321,6 @@ function escapeRegex(value: string): string {
     return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function shouldIgnoreIngredientName(name: string): boolean {
-    return name.trim().toLowerCase() === 'string jewellery';
-}
-
-function buildIngredientLookupCandidates(rawName: string): { candidates: string[]; ignore: boolean } {
-    const trimmed = rawName.trim();
-    const lower = trimmed.toLowerCase();
-    const candidates: string[] = [];
-
-    // Default ambiguous "Axe" to a bronze axe but keep the raw name as a fallback.
-    if (lower === 'axe') {
-        candidates.push('Bronze axe');
-    }
-
-    // Pendant of Ates (inert) should map to Pendant of ates
-    if (lower.startsWith('pendant of ates')) {
-        candidates.push('Pendant of ates');
-    }
-
-    // "___ tribal mask" -> "Tribal mask (___)"
-    const tribalMatch = trimmed.match(/^(.*)\s+tribal mask$/i);
-    if (tribalMatch) {
-        const descriptor = tribalMatch[1]?.trim();
-        if (descriptor) {
-            const displayDescriptor = descriptor.charAt(0).toUpperCase() + descriptor.slice(1);
-            candidates.push(`Tribal mask (${descriptor})`);
-            candidates.push(`Tribal mask (${displayDescriptor})`);
-        }
-    }
-
-    candidates.push(trimmed);
-
-    // Some wiki ingredient strings include explanatory parentheses that aren't part of the in-game name.
-    if (lower.startsWith('herb tea mix')) {
-        candidates.push('Herb tea mix');
-    }
-
-    const parentheticalMatch = trimmed.match(/^(.*)\s+\([^)]+\)$/);
-    if (parentheticalMatch) {
-        const base = parentheticalMatch[1]?.trim();
-        if (base) candidates.push(base);
-    }
-
-    const deduped: string[] = [];
-    for (const c of candidates) {
-        if (!deduped.includes(c)) deduped.push(c);
-    }
-
-    return {
-        candidates: deduped,
-        ignore: shouldIgnoreIngredientName(trimmed),
-    };
-}
-
 function isCursorNotFoundError(err: unknown): boolean {
     return Boolean(
         err &&
@@ -425,6 +410,14 @@ type ImportOptions = {
      * touching a document.
      */
     dryRun?: boolean;
+    /**
+     * Only fill in how many items each stored recipe makes, for items that already have recipes.
+     *
+     * Recipes, ingredient links and tree skills stay as they are, so nothing repaired since the last
+     * full import is undone and no later step has to run again. Items whose recipes all have an amount
+     * are left out, so running it again after it stopped partway only reads what is still missing.
+     */
+    outputsOnly?: boolean;
 };
 
 /**
@@ -452,6 +445,42 @@ async function findItemByDisplayName(name: string): Promise<OsrsboxItemDocument 
 }
 
 /**
+ * What the wiki knows about every item, read once.
+ *
+ * Throws when it can't be read. The item being imported then keeps the recipes it has and is reported as
+ * failed, and the run goes on: carrying on without it would store another item's recipe, or one without
+ * an ingredient.
+ */
+function readWikiItemIndex(): Promise<WikiItemIndex> {
+    wikiItemIndex ??= fetchWikiItemIndex();
+    return wikiItemIndex;
+}
+
+/**
+ * Finds an item the wiki knows by a name we don't, by its item number.
+ *
+ * That's what a rename looks like: the wiki has the new name, our data the old one, and the number is
+ * the same in both.
+ * @param name - The ingredient as the wiki writes it.
+ * @returns The item's `_id`, or null when we don't have it.
+ */
+async function findItemIdByWikiNumber(name: string): Promise<mongoose.Types.ObjectId | null> {
+    const numbers = itemNumbersForName((await readWikiItemIndex()).numbers, name);
+    if (!numbers.length) return null;
+
+    recordAtlasRequest();
+    return pickByNumber(numbers, await OsrsboxItemModel.find({ id: { $in: [...numbers] } }).exec())?._id ?? null;
+}
+
+/** Reads every item's name once, so that looking up an ingredient takes no query. */
+export async function prepareItemLookup(): Promise<void> {
+    if (itemIdLookupMap) return;
+    logWithProgress('log', '[creation-importer] Building item name lookup map...');
+    itemIdLookupMap = await buildItemIdLookupMap();
+    logWithProgress('log', `[creation-importer] Item lookup map ready (${itemIdLookupMap.size} keys).`);
+}
+
+/**
  * Resolve an item name from the wiki parser to an OsrsboxItemDocument._id,
  * with a small cache to avoid repeated lookups.
  */
@@ -459,7 +488,7 @@ async function resolveItemIdForName(
     name: string,
     owner: OsrsboxItemDocument,
     cache: Map<string, mongoose.Types.ObjectId>,
-): Promise<{ itemId: mongoose.Types.ObjectId | null; ignored: boolean }> {
+): Promise<ResolvedIngredient> {
     const { candidates, ignore } = buildIngredientLookupCandidates(name);
     const rawKey = name.trim();
 
@@ -495,6 +524,12 @@ async function resolveItemIdForName(
                 return { itemId: doc._id, ignored: false };
             }
         }
+    }
+
+    const renamed = await findItemIdByWikiNumber(name);
+    if (renamed) {
+        cache.set(rawKey, renamed);
+        return { itemId: renamed, ignored: false };
     }
 
     logWithProgress(
@@ -558,6 +593,11 @@ type MappedCreationMethod = {
     consumesOwner: boolean;
 };
 
+/** An item's in-game name, and its wiki name when it has one. */
+function ownerNames(owner: OsrsboxItemDocument): string[] {
+    return [owner.name, owner.wiki_name].filter((name): name is string => Boolean(name));
+}
+
 async function mapWikiMethodToCreationSpecs(
     wikiMethod: WikiCreationMethod,
     owner: OsrsboxItemDocument,
@@ -565,25 +605,12 @@ async function mapWikiMethodToCreationSpecs(
 ): Promise<MappedCreationMethod> {
     const { requiredSkills, experienceGranted } = extractSkillRequirements(wikiMethod.requirements);
 
-    const ingredients: GameItemCreationIngredient[] = [];
-    let consumesOwner = false;
-
     // 1) Normal materials (consumed = true/false based on wiki data)
-    for (const m of wikiMethod.materials) {
-        const { itemId, ignored } = await resolveItemIdForName(m.item.name, owner, cache);
-        if (ignored || !itemId) continue;
-
-        if (itemId.equals(owner._id)) {
-            consumesOwner = true;
-            continue;
-        }
-
-        ingredients.push({
-            consumedDuringCreation: m.consumed,
-            amount: m.quantity,
-            item: itemId,
-        });
-    }
+    const { ingredients, missingIngredients, consumesOwner } = await linkMaterials(
+        wikiMethod.materials,
+        owner._id,
+        (name) => resolveItemIdForName(name, owner, cache),
+    );
 
     // 2) Tools from requirements (consumed = false)
     for (const r of wikiMethod.requirements) {
@@ -612,8 +639,21 @@ async function mapWikiMethodToCreationSpecs(
         }
     }
 
+    const outputAmount = resolveOutputAmount(
+        ownerNames(owner),
+        wikiMethod.products.map((product) => ({ name: product.item.name, quantity: product.quantity })),
+        experienceGranted.map((xp) => xp.skillName),
+        owner.wiki_version,
+    );
+
     return {
-        specs: { requiredSkills, experienceGranted, ingredients },
+        specs: {
+            requiredSkills,
+            experienceGranted,
+            ingredients,
+            ...(outputAmount === undefined ? {} : { outputAmount }),
+            ...(missingIngredients.length ? { missingIngredients } : {}),
+        },
         consumesOwner,
     };
 }
@@ -622,6 +662,196 @@ async function mapWikiMethodToCreationSpecs(
 
 function looksLikeObjectId(value: string): boolean {
     return /^[0-9a-fA-F]{24}$/.test(value);
+}
+
+/** The recipes on an item's wiki page, as they'd be stored for it. */
+export type PageRecipes = SortedRecipes<GameItemCreationSpecs> & {
+    pageTitle: string;
+    /** The wiki has recipes under the item's name, and every one of them makes something else. */
+    makesOnlyOthers: boolean;
+};
+
+export type PageReadOptions = {
+    /** What the item was asked for by, tried as a page title too. */
+    identifier?: string;
+    /** Reads a page's recipes by its title. */
+    fetchMethods?: typeof getCreationMethodsForItem;
+};
+
+/** The titles to try for an item, split into its own and those about another item of the same name. */
+async function lookupTitlesFor(owner: OsrsboxItemDocument, identifier = owner.name) {
+    return splitLookupTitles(owner.id, buildWikiLookupTitles(owner, identifier), await readWikiItemIndex());
+}
+
+/**
+ * Where an item is on the wiki.
+ * @returns The title of its own page, and whether another item goes by one of its names, so that their
+ * recipes could be mixed up.
+ */
+export async function findOnWiki(owner: OsrsboxItemDocument): Promise<{ page: string; hasNamesake: boolean }> {
+    const { own, namesakes } = await lookupTitlesFor(owner);
+    return { page: own[0] ?? owner.name, hasNamesake: namesakes.length > 0 };
+}
+
+/** A recipe as the wiki has it, and as it'd be stored. */
+type MappedRecipe = { method: WikiCreationMethod; specs: GameItemCreationSpecs };
+
+/**
+ * Turns a page's recipes into the ones to store, leaving out those that say nothing and those that use the
+ * item up.
+ */
+async function mapMethods(
+    methods: WikiCreationMethod[],
+    owner: OsrsboxItemDocument,
+    pageTitle: string,
+): Promise<{ mapped: MappedRecipe[]; discardedConsumingOwner: number }> {
+    const cache = new Map<string, mongoose.Types.ObjectId>();
+    const mapped: MappedRecipe[] = [];
+    let discardedConsumingOwner = 0;
+
+    for (const method of methods) {
+        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(method, owner, cache);
+
+        if (consumesOwner) {
+            discardedConsumingOwner += 1;
+            logWithProgress(
+                'log',
+                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${method.methodName}"); it belongs to another variant of "${pageTitle}".`,
+            );
+            continue;
+        }
+
+        // If a method has no skills and no ingredients, it's probably junk – skip it.
+        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
+        const hasIngredients = specs.ingredients.length > 0;
+
+        if (!hasSkills && !hasIngredients) {
+            logWithProgress(
+                'warn',
+                `[creation-importer] Skipping method for "${owner.name}" with no skills or ingredients (methodName="${method.methodName}")`,
+            );
+            continue;
+        }
+
+        mapped.push({ method, specs });
+    }
+
+    return { mapped, discardedConsumingOwner };
+}
+
+/**
+ * Reads the recipes for the other items that go by an item's name. They used to be stored on it when its
+ * own page had none.
+ */
+export async function readNamesakeRecipes(
+    owner: OsrsboxItemDocument,
+    { identifier, fetchMethods = getCreationMethodsForItem }: PageReadOptions = {},
+): Promise<GameItemCreationSpecs[]> {
+    const { namesakes } = await lookupTitlesFor(owner, identifier);
+    const recipes: GameItemCreationSpecs[] = [];
+    for (const title of namesakes) {
+        const { mapped } = await mapMethods(await fetchMethods(title), owner, title);
+        recipes.push(...mapped.map(({ specs }) => specs));
+    }
+    return recipes;
+}
+
+/**
+ * Reads the recipes on an item's wiki page.
+ * @param owner - The item.
+ * @returns The recipes, or null when the wiki has none under any of the item's names.
+ */
+export async function readPageRecipes(
+    owner: OsrsboxItemDocument,
+    options: PageReadOptions = {},
+): Promise<PageRecipes | null> {
+    const { identifier = owner.name, fetchMethods = getCreationMethodsForItem } = options;
+
+    // The page the wiki lists the item's number on comes first, or the one its `wiki_url` points at when the
+    // wiki doesn't list it. OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
+    // and 404s, so trusting it here used to leave ~8,300 items without creationSpecs.
+    const { own: lookupTitles } = await lookupTitlesFor(owner, identifier);
+    const baseTitle = lookupTitles[0] ?? owner.name;
+
+    let wikiMethods: WikiCreationMethod[] = [];
+    let resolvedTitle = baseTitle;
+
+    for (const title of lookupTitles) {
+        wikiMethods = await fetchMethods(title);
+        if (wikiMethods.length) {
+            resolvedTitle = title;
+            break;
+        }
+    }
+
+    if (!wikiMethods.length) {
+        const others = await readNamesakeRecipes(owner, options);
+        if (others.length) {
+            return { pageTitle: baseTitle, fromScratch: [], fromHalfMade: [], others, makesOnlyOthers: true };
+        }
+
+        logWithProgress(
+            'warn',
+            `⚠️ [creation-importer] No creation methods from wiki for "${baseTitle}" (tried: ${lookupTitles.join(' | ')}, identifier="${identifier}")`,
+        );
+        logNoWikiMethods(owner, identifier, baseTitle);
+        return null;
+    }
+
+    if (resolvedTitle !== baseTitle) {
+        logWithProgress('log', `[creation-importer] Resolved "${baseTitle}" via fallback title "${resolvedTitle}"`);
+    }
+
+    // A versioned item's URL anchors it at one panel of a shared page, but the wiki API
+    // only serves whole sections, so `wikiMethods` holds every variant's recipe. Storing
+    // all of them hands the item a primary spec belonging to whichever variant the wiki
+    // lists first. Only narrow when they came from this item's own page — a fallback title
+    // is a different page, and its panel labels say nothing about this item's version.
+    const scrapedOwnPage = resolvedTitle === baseTitle;
+    // Sibling lookup is a collection scan, so it is only worth paying for an item that has
+    // a version to compare them against. Our data can still have the page under an older title.
+    const variantMethods =
+        scrapedOwnPage && owner.wiki_version
+            ? selectMethodsForVersion(
+                  wikiMethods,
+                  owner.wiki_version,
+                  await getVersionsForWikiPage(deriveWikiPageIdentity(owner).wikiPageTitle),
+              )
+            : wikiMethods;
+
+    if (variantMethods.length !== wikiMethods.length) {
+        logWithProgress(
+            'log',
+            `[creation-importer] Narrowed "${resolvedTitle}" from ${wikiMethods.length} to ${variantMethods.length} method(s) for version "${owner.wiki_version}".`,
+        );
+    }
+
+    // Every method on the page belongs to a named sibling, so this variant is not made
+    // here at all — the plain "Abyssal dagger" is a drop, and the page only documents
+    // poisoning. Any specs it is carrying came from a sibling and have to go, otherwise
+    // the item keeps costing itself at a poison vial.
+    if (!variantMethods.length) {
+        return { pageTitle: resolvedTitle, fromScratch: [], fromHalfMade: [], others: [], makesOnlyOthers: true };
+    }
+
+    const { mapped, discardedConsumingOwner } = await mapMethods(variantMethods, owner, resolvedTitle);
+    const { fromScratch, fromHalfMade, others } = sortPageRecipes(
+        { names: ownerNames(owner), wikiVersion: owner.wiki_version },
+        mapped,
+        ({ method, specs }) => ({
+            makes: method.products.map((product) => product.item.name),
+            levels: specs.requiredSkills,
+            materials: method.materials.map((material) => material.item.name),
+        }),
+    );
+    const specsOf = (recipes: MappedRecipe[]) => recipes.map(({ specs }) => specs);
+    return {
+        pageTitle: resolvedTitle,
+        fromScratch: specsOf(fromScratch),
+        fromHalfMade: specsOf(fromHalfMade),
+        others: specsOf(others),
+        makesOnlyOthers: !mapped.length && discardedConsumingOwner > 0,
+    };
 }
 
 /**
@@ -670,104 +900,22 @@ export async function importCreationForItemTitle(identifier: string, options: Im
         return;
     }
 
-    // Decide what titles to try on the wiki. The derived page title comes first:
-    // OSRSBox's wiki_name is synthetic for versioned items ("Oak seedling (Watered)")
-    // and 404s, so trusting it here used to leave ~8,300 items without creationSpecs.
-    const lookupTitles = buildWikiLookupTitles(owner, identifier);
-    const baseTitle = lookupTitles[0] ?? owner.name;
+    const page = await readPageRecipes(owner, { identifier });
+    if (!page) return;
 
-    let wikiMethods: WikiCreationMethod[] = [];
-    let resolvedTitle = baseTitle;
-
-    for (const title of lookupTitles) {
-        wikiMethods = await getCreationMethodsForItem(title);
-        if (wikiMethods.length) {
-            resolvedTitle = title;
-            break;
-        }
-    }
-
-    if (!wikiMethods.length) {
-        logWithProgress(
-            'warn',
-            `⚠️ [creation-importer] No creation methods from wiki for "${baseTitle}" (tried: ${lookupTitles.join(' | ')}, identifier="${identifier}")`,
-        );
-        logNoWikiMethods(owner, identifier, baseTitle);
-        return;
-    }
-
-    if (resolvedTitle !== baseTitle) {
-        logWithProgress('log', `[creation-importer] Resolved "${baseTitle}" via fallback title "${resolvedTitle}"`);
-    }
-
-    // A versioned item's URL anchors it at one panel of a shared page, but the wiki API
-    // only serves whole sections, so `wikiMethods` holds every variant's recipe. Storing
-    // all of them hands the item a primary spec belonging to whichever variant the wiki
-    // lists first. Only narrow when the page actually came from this item's own
-    // `wiki_url` — a fallback title is a different page, and its panel labels say
-    // nothing about this item's version.
-    const derivedPageTitle = deriveWikiPageIdentity(owner).wikiPageTitle;
-    const scrapedOwnPage = !!derivedPageTitle && resolvedTitle.toLowerCase() === derivedPageTitle.toLowerCase();
-    // Sibling lookup is a collection scan, so it is only worth paying for an item that has
-    // a version to compare them against.
-    const variantMethods =
-        scrapedOwnPage && owner.wiki_version
-            ? selectMethodsForVersion(wikiMethods, owner.wiki_version, await getVersionsForWikiPage(derivedPageTitle))
-            : wikiMethods;
-
-    if (variantMethods.length !== wikiMethods.length) {
+    if (page.others.length) {
         logWithProgress(
             'log',
-            `[creation-importer] Narrowed "${resolvedTitle}" from ${wikiMethods.length} to ${variantMethods.length} method(s) for version "${owner.wiki_version}".`,
+            `[creation-importer] Left out ${page.others.length} recipe(s) that make something other than "${owner.name}" (page "${page.pageTitle}").`,
         );
     }
-
-    // Every method on the page belongs to a named sibling, so this variant is not made
-    // here at all — the plain "Abyssal dagger" is a drop, and the page only documents
-    // poisoning. Any specs it is carrying came from a sibling and have to go, otherwise
-    // the item keeps costing itself at a poison vial.
-    if (!variantMethods.length) {
-        await clearCreationSpecsForOtherVariant(owner, resolvedTitle, options);
-        return;
-    }
-
-    const cache = new Map<string, mongoose.Types.ObjectId>();
-    const creationSpecs: GameItemCreationSpecs[] = [];
-    let discardedConsumingOwner = 0;
-
-    for (const m of variantMethods) {
-        const { specs, consumesOwner } = await mapWikiMethodToCreationSpecs(m, owner, cache);
-
-        if (consumesOwner) {
-            discardedConsumingOwner += 1;
-            logWithProgress(
-                'log',
-                `[creation-importer] Dropping a method for "${owner.name}" that consumes it (methodName="${m.methodName}"); it belongs to another variant of "${resolvedTitle}".`,
-            );
-            continue;
-        }
-
-        // If a method has no skills and no ingredients, it's probably junk – skip it.
-        const hasSkills = specs.requiredSkills.length > 0 || specs.experienceGranted.length > 0;
-        const hasIngredients = specs.ingredients.length > 0;
-
-        if (!hasSkills && !hasIngredients) {
-            logWithProgress(
-                'warn',
-                `[creation-importer] Skipping method for "${identifier}" with no skills or ingredients (methodName="${m.methodName}")`,
-            );
-            continue;
-        }
-
-        creationSpecs.push(specs);
-    }
+    const creationSpecs = [...page.fromScratch, ...page.fromHalfMade];
 
     if (!creationSpecs.length) {
-        // Nothing survived, and what was dropped was dropped because it makes a sibling
-        // rather than this item. That is the same finding as the version filter reaching
-        // zero, so it clears inherited specs for the same reason.
-        if (discardedConsumingOwner) {
-            await clearCreationSpecsForOtherVariant(owner, resolvedTitle, options);
+        // No recipe under its name makes this item, so any it's carrying came from a sibling or a namesake and
+        // has to go, otherwise the plain dagger keeps costing itself at a poison vial.
+        if (page.makesOnlyOthers) {
+            await clearCreationSpecsOfOthers(owner, page.pageTitle, options);
             return;
         }
 
@@ -776,6 +924,11 @@ export async function importCreationForItemTitle(identifier: string, options: Im
             `[creation-importer] No valid creationSpecs built for "${identifier}" after filtering.`,
         );
         logCreationSpecsEmpty(owner, identifier);
+        return;
+    }
+
+    if (options.outputsOnly) {
+        await saveOutputAmounts(owner, creationSpecs, options);
         return;
     }
 
@@ -805,27 +958,62 @@ export async function importCreationForItemTitle(identifier: string, options: Im
 }
 
 /**
- * Drops creation specs from an item whose wiki page documents no recipe for its variant.
+ * Fills in how many items each of an item's stored recipes makes, and changes nothing else.
+ * @param owner - The item being imported.
+ * @param scraped - The recipes just read from the wiki.
+ * @param options - Import options; `dryRun` reports instead of writing.
+ */
+async function saveOutputAmounts(
+    owner: OsrsboxItemDocument,
+    scraped: GameItemCreationSpecs[],
+    options: ImportOptions,
+): Promise<void> {
+    const amounts = matchOutputAmounts(owner.creationSpecs ?? [], scraped);
+    const known = amounts.flatMap((amount, index) =>
+        amount === undefined ? [] : [[`creationSpecs.${index}.outputAmount`, amount] as const],
+    );
+
+    if (known.length < amounts.length) {
+        logWithProgress(
+            'warn',
+            `⚠️ [creation-importer] Couldn't tell how many "${owner.name}" ${amounts.length - known.length} of its ${amounts.length} recipe(s) make; they'll count as making 1.`,
+        );
+    }
+    if (!known.length) return;
+
+    if (!options.dryRun) {
+        await OsrsboxItemModel.updateOne({ _id: owner._id }, { $set: Object.fromEntries(known) }).exec();
+        recordAtlasRequest();
+    }
+    logWithProgress(
+        'log',
+        `${options.dryRun ? '🔍' : '✅'} [creation-importer] "${owner.name}": ${options.dryRun ? 'would record' : 'recorded'} output amount(s) ${amounts.map((amount) => amount ?? 'unknown').join(', ')}.`,
+    );
+}
+
+/**
+ * Drops creation specs from an item whose wiki page documents no recipe for it, when the wiki has one for
+ * another variant of it or another item of the same name.
  *
- * Returning early instead would leave the sibling's recipe in place forever, because this
+ * Returning early instead would leave the other's recipe in place forever, because this
  * importer only ever overwrites `creationSpecs` and never clears them.
  * @param owner - The item being imported.
  * @param pageTitle - The page that was scraped, for the log line.
  * @param options - Import options; `dryRun` reports instead of writing.
  */
-async function clearCreationSpecsForOtherVariant(
+async function clearCreationSpecsOfOthers(
     owner: OsrsboxItemDocument,
     pageTitle: string,
     options: ImportOptions,
 ): Promise<void> {
     const existing = owner.creationSpecs?.length ?? 0;
 
-    if (!existing) return;
+    if (!existing || options.outputsOnly) return;
 
     if (options.dryRun) {
         logWithProgress(
             'log',
-            `🔍 [creation-importer] Would clear ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for version "${owner.wiki_version}" (dry run).`,
+            `🔍 [creation-importer] Would clear ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for it (dry run).`,
         );
         return;
     }
@@ -835,7 +1023,7 @@ async function clearCreationSpecsForOtherVariant(
 
     logWithProgress(
         'log',
-        `🧹 [creation-importer] Cleared ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for version "${owner.wiki_version}".`,
+        `🧹 [creation-importer] Cleared ${existing} creation spec(s) from "${owner.name}": "${pageTitle}" documents no recipe for it.`,
     );
 }
 
@@ -843,8 +1031,11 @@ async function clearCreationSpecsForOtherVariant(
  * Batch importer:
  *   - Iterate over every item in the DB
  *   - Fetch & store creation specs for each.
+ * @returns How many items it went through, and how many of those failed and were left as they were.
  */
-export async function importCreationForAllItems(options: ImportOptions = {}): Promise<void> {
+export async function importCreationForAllItems(
+    options: ImportOptions = {},
+): Promise<{ processed: number; failed: number }> {
     let resumeObjectId: mongoose.Types.ObjectId | null = null;
 
     if (options.resumeFromId) {
@@ -863,11 +1054,7 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
 
     const baseFilter: Record<string, unknown> = {};
 
-    if (!itemIdLookupMap) {
-        logWithProgress('log', '[creation-importer] Building item name lookup map...');
-        itemIdLookupMap = await buildItemIdLookupMap();
-        logWithProgress('log', `[creation-importer] Item lookup map ready (${itemIdLookupMap.size} keys).`);
-    }
+    await prepareItemLookup();
 
     if (options.skipExisting) {
         baseFilter.$or = [{ creationSpecs: { $exists: false } }, { creationSpecs: { $size: 0 } }];
@@ -875,6 +1062,10 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
 
     if (options.versionedOnly) {
         baseFilter.wiki_version = { $ne: null };
+    }
+
+    if (options.outputsOnly) {
+        baseFilter.creationSpecs = { $elemMatch: { outputAmount: { $exists: false } } };
     }
 
     if (options.nameContains) {
@@ -901,6 +1092,7 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
 
     let processed = processedStart;
     let skippedExisting = 0;
+    let failed = 0;
     let lastId: mongoose.Types.ObjectId | null = resumeObjectId;
     if (resumeObjectId) lastProcessedIdForResume = resumeObjectId.toString();
     progressState.startedAt = null;
@@ -939,6 +1131,7 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
                 try {
                     await importCreationForItemTitle(idStr, options);
                 } catch (err) {
+                    failed++;
                     logWithProgress(
                         'error',
                         `🚨 [creation-importer] Error importing creation methods for _id=${idStr}:`,
@@ -985,6 +1178,10 @@ export async function importCreationForAllItems(options: ImportOptions = {}): Pr
         : '';
 
     logWithProgress('log', `[creation-importer] Finished processing ${processed} items.${skippedText}`);
+    if (failed) {
+        logWithProgress('error', `🚨 [creation-importer] ${failed} item(s) failed and were left as they were.`);
+    }
+    return { processed, failed };
 }
 
 /**
@@ -998,8 +1195,10 @@ async function main() {
     let skipExisting = false;
     let versionedOnly = false;
     let dryRun = false;
+    let outputsOnly = false;
     let resumeFromId: string | undefined;
     let nameContains: string | undefined;
+    let exitCode = 0;
     const positionalArgs: string[] = [];
     lastProcessedIdForResume = null;
     progressState.startedAt = null;
@@ -1021,6 +1220,11 @@ async function main() {
 
         if (arg === '--dry-run') {
             dryRun = true;
+            continue;
+        }
+
+        if (arg === '--outputs-only') {
+            outputsOnly = true;
             continue;
         }
 
@@ -1070,6 +1274,11 @@ async function main() {
                 'log',
                 '[creation-importer] Will skip items that already have creation specs (--skip-existing).',
             );
+        } else if (outputsOnly) {
+            logWithProgress(
+                'log',
+                '[creation-importer] Only filling in how many items each stored recipe makes (--outputs-only).',
+            );
         } else {
             logWithProgress(
                 'log',
@@ -1101,12 +1310,29 @@ async function main() {
                 logWithProgress('log', '[creation-importer] Dry run: nothing will be written.');
             }
             logWithProgress('log', '[creation-importer] Running in batch mode over all items...');
-            await importCreationForAllItems({ skipExisting, resumeFromId, nameContains, versionedOnly, dryRun });
+            const { failed } = await importCreationForAllItems({
+                skipExisting,
+                resumeFromId,
+                nameContains,
+                versionedOnly,
+                dryRun,
+                outputsOnly,
+            });
+            // A full import carries on to its later steps with a few items on their old recipes. A fill-in has
+            // nothing after it but the copy to prod, and running it again only reads what failed.
+            if (outputsOnly && failed) {
+                logWithProgress(
+                    'error',
+                    '[creation-importer] Run the same command again to retry the ones that failed.',
+                );
+                exitCode = 1;
+            }
         } else {
             logWithProgress('log', `[creation-importer] Importing creation specs for "${arg}"...`);
-            await importCreationForItemTitle(arg, { skipExisting, dryRun });
+            await importCreationForItemTitle(arg, { skipExisting, dryRun, outputsOnly });
         }
     } catch (err) {
+        exitCode = 1;
         logWithProgress('error', '🚨 [creation-importer] Unhandled error:', err);
         if (lastProcessedIdForResume) {
             logWithProgress(
@@ -1115,8 +1341,13 @@ async function main() {
             );
         }
     } finally {
-        await performCleanup({ reason: 'normal completion', exitAfter: false });
-        process.exit(0);
+        await performCleanup({
+            reason: exitCode ? 'finished with errors' : 'normal completion',
+            exitAfter: false,
+            // The report is a tracked file about ingredients that couldn't be linked, and a fill-in links none.
+            skipErrorReport: outputsOnly,
+        });
+        process.exit(exitCode);
     }
 }
 

@@ -3,9 +3,10 @@
      * Edits one character: their name, account type and skill levels on one tab, the supplies they
      * have on hand on the other.
      */
-    import { Loader2Icon, Plus, Search, Trash2 } from '@lucide/svelte';
+    import { ClipboardPaste, Loader2Icon, Plus, Search, Trash2 } from '@lucide/svelte';
     import { toast } from 'svelte-sonner';
     import { resolve } from '$app/paths';
+    import PasteBankDialog from '#lib/components/dialogs/paste-bank-dialog.svelte';
     import AccountTypeSelect from '#lib/components/global/account-type-select.svelte';
     import SkillsGrid from '#lib/components/global/skills-grid.svelte';
     import { Button } from '#lib/components/ui/button/index.ts';
@@ -13,9 +14,11 @@
     import { Input } from '#lib/components/ui/input/index.ts';
     import { Label } from '#lib/components/ui/label/index.ts';
     import * as Tabs from '#lib/components/ui/tabs/index.ts';
+    import { formatWithCommas } from '#lib/helpers/format-number.ts';
     import { iconToDataUri } from '#lib/helpers/icon-to-data-uri.ts';
     import type { AccountType } from '#lib/models/account-type.ts';
-    import type { IGameItem } from '#lib/models/game-item.ts';
+    import { addSupplies } from '#lib/helpers/supplies.ts';
+    import type { IGameItem, ItemSummary } from '#lib/models/game-item.ts';
     import { CharacterProfile, type ICharacterProfile } from '#lib/models/player-stats.ts';
     import {
         bankItemsStore,
@@ -24,21 +27,26 @@
         updateSuppliesForCharacter,
     } from '#lib/stores/bank-items-store.ts';
     import { getStoreRoot } from '#lib/stores/character-store.svelte.ts';
+    import { fetchItemSummaries } from '#lib/services/item-summary-service.ts';
     import { fetchCharacterDetailsFromWOM } from '#lib/services/wise-old-man-service.ts';
 
     interface Props {
         /** The character being edited; the dialog is open while this is set. */
         character: ICharacterProfile | null;
         onclose: () => void;
+        /** The tab the dialog opens on. */
+        startOn?: Tab;
     }
 
-    const { character, onclose }: Props = $props();
+    type Tab = 'skills' | 'supplies';
+
+    const { character, onclose, startOn = 'skills' }: Props = $props();
 
     const characterStore = $derived(getStoreRoot());
     const characters = $derived(characterStore?.characters ?? []);
     const characterId = $derived(character?.id ?? null);
 
-    let tab = $state<'skills' | 'supplies'>('skills');
+    let tab = $state<Tab>('skills');
 
     // Skills
 
@@ -55,7 +63,7 @@
     let draft = $state<ICharacterProfile | null>(null);
     let importLoading = $state(false);
 
-    // A fresh copy each time the dialog opens for a character, on the skills tab.
+    // A fresh copy each time the dialog opens for a character, on the tab it was asked to start on.
     let draftFor: ICharacterProfile['id'] | null = null;
     $effect(() => {
         if (!character) {
@@ -65,7 +73,7 @@
         if (draftFor === character.id) return;
         draftFor = character.id;
         draft = createDraft(character);
-        tab = 'skills';
+        tab = startOn;
         searchQuery = '';
     });
 
@@ -142,6 +150,7 @@
 
     // Supplies
 
+    let pasting = $state(false);
     let searchQuery = $state('');
     let searchResults = $state([] as IGameItem[]);
     let searchLoading = $state(false);
@@ -163,8 +172,8 @@
         return map;
     });
     let bankItemsLoading = $state(false);
-    let bankItemDetails = $state([] as IGameItem[]);
-    let bankEditQuantityById = $state<Record<string, string>>({});
+    let bankItemsFailed = $state(false);
+    let bankItemDetails = $state.raw([] as ItemSummary[]);
     let bankItemIdsKey = '';
     let bankAbort: AbortController | null = null;
 
@@ -200,21 +209,6 @@
     });
 
     $effect(() => {
-        const current = bankEditQuantityById;
-        const next: Record<string, string> = {};
-        bankItems.forEach((entry) => {
-            const key = String(entry.id);
-            const fallback = Number.isFinite(entry.quantity) ? String(entry.quantity) : '1';
-            next[key] = current[key] ?? fallback;
-        });
-
-        const currentKeys = Object.keys(current);
-        const nextKeys = Object.keys(next);
-        if (currentKeys.length === nextKeys.length && nextKeys.every((key) => current[key] === next[key])) return;
-        bankEditQuantityById = next;
-    });
-
-    $effect(() => {
         const ids = bankItems.map((entry) => String(entry.id)).filter(Boolean);
         const nextIdsKey = ids.join('|');
         if (nextIdsKey === bankItemIdsKey) return;
@@ -228,19 +222,20 @@
 
         const controller = new AbortController();
         bankAbort = controller;
+        bankItemsFailed = false;
         bankItemsLoading = bankItemDetails.length === 0;
         const orderMap = new Map(ids.map((id, index) => [Number(id), index]));
 
-        fetch(`/api/game-items?id=${ids.join('&id=')}`, { signal: controller.signal })
-            .then((resp) => resp.json())
-            .then((data: IGameItem[]) => {
-                if (controller.signal.aborted) return;
-                bankItemDetails = [...data].sort(
+        fetchItemSummaries(ids.map(Number), controller.signal)
+            .then((data) => {
+                bankItemDetails = data.sort(
                     (a, b) => (orderMap.get(Number(a.id)) ?? 0) - (orderMap.get(Number(b.id)) ?? 0),
                 );
             })
             .catch((error) => {
-                if ((error as Error).name !== 'AbortError') console.error('Failed to load supplies', error);
+                if (controller.signal.aborted) return;
+                console.error('Failed to load supplies', error);
+                bankItemsFailed = true;
             })
             .finally(() => {
                 if (bankAbort === controller) {
@@ -268,36 +263,21 @@
         const itemId = Number(item.id);
         if (!Number.isFinite(itemId)) return;
 
-        updateSuppliesForCharacter(characterId, (items) => {
-            const existing = items.find((entry) => Number(entry.id) === itemId);
-            return existing
-                ? items.map((entry) =>
-                      Number(entry.id) === itemId
-                          ? { ...entry, quantity: Math.max(1, entry.quantity + quantity) }
-                          : entry,
-                  )
-                : [...items, { id: itemId, quantity }];
-        });
+        updateSuppliesForCharacter(characterId, (items) => addSupplies(items, [{ id: itemId, quantity }]));
 
         quantityById = { ...quantityById, [String(item.id)]: String(quantity) };
         toast.success(`Added ${quantity.toLocaleString()} × ${item.name} to ${character?.name}'s supplies.`);
     }
 
-    function commitBankQuantity(itemId: IGameItem['id']) {
+    /** Saves the amount typed for a supply, or puts the saved one back if it isn't a whole number above 0. */
+    function commitBankQuantity(itemId: IGameItem['id'], input: HTMLInputElement) {
         if (!characterId) return;
         const id = Number(itemId);
-        if (!Number.isFinite(id)) return;
-        const currentQuantity = bankQuantityById[id] ?? 1;
-        const parsed = Math.floor(Number(bankEditQuantityById[String(itemId)]));
-
-        if (!Number.isFinite(parsed) || parsed <= 0 || parsed === currentQuantity) {
-            const kept = Number.isFinite(parsed) && parsed > 0 ? parsed : currentQuantity;
-            bankEditQuantityById = { ...bankEditQuantityById, [String(itemId)]: String(kept) };
-            return;
-        }
-
+        const typed = Math.floor(Number(input.value));
+        const quantity = typed > 0 ? typed : (bankQuantityById[id] ?? 1);
+        input.value = String(quantity);
         updateSuppliesForCharacter(characterId, (items) =>
-            items.map((entry) => (Number(entry.id) === id ? { ...entry, quantity: parsed } : entry)),
+            items.map((entry) => (Number(entry.id) === id ? { ...entry, quantity } : entry)),
         );
     }
 
@@ -309,7 +289,7 @@
     }
 </script>
 
-{#snippet itemLabel(item: IGameItem)}
+{#snippet itemLabel(item: ItemSummary)}
     <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-md border bg-muted">
         {#if item.icon}
             <img src={iconToDataUri(item.icon)} alt="" class="size-6 object-contain" />
@@ -343,7 +323,7 @@
                     <Tabs.List class="grid w-full grid-cols-2">
                         <Tabs.Trigger value="skills">Skills</Tabs.Trigger>
                         <Tabs.Trigger value="supplies">
-                            Supplies{bankItems.length ? ` (${bankItems.length})` : ''}
+                            Supplies{bankItems.length ? ` (${formatWithCommas(bankItems.length)})` : ''}
                         </Tabs.Trigger>
                     </Tabs.List>
                 </div>
@@ -398,18 +378,24 @@
                     value="supplies"
                     class="mt-0 flex min-h-0 flex-1 flex-col gap-3 px-6 pt-4 pb-6 data-[state=inactive]:hidden"
                 >
-                    <div class="relative">
-                        <Search
-                            class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-                            aria-hidden="true"
-                        />
-                        <Input
-                            type="search"
-                            class="pl-9"
-                            placeholder="Search items to add…"
-                            aria-label="Search items to add"
-                            bind:value={searchQuery}
-                        />
+                    <div class="flex gap-2">
+                        <div class="relative min-w-0 flex-1">
+                            <Search
+                                class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+                                aria-hidden="true"
+                            />
+                            <Input
+                                type="search"
+                                class="pl-9"
+                                placeholder="Search items to add…"
+                                aria-label="Search items to add"
+                                bind:value={searchQuery}
+                            />
+                        </div>
+                        <Button type="button" variant="outline" onclick={() => (pasting = true)}>
+                            <ClipboardPaste aria-hidden="true" />
+                            Paste bank
+                        </Button>
                     </div>
 
                     <!-- The results' own text isn't announced as it changes, so this says it (WCAG 4.1.3). -->
@@ -463,9 +449,15 @@
                             {/if}
                         {:else if bankItemsLoading}
                             <p class="py-6 text-center text-sm text-muted-foreground">Loading supplies…</p>
+                        {:else if bankItemsFailed}
+                            <p class="py-6 text-center text-sm text-destructive" role="alert">
+                                Couldn't load these supplies. They're still saved. Close this and open it again to
+                                retry.
+                            </p>
                         {:else if bankItemDetails.length === 0}
                             <p class="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-                                No supplies yet. Search above to add the items {character?.name} has on hand.
+                                No supplies yet. Search for the items {character?.name} has on hand, or paste a whole bank
+                                from RuneLite.
                             </p>
                         {:else}
                             <ul class="flex flex-col divide-y rounded-md border">
@@ -485,17 +477,12 @@
                                             inputmode="numeric"
                                             class="h-9 w-24 text-right"
                                             aria-label="How many {item.name}"
-                                            value={bankEditQuantityById[String(item.id)] ?? '1'}
-                                            oninput={(event) =>
-                                                (bankEditQuantityById = {
-                                                    ...bankEditQuantityById,
-                                                    [String(item.id)]: event.currentTarget.value,
-                                                })}
-                                            onblur={() => commitBankQuantity(item.id)}
+                                            value={bankQuantityById[Number(item.id)] ?? 1}
+                                            onblur={(event) => commitBankQuantity(item.id, event.currentTarget)}
                                             onkeydown={(event) => {
                                                 if (event.key === 'Enter') {
                                                     event.preventDefault();
-                                                    commitBankQuantity(item.id);
+                                                    commitBankQuantity(item.id, event.currentTarget);
                                                 }
                                             }}
                                         />
@@ -519,3 +506,7 @@
         {/if}
     </Dialog.Content>
 </Dialog.Root>
+
+{#if character}
+    <PasteBankDialog {character} bind:open={pasting} />
+{/if}
