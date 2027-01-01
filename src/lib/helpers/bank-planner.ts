@@ -1,4 +1,5 @@
 import { formatWithCommas } from '#lib/helpers/format-number.ts';
+import { isCurrencyItem } from '#lib/helpers/ingredient-price.ts';
 import { solveLinearProgram } from '#lib/helpers/linear-program.ts';
 import type {
     BankPlan,
@@ -190,8 +191,8 @@ function totalBySkill(steps: PlanStep[]): SkillXp[] {
  * XP that would cost more than that.
  */
 export function planBank({ supplies, data, levels, skill = null, costLimit = Infinity }: PlanRequest): BankPlan {
-    const values = new Map(data.items.map((item) => [item.id, item.value]));
-    const valueOf = (id: number) => values.get(id) ?? 0;
+    const items = itemsById(data.items);
+    const valueOf = (id: number) => items.get(id)?.value ?? 0;
     const gpOf = (recipe: PlannerRecipe) =>
         recipe.amount * valueOf(recipe.makes) -
         recipe.ingredients.reduce((sum, { id, amount }) => sum + amount * valueOf(id), 0) -
@@ -244,10 +245,11 @@ export function planBank({ supplies, data, levels, skill = null, costLimit = Inf
         totalXp: xp.reduce((sum, { amount }) => sum + amount, 0),
         gp: steps.reduce((sum, step) => sum + step.gp, 0),
         suppliesUsed: [...supplies.keys()].filter((id) => used.has(id)).length,
+        // Coins go towards fees, which count as gp rather than as a supply.
         unused: Array.from(supplies, ([id, amount]): PlannerIngredient => ({ id, amount })).filter(
-            ({ id }) => !used.has(id),
+            ({ id }) => !used.has(id) && !isCurrencyItem(items.get(id)?.name),
         ),
-        unpriced: changed.filter((id) => (values.get(id) ?? null) === null),
+        unpriced: changed.filter((id) => (items.get(id)?.value ?? null) === null),
     };
 }
 
