@@ -1,0 +1,24 @@
+Item id	Item name	Item quantity
+995	Coins	1843210
+1515	Yew logs	8412
+1777	Bow string	6150
+1513	Magic logs	940
+207	Grimy ranarr weed	312
+99	Ranarr potion (unf)	120
+231	Snape grass	1480
+227	Vial of water	2000
+2353	Steel bar	3600
+444	Gold ore	1250
+440	Iron ore	2200
+453	Coal	5400
+1619	Uncut ruby	415
+1617	Uncut diamond	188
+1753	Green dragonhide	760
+314	Feather	25000
+53	Headless arrow	4000
+44	Rune arrowtips	3000
+383	Raw shark	1100
+8782	Mahogany plank	350
+561	Nature rune	5200
+4587	Dragon scimitar	1
+4151	Abyssal whip	1
